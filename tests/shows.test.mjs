@@ -76,3 +76,37 @@ test('走位会绕开家具和别的演员', () => {
   for (let t = 0; t < r.dur; t += 1 / 30) { const a = r.actors.a.path.at(t), b = r.actors.b.path.at(t); minGap = Math.min(minGap, Math.hypot(a.x - b.x, a.z - b.z)); if (a.x > ob.x0 + 0.05 && a.x < ob.x1 - 0.05 && a.z > ob.z0 + 0.05 && a.z < ob.z1 - 0.05) inBench++; }
   assert.ok(minGap > 0.3, `穿过了另一个演员（最近 ${minGap.toFixed(2)} m）`); assert.equal(inBench, 0, '穿过了长椅');
 });
+
+// —— 以下几条来自模型生成剧本暴露出的真实缺陷（见 shows/gen/README.md、docs/iteration-log.md）——
+test('两个人互相从对方手里抢东西（拉扯）不会让求值打转', () => {
+  const S = { title: 'tug', set: 'platform_night', cast: [{ id: 'a', look: 'xiaoman', at: 'left' }, { id: 'b', look: 'laozhou', at: 'center' }], props: [{ id: 's', type: 'suitcase', holder: 'b' }],
+    beats: [{ do: [{ who: 'a', act: 'take', prop: 's', manner: 'snatch' }, { who: 'b', act: 'take', prop: 's', manner: 'snatch' }, { who: 'a', act: 'take', prop: 's', manner: 'snatch' }, { wait: 0.5 }] }] };
+  const q = qaShow(S); assert.equal(q.ok, true); assert.ok(q.metrics.frames > 30);
+});
+
+test('同一个门洞：两个人先后下场会排队，不会叠在门口', () => {
+  const S = { title: 'door', set: 'platform_night', cast: [{ id: 'a', look: 'xiaoman', at: [-1.0, -0.4] }, { id: 'b', look: 'laozhou', at: [-0.4, -0.4] }], props: [],
+    beats: [{ do: [{ cue: 'train' }, { wait: 9 }, { who: 'a', act: 'exit', to: 'train_door' }, { who: 'b', act: 'exit', to: 'train_door', sync: 'with' }] }] };
+  const r = compile(S, env); assert.equal(r.ok, true); let minGap = 9;
+  for (let t = 0; t < r.dur; t += 1 / 30) { if (r.actors.a.tr.on.at(t) < 0.99 || r.actors.b.tr.on.at(t) < 0.99) continue; const a = r.actors.a.path.at(t), b = r.actors.b.path.at(t); minGap = Math.min(minGap, Math.hypot(a.x - b.x, a.z - b.z)); }
+  assert.ok(minGap > 0.35, `两人在门口重叠（最近 ${minGap.toFixed(2)} m）`);
+});
+
+test('原地转身：转得越多用时越长（半圈不少于 0.8 秒），跑着起步脚不瞬移', () => {
+  const S = { title: 'turn', set: 'platform_night', cast: [{ id: 'a', look: 'xiaoman', at: 'center', facing: 'right' }, { id: 'b', look: 'laozhou', at: 'far_left' }], props: [],
+    beats: [{ do: [{ who: 'a', act: 'turn', to: 'left' }, { wait: 0.4 }, { who: 'a', act: 'walk', to: 'right', pace: 'run' }, { wait: 0.4 }] }] };
+  const q = qaShow(S); assert.equal(q.ok, true); assert.ok(q.metrics.maxFootSlideCm < 2.0, `脚滑 ${q.metrics.maxFootSlideCm}`);
+});
+
+test('手里拿着东西时"抱紧"能演出来（不被静默跳过）', () => {
+  const S = { title: 'clutch', set: 'platform_night', cast: [{ id: 'a', look: 'laozhou', at: 'center' }, { id: 'b', look: 'xiaoman', at: 'right' }], props: [{ id: 's', type: 'suitcase', holder: 'a' }],
+    beats: [{ do: [{ who: 'a', act: 'gesture', name: 'hug_self', hold: 1 }] }] };
+  const r = compile(S, env); assert.equal(r.ok, true); const side = r.props.s.at(0.2).owner.side;
+  const y0 = r.actors.a.pose(0.1).sk['arm' + side].wr[1], y1 = r.actors.a.pose(1.0).sk['arm' + side].wr[1]; assert.ok(y1 - y0 > 0.12, `拿着箱子的手应当抬到胸前（抬高了 ${(y1 - y0).toFixed(2)} m）`);
+});
+
+test('检查器：脚本写错和检查器自己出错分开报告', async () => {
+  const { safeReview } = await import('../tools/generate.mjs');
+  assert.match(safeReview(() => JSON.parse('{bad')).r.errors[0], /不是合法的 JSON/);
+  const boom = safeReview(() => ({ get cast() { throw new Error('boom'); } })).r; assert.equal(boom.internal, true); assert.match(boom.errors[0], /检查器内部出错/);
+});
