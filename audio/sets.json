@@ -1,0 +1,54 @@
+{
+  "_说明": [
+    "每个布景(set id)的声音配置：环境声层、地面材质、舞台提示(cue)的声音、没有专属乐谱时的配乐默认情绪。",
+    "找不到对应 id 时用 _default。增益单位 dB，是母带归一之前的相对电平（台词约 -17 LUFS）。",
+    "platform_night 的 cues.train 参数须与 sets/platform.js 里的 TRAIN / trainState 一致；build.mjs 会从源码里核对 arrive 等数值，不一致时以源码为准并给出警告。"
+  ],
+  "_default": {
+    "ambience": [ { "type": "air", "gain": -47 } ],
+    "floor": "hard",
+    "space": { "rt60": 0.5, "size": 0.5, "sfxWet": 0.10, "voiceWet": 0.07 },
+    "whistle": "human",
+    "music": { "key": "C", "base": "lonely", "end": "minor", "tempo": 60 }
+  },
+  "platform_night": {
+    "ambience": [ { "type": "wind", "gain": -35, "sparse": 0.55, "band": [170, 620] } ],
+    "floor": "snow",
+    "space": { "rt60": 0.7, "size": 0.9, "sfxWet": 0.07, "voiceWet": 0.05 },
+    "whistle": "train",
+    "cues": {
+      "train": { "type": "vehicle", "leaveCue": "train_leave", "arrive": 9.0, "dist": 46, "from": "right",
+                 "doorDelay": 0.7, "doorDur": 1.1, "doorX": -1.25, "leaveDoor": 0.9, "leaveDelay": 1.3, "leaveAccel": 1.0,
+                 "frontStop": -16.2, "cars": 7, "carLen": 6.9 },
+      "train_leave": { "type": "vehicle", "role": "leave" }
+    },
+    "music": { "key": "D", "base": "lonely", "end": "minor", "tempo": 58 }
+  },
+  "bus_stop_rain": {
+    "ambience": [ { "type": "rain", "gain": -30 }, { "type": "cars", "gain": -25, "every": [20, 34] }, { "type": "wind", "gain": -44, "sparse": 0.7 } ],
+    "floor": "wet",
+    "space": { "rt60": 0.6, "size": 0.7, "sfxWet": 0.08, "voiceWet": 0.06 },
+    "whistle": "human",
+    "cues": {
+      "bus": { "type": "vehicle", "leaveCue": "bus_leave", "arrive": 6.0, "dist": 30, "from": "left", "cars": 1, "carLen": 11, "frontStop": -5,
+               "clatter": false, "squeal": true, "chime": false, "horn": false, "doorDelay": 0.5, "doorDur": 0.9, "doorX": 0, "gain": -3 },
+      "bus_leave": { "type": "vehicle", "role": "leave" }
+    },
+    "music": { "key": "F", "base": "tender", "end": "major", "tempo": 62 }
+  },
+  "living_room": {
+    "ambience": [ { "type": "room", "gain": -50 }, { "type": "clock", "gain": -42, "pan": 0.5 } ],
+    "floor": "wood",
+    "space": { "rt60": 0.45, "size": 0.45, "sfxWet": 0.14, "voiceWet": 0.10 },
+    "whistle": "human",
+    "music": { "key": "G", "base": "light", "end": "major", "tempo": 96 }
+  },
+  "study_night": {
+    "ambience": [ { "type": "room", "gain": -54 }, { "type": "rain", "gain": -46, "muffle": 1400, "drops": 12, "patter": 3 },
+                  { "type": "wind", "gain": -48, "sparse": 0.75, "band": [140, 420] }, { "type": "clock", "gain": -46, "pan": -0.4 } ],
+    "floor": "wood",
+    "space": { "rt60": 0.4, "size": 0.4, "sfxWet": 0.12, "voiceWet": 0.09 },
+    "whistle": "human",
+    "music": { "key": "E", "base": "mystery", "end": "minor", "tempo": 54 }
+  }
+}

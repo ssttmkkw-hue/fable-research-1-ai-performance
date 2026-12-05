@@ -2,3 +2,6 @@ node_modules/
 *.log
 .DS_Store
 /exports/frames/
+__pycache__/
+*.pyc
+node_modules/

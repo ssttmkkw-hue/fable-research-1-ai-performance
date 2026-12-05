@@ -1,0 +1,61 @@
+{
+  "_说明": [
+    "《两张票》配乐谱。D 调，3 拍子，约 58 拍/分。记谱规则见 audio/audiolib/music.py 顶部。",
+    "前半（D 小调）：只有几个稀疏的毡感钢琴音，中间留很长的空白；坦白与沉默两段几乎无声。",
+    "“我买了两张。”一落音，同一个动机转成 D 大调，弦乐长音托底，低音一路级进下行（D-C#-B-A-G-F#-E-A），最后落回 D。",
+    "锚点都挂在节拍/台词/片尾上，时间轴改了不用改谱；找不到的锚点对应的段落会被跳过并给出警告。"
+  ],
+  "key": "D",
+  "tempo": 58,
+  "beatsPerBar": 3,
+  "level": -22.5,
+  "reverb": { "rt60": 2.6, "size": 1.3, "damp": 0.45, "wet": 1.0 },
+  "sections": [
+    { "id": "wait", "from": "beat:wait+1.8", "to": "beat:plant+2.5", "mode": "minor", "tracks": [
+      { "inst": "piano", "vel": 0.47, "ring": 3.2, "notes": "5/1 1'/1 3'/1 | 2'/3" },
+      { "inst": "piano", "vel": 0.33, "ring": 5.5, "notes": "1,,+5,,/6" }
+    ] },
+    { "id": "plant", "from": "beat:plant+2.6", "to": "beat:arrive+1.0", "mode": "minor", "tracks": [
+      { "inst": "piano", "vel": 0.44, "ring": 3.2, "notes": "5/1 1'/1 4'/1 | 3'/3" },
+      { "inst": "piano", "vel": 0.31, "ring": 5.5, "notes": "6,,+3,/6" }
+    ] },
+    { "id": "arrive", "from": "beat:arrive+1.6", "to": "beat:greet", "mode": "minor", "tracks": [
+      { "inst": "piano", "vel": 0.38, "ring": 3.0, "notes": "r/1 1'/1 7/1 | 2'/3" },
+      { "inst": "piano", "vel": 0.30, "ring": 4.5, "notes": "4,,+1,/3 | 5,,+2,/3" }
+    ] },
+    { "id": "notice", "from": "beat:notice+0.3", "to": "beat:notice.end", "mode": "minor", "tracks": [
+      { "inst": "piano", "vel": 0.32, "ring": 3.0, "notes": "2'/2 3'/1 | 2'/3" },
+      { "inst": "piano", "vel": 0.28, "ring": 5.0, "notes": "5,,/6" }
+    ] },
+    { "id": "confess-air", "from": "beat:confess+1.2", "to": "beat:confess.end-1.5", "mode": "minor", "gain": -3, "tracks": [
+      { "inst": "pad", "vel": 0.26, "notes": "1,+5,/*" }
+    ] },
+    { "id": "confess-note", "from": ["say:是我藏的.end+0.9", "beat:confess.end-3.0"], "to": "beat:silence", "mode": "minor", "tracks": [
+      { "inst": "piano", "vel": 0.30, "ring": 4.0, "notes": "5/3" }
+    ] },
+    { "id": "giveup", "from": ["say:舍不得.end+0.35", "beat:giveup+2.5"], "to": "beat:stop", "mode": "minor", "tracks": [
+      { "inst": "piano", "vel": 0.42, "ring": 3.5, "notes": "5,/1 1/1 3/1 | 2/3" },
+      { "inst": "piano", "vel": 0.30, "ring": 5.5, "notes": "1,,+5,,/6" }
+    ] },
+    { "id": "hold-breath", "from": "beat:stop+0.3", "to": ["say:我买了两张.end+0.15", "beat:twist+2.5"], "mode": "major", "tracks": [
+      { "inst": "pad", "vel": 0.36, "notes": "5,,+2,+5,/*" },
+      { "inst": "piano", "vel": 0.36, "ring": 4.0, "notes": "r/1 5/2 | 1'/3" }
+    ] },
+    { "id": "warm", "from": ["say:我买了两张.end+0.15", "beat:twist+2.5"], "to": "end-7.0", "mode": "major",
+      "fit": "stretch", "dropBars": [[4, 8]], "repeatBars": [[8, 12]],
+      "dyn": [[0, 0.72], [0.3, 0.85], [0.7, 1.0], [1, 0.85]],
+      "tracks": [
+        { "inst": "piano", "vel": 0.56, "ring": 2.6, "notes": "5/1 1'/1 3'/1 | 2'/2 1'/1 | 6/1 1'/1 4'/1 | 3'/3 | 5/1 1'/1 3'/1 | 2'/2 1'/1 | 6/1 1'/1 4'/1 | 3'/2 5'/1 | 6'/2 5'/1 | 5'/2 4'/1 | 3'/1 2'/1 1'/1 | 2'/3" },
+        { "inst": "pad", "vel": 0.50, "notes": "5,+1+3/3 | 5,+7,+2/3 | 6,+1+4/3 | 5,+1+3/3 | 5,+1+3/3 | 5,+7,+2/3 | 6,+1+4/3 | 5,+1+3/3 | 6,+1+4/3 | 5,+1+3/3 | 6,+1+4/3 | 5,+1+4/1.5 5,+7,+4/1.5" },
+        { "inst": "piano", "vel": 0.38, "ring": 2.6, "notes": "1,/3 | 7,,/3 | 6,,/3 | 5,,/3 | 1,/1 5,/1 3/1 | 7,,/1 5,/1 2/1 | 6,,/1 4,/1 1/1 | 5,,/1 3,/1 1/1 | 4,,/1 1,/1 6,/1 | 3,,/1 1,/1 5,/1 | 2,,/1 6,,/1 4,/1 | 5,,/1 2,/1 4,/1" },
+        { "inst": "bass", "vel": 0.30, "notes": "r/3 | r/3 | r/3 | r/3 | 1,,/3 | 7,,,/3 | 6,,,/3 | 5,,,/3 | 4,,/3 | 3,,/3 | 2,,/3 | 5,,,/3" },
+        { "inst": "celesta", "vel": 0.26, "notes": "r/3 | r/3 | r/3 | r/3 | r/1 1''/1 3''/1 | 2''/3 | r/1 1''/1 4''/1 | 3''/3 | 6''/3 | 5''/3 | 3''/3 | 2''/3" }
+      ] },
+    { "id": "coda", "from": "end-7.0", "to": null, "mode": "major", "tracks": [
+      { "inst": "piano", "vel": 0.50, "ring": 7.0, "roll": 0.055, "notes": "1,,+5,,+1,+5,+3+1'/6" },
+      { "inst": "pad", "vel": 0.46, "notes": "5,+1+3/4.2" },
+      { "inst": "bass", "vel": 0.28, "notes": "1,,/4.2" },
+      { "inst": "celesta", "vel": 0.24, "notes": "r/1.5 5'/0.75 1''/0.75 3''/3" }
+    ] }
+  ]
+}

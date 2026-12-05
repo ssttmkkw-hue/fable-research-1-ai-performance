@@ -1,0 +1,112 @@
+{
+  "title": "",
+  "set": "living_room",
+  "light": 0,
+  "lead": 0.3,
+  "cast": [
+    { "id": "laozhou", "look": "laozhou", "name": "老周", "at": "off_left", "mood": { "playful": 0.5, "nervous": 0.3 } },
+    { "id": "xiaoman", "look": "xiaoman", "name": "小满", "at": "off_left", "mood": { "curious": 0.5 } }
+  ],
+  "props": [
+    { "id": "cake", "type": "cake", "holder": "laozhou" },
+    { "id": "book", "type": "book", "on": "cabinet" },
+    { "id": "gift", "type": "gift", "holder": "xiaoman", "hand": "R" }
+  ],
+  "beats": [
+    { "id": "dark_empty", "note": "关灯的空房间", "shot": "wide", "do": [ { "wait": 2.0 } ] },
+    { "id": "sneak_in", "note": "老周端着蛋糕摸黑进门（玄关灯亮）", "shot": "wide", "do": [
+      { "cue": "door_light" },
+      { "who": "laozhou", "act": "enter", "to": "door", "pace": "sneak" },
+      { "who": "laozhou", "act": "gesture", "name": "look_around" },
+      { "cue": "door_dark" },
+      { "who": "laozhou", "act": "walk", "to": "left", "pace": "sneak" },
+      { "who": "laozhou", "act": "walk", "to": "center", "pace": "sneak" },
+      { "who": "laozhou", "act": "walk", "to": "table", "pace": "sneak", "facing": "right" } ] },
+    { "id": "cake", "note": "把蛋糕放到茶几上", "shot": "medium:laozhou", "do": [
+      { "who": "laozhou", "act": "put_down", "prop": "cake", "on": "table" },
+      { "who": "laozhou", "act": "feel", "emo": { "happy": 0.6 } },
+      { "wait": 1.0 } ] },
+    { "id": "dark_close", "note": "关灯近景", "shot": "close:laozhou", "do": [
+      { "who": "laozhou", "act": "look", "at": "door" },
+      { "wait": 1.6 } ] },
+    { "id": "hide", "note": "绕到沙发后面躲起来", "shot": "wide", "do": [
+      { "who": "laozhou", "act": "walk", "to": "around_sofa", "pace": "brisk" },
+      { "who": "laozhou", "act": "walk", "to": "behind_sofa", "pace": "brisk", "facing": "front" },
+      { "who": "laozhou", "act": "gesture", "name": "duck" },
+      { "wait": 0.8 } ] },
+    { "id": "she_enters", "note": "小满也进来，走过窗前、沙发前", "shot": "wide", "do": [
+      { "who": "xiaoman", "act": "enter", "to": "door", "pace": "sneak" },
+      { "who": "xiaoman", "act": "walk", "to": "window", "pace": "sneak" },
+      { "who": "xiaoman", "act": "look", "at": "window" },
+      { "wait": 1.0 },
+      { "who": "xiaoman", "act": "walk", "to": "table_front", "pace": "sneak", "facing": "right_front" },
+      { "who": "xiaoman", "act": "look", "at": "cake" },
+      { "wait": 0.8 } ] },
+    { "id": "dark_medium", "note": "关灯中景：小满在茶几前", "shot": "medium:xiaoman", "do": [
+      { "who": "xiaoman", "act": "gesture", "name": "startle" },
+      { "who": "xiaoman", "act": "look", "at": "sofa", "sync": "with" },
+      { "who": "xiaoman", "act": "say", "text": "……谁？", "tone": "whisper" },
+      { "wait": 0.8 } ] },
+    { "id": "to_cabinet", "note": "去边柜放下礼物、抄起书", "shot": "wide", "do": [
+      { "who": "xiaoman", "act": "walk", "to": "cabinet", "pace": "sneak", "facing": "right" },
+      { "who": "xiaoman", "act": "put_down", "prop": "gift", "on": "cabinet" },
+      { "who": "xiaoman", "act": "pick_up", "prop": "book" },
+      { "who": "xiaoman", "act": "walk", "to": "lamp", "pace": "sneak", "facing": "left_front" },
+      { "wait": 0.6 } ] },
+    { "id": "light_on", "note": "开灯！两人同时吓一跳", "shot": "wide", "do": [
+      { "light": 1, "dur": 0.15 },
+      { "who": "laozhou", "act": "gesture", "name": "pop_up" },
+      { "who": "xiaoman", "act": "gesture", "name": "startle", "sync": "with", "delay": 0.1 },
+      { "who": "laozhou", "act": "say", "text": "惊喜！", "to": "xiaoman", "sync": "with" },
+      { "wait": 1.2 } ] },
+    { "id": "lit_two", "note": "开灯双人", "shot": "two", "do": [
+      { "who": "laozhou", "act": "walk", "to": "around_sofa" },
+      { "who": "laozhou", "act": "walk", "to": "table", "facing": "xiaoman" },
+      { "who": "xiaoman", "act": "walk", "to": "table_right", "facing": "laozhou" },
+      { "who": "xiaoman", "act": "say", "text": "吓死我了！", "to": "laozhou" },
+      { "who": "laozhou", "act": "gesture", "name": "scratch_head" },
+      { "wait": 0.8 } ] },
+    { "id": "lit_close", "note": "开灯近景", "shot": "close:xiaoman", "do": [
+      { "who": "xiaoman", "act": "feel", "emo": { "happy": 0.7, "moved": 0.4 } },
+      { "wait": 1.4 },
+      { "shot": "close:laozhou" },
+      { "who": "laozhou", "act": "feel", "emo": { "happy": 0.8 } },
+      { "wait": 1.4 } ] },
+    { "id": "clock", "note": "挂钟报时", "shot": "wide", "do": [
+      { "cue": "clock" },
+      { "who": "xiaoman", "act": "look", "at": "clock", "delay": 0.3 },
+      { "who": "laozhou", "act": "look", "at": "clock", "sync": "with" },
+      { "wait": 3.2 } ] },
+    { "id": "sit", "note": "两人坐到沙发上；把书放到坐垫上", "shot": "wide", "do": [
+      { "who": "xiaoman", "act": "sit", "on": "sofa" },
+      { "who": "laozhou", "act": "sit", "on": "sofa", "sync": "with", "delay": 0.4 },
+      { "who": "xiaoman", "act": "put_down", "prop": "book", "on": "sofa" },
+      { "who": "xiaoman", "act": "look", "at": "laozhou" },
+      { "who": "laozhou", "act": "look", "at": "xiaoman", "sync": "with" },
+      { "wait": 1.5 } ] },
+    { "id": "sit_two", "note": "坐姿双人 / 中景", "shot": "two", "do": [
+      { "who": "laozhou", "act": "say", "text": "生日快乐。", "to": "xiaoman" },
+      { "wait": 1.0 },
+      { "shot": "medium:xiaoman" },
+      { "wait": 1.4 } ] },
+    { "id": "marks", "note": "走遍其余标记", "shot": "wide", "do": [
+      { "who": "laozhou", "act": "walk", "to": "front" },
+      { "who": "xiaoman", "act": "walk", "to": "far_right", "sync": "with" },
+      { "wait": 0.6 },
+      { "who": "laozhou", "act": "walk", "to": "far_left" },
+      { "who": "xiaoman", "act": "walk", "to": "right", "sync": "with" },
+      { "wait": 0.6 },
+      { "who": "laozhou", "act": "walk", "to": "back" },
+      { "who": "xiaoman", "act": "walk", "to": "sofa", "sync": "with" },
+      { "wait": 0.8 } ] },
+    { "id": "light_off", "note": "再关灯：对比同一构图", "shot": "wide", "do": [
+      { "light": 0, "dur": 0.15 },
+      { "wait": 2.0 },
+      { "who": "laozhou", "act": "walk", "to": "door" },
+      { "who": "laozhou", "act": "exit", "to": "front_door" },
+      { "wait": 0.8 },
+      { "light": 1, "dur": 0.15 },
+      { "who": "xiaoman", "act": "exit", "to": "off_right" } ] }
+  ],
+  "tail": 1.0
+}

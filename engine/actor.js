@@ -107,7 +107,7 @@ export class Actor {
     const T = (v) => new Track(v);
     this.tr = {
       face: T(start.face ?? 0), sit: T(start.sit ?? 0),
-      hipDy: T(0), hipFwd: T(0), hipSide: T(0), lean: T(0), bend: T(0), side: T(0), twist: T(0), shrugL: T(0), shrugR: T(0),
+      hipDy: T(0), crouchDy: T(0), hipFwd: T(0), hipSide: T(0), lean: T(0), bend: T(0), side: T(0), twist: T(0), shrugL: T(0), shrugR: T(0),
       headYaw: T(0), headPitch: T(0), headRoll: T(0), y: T(0),
       gazeE: T(null), gazeH: T(null), headW: T(0.7),
       handL: T(HAND.hang), handR: T(HAND.hang), gripL: T(0.3), gripR: T(0.3),
@@ -124,7 +124,7 @@ export class Actor {
   approxHead(t) {
     const p = this.path.at(t); const sit = this.tr.sit.at(t); const b = this.body;
     const f = this.tr.face.at(t);
-    const hipY = lerp(b.hipH, (this.seat ? this.seat.h : 0.37) , sit) + this.tr.hipDy.at(t);
+    const hipY = lerp(b.hipH, (this.seat ? this.seat.h : 0.37) , sit) + this.tr.hipDy.at(t) + this.tr.crouchDy.at(t);
     const back = sit * (this.seat ? this.seat.depth : 0.24);
     return [p.x - Math.sin(f) * back, hipY + b.spine1 + b.spine2 + b.neck + b.headR * 0.9, p.z - Math.cos(f) * back];
   }
@@ -139,7 +139,7 @@ export class Actor {
     for (const k in fx) emo[k] = (emo[k] || 0) + fx[k];
     { const m = tr.mouth.at(t); emo.open = (emo.open || 0) + m.open; emo.mouthW = (emo.mouthW || 0) + m.mouthW; emo.pucker = (emo.pucker || 0) + m.pucker; if (m.open > 0.05) emo.smile = (emo.smile || 0) * (1 - 0.35 * clamp(m.open * 2)); }
     const en = tr.energy.at(t);
-    P.hipDy = tr.hipDy.at(t); P.hipFwd = tr.hipFwd.at(t); P.hipSide = tr.hipSide.at(t);
+    P.hipDy = tr.hipDy.at(t) + tr.crouchDy.at(t); /* crouchDy：蹲/躲的深度单独一条轨，其它动作的 hipDy 小脉冲叠加在它上面 */ P.hipFwd = tr.hipFwd.at(t); P.hipSide = tr.hipSide.at(t);
     P.lean = tr.lean.at(t) + (emo.lean || 0); P.bend = tr.bend.at(t) + (emo.bend || 0);
     P.side = tr.side.at(t); P.twist = tr.twist.at(t);
     P.shrugL = clamp(tr.shrugL.at(t) + (emo.shrug || 0), -1, 1.15); P.shrugR = clamp(tr.shrugR.at(t) + (emo.shrug || 0), -1, 1.15);
@@ -169,7 +169,7 @@ export class Actor {
       const q = this.path.pointAt(seg.c0 + d);
       const dirx = q.dir[0], dirz = q.dir[1]; const nx = -dirz, nz = dirx; // 用落脚点所在那一段的方向（拐弯时已落地的脚不跟着身体转）
       let rx = fr.r[0], rz = fr.r[2];
-      { const sgn = (nx * fr.r[0] + nz * fr.r[2]) >= 0 ? 1 : -1; rx = lerp(fr.r[0], nx * sgn, walking); rz = lerp(fr.r[2], nz * sgn, walking); const l = Math.hypot(rx, rz) || 1; rx /= l; rz /= l; }
+      { const sgn = !q.kf || (nx * fr.r[0] + nz * fr.r[2]) >= 0 ? 1 : -1; /* 面朝行进方向时左右脚固定在路线两侧：急拐弯身体转过 90° 也不换边 */ rx = lerp(fr.r[0], nx * sgn, walking); rz = lerp(fr.r[2], nz * sgn, walking); const l = Math.hypot(rx, rz) || 1; rx /= l; rz /= l; }
       // 起步/收步：速度低时双脚收回到"站定"位置（身体正下方），带一点点抬脚
       const gx = q.x + rx * sign * b.stance, gz = q.z + rz * sign * b.stance;
       const k = smooth(walking); const off = Math.hypot(gx - sx, gz - sz);
@@ -254,7 +254,9 @@ export class Actor {
     const gz = (track) => { const v = track.at(t, (v) => (v == null ? ahead() : (typeof v === 'function' ? v(t) : v))); return v; };
     const tgtE = gz(tr.gazeE), tgtH = gz(tr.gazeH);
     let [yawE, pitE] = toLocalDir(tgtE, sk), [yawH, pitH] = toLocalDir(tgtH, sk);
-    yawE = clamp(yawE, -2.2, 2.2); yawH = clamp(yawH, -2.2, 2.2);
+    // 目标转到正后方时没法"看"：越接近正后方越回正，避免 ±180° 处左右翻转
+    const behindK = (y) => { const k = Math.abs(y); return k < 2.2 ? 1 : smooth(clamp((Math.PI - k) / (Math.PI - 2.2))); };
+    yawE = clamp(yawE, -2.2, 2.2) * behindK(yawE); yawH = clamp(yawH, -2.2, 2.2) * behindK(yawH);
     const hw = tr.headW.at(t);
     let headYaw = clamp(yawH * hw, -1.25, 1.25) + tr.headYaw.at(t);
     let headPitch = clamp(-pitH * hw * 0.7, -0.4, 0.4) + tr.headPitch.at(t) + (emo.headPitch || 0);

@@ -1,0 +1,251 @@
+{
+ "id": "two-tickets",
+ "title": "两张票",
+ "dur": 111.015,
+ "set": "platform_night",
+ "sample_rate": 48000,
+ "generated_at": "2026-12-05 13:40:31",
+ "stems": {
+  "ambience": {
+   "lufs": -33.57,
+   "peak_db": -14.94,
+   "rms_db": -34.03,
+   "dc": 0.0
+  },
+  "sfx": {
+   "lufs": -44.74,
+   "peak_db": -23.24,
+   "rms_db": -50.79,
+   "dc": 5.5e-05
+  },
+  "cues": {
+   "lufs": -39.74,
+   "peak_db": -17.89,
+   "rms_db": -44.53,
+   "dc": 0.0
+  },
+  "music": {
+   "lufs": -25.52,
+   "peak_db": -10.47,
+   "rms_db": -28.76,
+   "dc": 0.0
+  },
+  "voice": {
+   "silent": true
+  }
+ },
+ "score": "audio/scores/two-tickets.json",
+ "music": {
+  "sections": [
+   {
+    "id": "wait",
+    "t0": 2.4,
+    "t1": 9.75,
+    "key": "D",
+    "mode": "minor",
+    "tempo": 58.0,
+    "bars": 2,
+    "notes": 6,
+    "tonic": 62
+   },
+   {
+    "id": "plant",
+    "t0": 9.85,
+    "t1": 14.05,
+    "key": "D",
+    "mode": "minor",
+    "tempo": 58.0,
+    "bars": 2,
+    "notes": 6,
+    "tonic": 62
+   },
+   {
+    "id": "arrive",
+    "t0": 14.65,
+    "t1": 19.41,
+    "key": "D",
+    "mode": "minor",
+    "tempo": 58.0,
+    "bars": 2,
+    "notes": 7,
+    "tonic": 62
+   },
+   {
+    "id": "notice",
+    "t0": 26.38,
+    "t1": 32.6,
+    "key": "D",
+    "mode": "minor",
+    "tempo": 58.0,
+    "bars": 2,
+    "notes": 4,
+    "tonic": 62
+   },
+   {
+    "id": "confess-air",
+    "t0": 33.8,
+    "t1": 43.08,
+    "key": "D",
+    "mode": "minor",
+    "tempo": 58.0,
+    "bars": 1,
+    "notes": 2,
+    "tonic": 62
+   },
+   {
+    "id": "confess-note",
+    "t0": 41.59,
+    "t1": 44.58,
+    "key": "D",
+    "mode": "minor",
+    "tempo": 58.0,
+    "bars": 1,
+    "notes": 1,
+    "tonic": 62
+   },
+   {
+    "id": "giveup",
+    "t0": 52.96,
+    "t1": 59.73,
+    "key": "D",
+    "mode": "minor",
+    "tempo": 58.0,
+    "bars": 2,
+    "notes": 6,
+    "tonic": 62
+   },
+   {
+    "id": "hold-breath",
+    "t0": 60.03,
+    "t1": 66.26,
+    "key": "D",
+    "mode": "major",
+    "tempo": 58.0,
+    "bars": 2,
+    "notes": 5,
+    "tonic": 62
+   },
+   {
+    "id": "warm",
+    "t0": 66.26,
+    "t1": 104.02,
+    "key": "D",
+    "mode": "major",
+    "tempo": 57.2,
+    "bars": 12,
+    "notes": 112,
+    "tonic": 62
+   },
+   {
+    "id": "coda",
+    "t0": 104.02,
+    "t1": 111.02,
+    "key": "D",
+    "mode": "major",
+    "tempo": 58.0,
+    "bars": 1,
+    "notes": 13,
+    "tonic": 62
+   }
+  ],
+  "notes": 162,
+  "level_target_lufs": -22.5,
+  "reverb": {
+   "rt60": 2.6
+  }
+ },
+ "ambience": [
+  {
+   "type": "wind",
+   "gain_db": -35
+  }
+ ],
+ "sfx": {
+  "sfx": {
+   "breath": 1,
+   "cloth": 6,
+   "paper": 5,
+   "sigh": 1,
+   "whistle": 1,
+   "lift": 1
+  },
+  "skipped": {},
+  "steps": 79,
+  "surface": "snow"
+ },
+ "cues": [
+  {
+   "type": "train",
+   "t0": 62.913,
+   "stop": 71.913,
+   "door_open": 72.613,
+   "clacks": 84,
+   "leave": 99.065,
+   "moving": 100.365,
+   "cue": "train"
+  }
+ ],
+ "voice": {
+  "enabled": false,
+  "reason": "--novoice"
+ },
+ "loudness": {
+  "target_lufs": -16.0,
+  "master_gain_db": 1.0,
+  "limiter_max_reduction_db": 0.0,
+  "m4a": {
+   "integrated_lufs": -25.3,
+   "lra": 11.6,
+   "true_peak_dbfs": -9.9
+  },
+  "wav": {
+   "integrated_lufs": -25.3,
+   "true_peak_dbfs": -9.9,
+   "python_lufs": -25.3
+  },
+  "dialogue_lufs": null,
+  "clipped_samples": 0,
+  "dc_offset": 0.0,
+  "dead_silence_gaps": [],
+  "short_term": {
+   "max": -21.3,
+   "at": 104.5,
+   "curve_every_5s": [
+    -30.6,
+    -28.6,
+    -26.6,
+    -30.9,
+    -31.8,
+    -32.1,
+    -26.9,
+    -26.8,
+    -31.2,
+    -36.0,
+    -37.1,
+    -26.1,
+    -26.2,
+    -25.6,
+    -25.2,
+    -23.2,
+    -22.2,
+    -22.7,
+    -22.9,
+    -23.5,
+    -21.8,
+    -21.9
+   ]
+  }
+ },
+ "file": {
+  "path": "audio/out/two-tickets.nv.m4a",
+  "bytes": 2247529,
+  "duration": 111.015,
+  "bit_rate": 161962,
+  "codec": "aac",
+  "sample_rate": 48000,
+  "channels": 2
+ },
+ "spectrograms": "/tmp/claude-0/s/144916958495/scratchpad/audio-work/work/two-tickets",
+ "warnings": [],
+ "build_seconds": 176.4
+}

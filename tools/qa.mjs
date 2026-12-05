@@ -19,11 +19,12 @@ export function qaShow(S) {
   const out = { title: S.title, ok: r.ok, errors: r.log.errors, warnings: r.ok ? r.log.warnings : [], notes: r.ok ? r.log.notes : [], metrics: {}, issues: [] };
   if (!r.ok) return out;
   const dt = 1 / 30; const ids = r.order; const M = { dur: +r.dur.toFixed(1), actions: r.timeline.length, shots: r.shots.length, lines: r.says.length };
-  let maxRoot = 0, maxHand = 0, maxHead = 0, maxSlide = 0, maxProp = 0, minGap = 9, maxGrip = 0, cutOff = 0, frames = 0, oob = 0, maxYawCam = 0;
+  let maxRoot = 0, maxHand = 0, maxHead = 0, maxSlide = 0, maxProp = 0, minGap = 9, maxGrip = 0, cutOff = 0, frames = 0, oob = 0, maxYawCam = 0, inFurn = 0;
   const issue = (t, msg) => { if (out.issues.length < 40) out.issues.push(`${t.toFixed(2)}s ${msg}`); };
-  const prev = {}; const prevProp = {};
+  const prev = {}; const prevProp = {}; const occ = {}; let occFrames = 0;
   const cuts = r.shots.map((s) => s.t0);
   const bounds = r.set.bounds || { x0: -9, x1: 9, z0: -9, z1: 9 };
+  const offStage = (s) => s.P.x < bounds.x0 - 0.5 || s.P.x > bounds.x1 + 0.5; // 在侧幕候场的人不算
   for (let t = 0.5; t < r.dur - 0.2; t += dt) {
     frames++; const cam = r.cam.at(t); const P = makeCamera(cam); const st = {};
     const nearCut = cuts.some((c) => Math.abs(c - t) < 0.06);
@@ -37,11 +38,16 @@ export function qaShow(S) {
         for (const f of ['fL', 'fR']) if (cur[f][1] < 0.004 && p[f][1] < 0.004 && !s.P._sit) { const sl = Math.hypot(cur[f][0] - p[f][0], cur[f][2] - p[f][2]); if (sl > maxSlide) maxSlide = sl; if (sl > 0.02) issue(t, `${id} 脚滑 ${(sl * 100).toFixed(1)} cm/帧`); }
       }
       prev[id] = cur;
-      const inB = s.P.x >= bounds.x0 - 0.25 && s.P.x <= bounds.x1 + 0.25 && s.P.z >= bounds.z0 - 0.25 && s.P.z <= bounds.z1 + 0.25; if (!inB && Math.abs(s.P.x) < 3.9 && s.on > 0.99 && !(A.tr.on.at(t + 5) < 0.5)) oob++;
+      if (!s.P._sit || s.P._sit < 0.3) for (const ob of r.set.obstacles || []) if (s.P.x > ob.x0 + 0.07 && s.P.x < ob.x1 - 0.07 && s.P.z > ob.z0 + 0.07 && s.P.z < ob.z1 - 0.07) { inFurn++; if (inFurn % 20 === 1) issue(t, `${id} 走进了家具里（${s.P.x.toFixed(2)}, ${s.P.z.toFixed(2)}）`); }
+      const inB = s.P.x >= bounds.x0 - 0.25 && s.P.x <= bounds.x1 + 0.25 && s.P.z >= bounds.z0 - 0.25 && s.P.z <= bounds.z1 + 0.25; if (!inB && !offStage(s) && s.P.z > bounds.z0 - 0.8 && Math.abs(s.P.x) < 3.9 && s.on > 0.99 && !(A.tr.on.at(t + 5) < 0.5)) oob++;
       const yc = Math.abs(((s.P.face + (s.P.twist || 0) + s.P.headYaw + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI); if (yc > maxYawCam && Math.abs(Math.atan2(Math.sin(s.P.face), Math.cos(s.P.face))) < 1.4) maxYawCam = yc;
     }
     // 演员之间的最小间距（拥抱除外）
-    for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) { const a = st[ids[i]], b = st[ids[j]]; if (a.on < 0.99 || b.on < 0.99) continue; const d = Math.hypot(a.P.x - b.P.x, a.P.z - b.P.z); if (d < minGap) minGap = d; if (d < 0.2) issue(t, `${ids[i]} 与 ${ids[j]} 重叠（相距 ${d.toFixed(2)} m）`); }
+    for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) { const a = st[ids[i]], b = st[ids[j]]; if (a.on < 0.99 || b.on < 0.99 || offStage(a) || offStage(b)) continue; const d = Math.hypot(a.P.x - b.P.x, a.P.z - b.P.z); if (d < minGap) minGap = d; if (d < 0.2) issue(t, `${ids[i]} 与 ${ids[j]} 重叠（相距 ${d.toFixed(2)} m）`); }
+    // 画面上的遮挡：前面的人的头盖住了后面的人的脸（拥抱/贴身接触除外）
+    for (let i = 0; i < ids.length; i++) for (let j = 0; j < ids.length; j++) { if (i === j) continue; const f = st[ids[i]], k = st[ids[j]]; if (f.on < 0.99 || k.on < 0.99 || offStage(f) || offStage(k)) continue; if (f.sk.head[2] <= k.sk.head[2] + 0.12) continue;
+      if (Math.hypot(f.P.x - k.P.x, f.P.z - k.P.z) < 0.45) continue; const hf = P(f.sk.head), hk = P(k.sk.head); const rf = Math.abs(P([f.sk.head[0] + r.actors[ids[i]].body.headR, f.sk.head[1], f.sk.head[2]])[0] - hf[0]), rk = Math.abs(P([k.sk.head[0] + r.actors[ids[j]].body.headR, k.sk.head[1], k.sk.head[2]])[0] - hk[0]);
+      if (hk[0] < -rk || hk[0] > W + rk) continue; const key = ids[i] + '>' + ids[j]; if (Math.hypot(hf[0] - hk[0], hf[1] - hk[1]) < rf + rk * 0.25) { occ[key] = (occ[key] || 0) + 1; occFrames++; if (occ[key] === 45) issue(t, `${ids[i]} 的头挡住了 ${ids[j]} 的脸（已持续 1.5 秒）：让其中一个人横向让开`); } else occ[key] = 0; }
     // 道具：连续、且在手里时贴着手
     for (const pid in r.props) { const inst = r.props[pid]; const q = inst.at(t); if (q.vis < 0.98) { prevProp[pid] = null; continue; }
       const pp = prevProp[pid]; if (pp) { const v = dist(q.p, pp) / dt; if (v > maxProp) maxProp = v; if (v > 9) issue(t, `道具 ${pid} 跳变 ${v.toFixed(1)} m/s`); } prevProp[pid] = q.p;
@@ -52,7 +58,7 @@ export function qaShow(S) {
   // 同一个人的台词不能重叠；字幕不能太短
   const by = {}; for (const s of r.says) (by[s.who] = by[s.who] || []).push(s);
   let overlap = 0; for (const k in by) { const L = by[k].sort((a, b) => a.t0 - b.t0); for (let i = 1; i < L.length; i++) if (L[i].t0 < L[i - 1].t1 - 0.02) { overlap++; issue(L[i].t0, `${k} 两句台词重叠`); } }
-  Object.assign(M, { maxRootSpeed: +maxRoot.toFixed(2), maxHandSpeed: +maxHand.toFixed(2), maxHeadSpeed: +maxHead.toFixed(2), maxFootSlideCm: +(maxSlide * 100).toFixed(2), maxPropSpeed: +maxProp.toFixed(2), maxPropHandGap: +maxGrip.toFixed(2), minActorGap: +minGap.toFixed(2), headCutOffFrames: cutOff, outOfBoundsFrames: oob, maxHeadYawToCameraDeg: +(maxYawCam * 180 / Math.PI).toFixed(0), sayOverlaps: overlap, frames });
+  Object.assign(M, { maxRootSpeed: +maxRoot.toFixed(2), maxHandSpeed: +maxHand.toFixed(2), maxHeadSpeed: +maxHead.toFixed(2), maxFootSlideCm: +(maxSlide * 100).toFixed(2), maxPropSpeed: +maxProp.toFixed(2), maxPropHandGap: +maxGrip.toFixed(2), minActorGap: +minGap.toFixed(2), headCutOffFrames: cutOff, outOfBoundsFrames: oob, inFurnitureFrames: inFurn, faceOccludedFrames: occFrames, maxHeadYawToCameraDeg: +(maxYawCam * 180 / Math.PI).toFixed(0), sayOverlaps: overlap, frames });
   out.metrics = M; return out;
 }
 

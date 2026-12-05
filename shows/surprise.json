@@ -30,17 +30,20 @@
     { "who": "daliu", "act": "look", "at": "door", "sync": "with" },
     { "who": "daliu", "act": "feel", "emo": { "nervous": 0.8, "playful": 0.5 }, "speed": "quick", "sync": "with" },
     { "who": "daliu", "act": "walk", "to": "behind_sofa", "pace": "brisk", "facing": "front" },
-    { "who": "daliu", "act": "gesture", "name": "duck" } ] },
+    { "who": "daliu", "act": "gesture", "name": "duck", "depth": 0.72 } ] },
   { "id": "she_enters", "note": "她也踮着脚进来，手背在身后藏着一个礼物盒", "shot": "wide", "do": [
     { "who": "amei", "act": "enter", "to": "door", "pace": "sneak" },
     { "who": "amei", "act": "gesture", "name": "look_around" },
-    { "who": "amei", "act": "walk", "to": "table_front", "pace": "sneak", "facing": "right_front" },
+    { "who": "amei", "act": "walk", "to": "table", "pace": "sneak", "facing": "right_front" },
+    { "who": "daliu", "act": "gesture", "name": "peek_over", "hold": 1.6, "depth": 0.36, "sync": "mid" },
     { "who": "amei", "act": "look", "at": "cake", "delay": 0.2 },
     { "who": "amei", "act": "feel", "emo": { "confused": 0.7, "curious": 0.4 }, "sync": "with" },
     { "who": "amei", "act": "gesture", "name": "tilt", "hold": 0.7 } ] },
   { "id": "noise", "note": "沙发后面有人打了个喷嚏。她僵住了——有贼", "shot": "medium:amei", "do": [
-    { "sfx": "sneeze", "who": "daliu" },
-    { "who": "amei", "act": "gesture", "name": "startle", "delay": 0.25 },
+    { "who": "daliu", "act": "gesture", "name": "duck", "depth": 0.4 },
+    { "who": "daliu", "act": "gesture", "name": "sneeze" },
+    { "who": "amei", "act": "gesture", "name": "startle", "sync": "with", "delay": 0.75 },
+    { "who": "daliu", "act": "gesture", "name": "duck", "depth": 0.72, "sync": "with", "delay": 0.25 },
     { "who": "amei", "act": "look", "at": "sofa", "manner": "quick", "sync": "with" },
     { "who": "amei", "act": "feel", "emo": { "fear": 0.8, "suspicious": 0.5 }, "speed": "quick", "sync": "with" },
     { "who": "amei", "act": "say", "text": "……谁？", "tone": "whisper", "delay": 0.7 },
@@ -49,7 +52,7 @@
     { "who": "amei", "act": "feel", "emo": { "determined": 0.8, "fear": 0.4 }, "sync": "with" },
     { "who": "amei", "act": "gesture", "name": "raise", "delay": 0.2 } ] },
   { "id": "approach", "note": "她把礼物盒高高举过头顶，一步一步摸向沙发", "shot": "wide", "do": [
-    { "who": "amei", "act": "walk", "to": [0.35, 0.1], "pace": "sneak", "facing": "sofa" },
+    { "who": "amei", "act": "walk", "to": "around_sofa", "pace": "sneak", "facing": "behind_sofa" },
     { "wait": 0.5 } ] },
   { "id": "bang", "note": "他猛地蹦出来——她抡了下去——两个人同时吓得大叫", "shot": "two", "do": [
     { "who": "daliu", "act": "gesture", "name": "pop_up" },
@@ -74,7 +77,7 @@
     { "who": "amei", "act": "gesture", "name": "deep_breath", "sync": "with", "delay": 0.3 },
     { "who": "daliu", "act": "gesture", "name": "scratch_head", "sync": "with" } ] },
   { "id": "reveal1", "note": "他绕出来，指指茶几上的蛋糕", "shot": "wide", "do": [
-    { "who": "daliu", "act": "walk", "to": "table", "pace": "normal", "facing": "amei" },
+    { "who": "daliu", "act": "walk", "to": "center", "pace": "normal", "facing": "amei" },
     { "who": "daliu", "act": "gesture", "name": "point", "at": "cake" },
     { "who": "daliu", "act": "say", "text": "十周年……快乐。", "to": "amei", "tone": "soft", "sync": "with", "delay": 0.3 },
     { "who": "amei", "act": "look", "at": "cake", "sync": "with", "delay": 0.5 },

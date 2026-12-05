@@ -218,9 +218,17 @@ function drawFaceExtras(ctx, look, face, cx, cy, R, hf, ff, facing) {
     unsticker(ctx);
   }
   if (look.freckles) for (const sgn of [-1, 1]) {
-    const st = sticker(ctx, cx, cy, R, ff, sgn * 0.5, -0.27, 1.0, 0.3);
-    if (st.vis > 0.2) { ctx.fillStyle = rgba(look.freckles, 0.55 * clamp(st.vis * 2)); for (const [x, y] of [[-0.07, 0], [0, -0.035], [0.07, 0.005], [0.02, 0.04]]) { ctx.beginPath(); ctx.arc(x, y, 0.016, 0, TAU); ctx.fill(); } }
+    const st = sticker(ctx, cx, cy, R, ff, sgn * 0.42, -0.43, 1.0, 0.3);
+    if (st.vis > 0.2) { ctx.fillStyle = rgba(look.freckles, 0.6 * clamp(st.vis * 2)); for (const [x, y] of [[-0.06, 0.005], [0, -0.03], [0.06, 0.0]]) { ctx.beginPath(); ctx.arc(x, y, 0.013, 0, TAU); ctx.fill(); } }
     unsticker(ctx);
+  }
+  if (look.stubble && facing > 0) { // 胡茬：嘴周围和下巴上的小点
+    const S = look.stubble; const col = typeof S === 'string' ? S : S.color;
+    for (const [lon, lat, n, sd] of [[0, -0.98, 9, 1], [0.34, -0.8, 6, 2], [-0.34, -0.8, 6, 3], [0, -0.47, 5, 4]]) {
+      const st = sticker(ctx, cx, cy, R, ff, lon, lat, 1.0, 0.3);
+      if (st.vis > 0.15) { ctx.fillStyle = rgba(col, (S.alpha ?? 0.5) * clamp(st.vis * 2.5)); const h = (i) => { const x = Math.sin(i * 127.1 + sd * 311.7) * 43758.5453; return x - Math.floor(x); }; const wx = lat > -0.6 ? 0.13 : 0.17, wy = lat > -0.6 ? 0.035 : 0.1; for (let i = 0; i < n; i++) { ctx.beginPath(); ctx.arc((h(i) - 0.5) * 2 * wx, (h(i + 40) - 0.5) * 2 * wy, 0.011, 0, TAU); ctx.fill(); } }
+      unsticker(ctx);
+    }
   }
   if (look.glasses) {
     const G = look.glasses, lw = G.lw ?? 0.028; const b0 = ctx._base; const bs = Math.hypot(b0.a, b0.b); const inner = {}, outer = {};
@@ -255,12 +263,22 @@ function drawFaceExtras(ctx, look, face, cx, cy, R, hf, ff, facing) {
 
 // 披在脑后的长发 / 马尾（独立于头的一层：正面时压在躯干后面，背面时盖在头和背上）
 //   H.long: [{f,u,s, d, rx,ry, lag}]  若干椭圆的凸包；f/u/s=相对头心的前/上/左偏移（头半径），d=再垂直向下的距离
-//   H.tail(s): {f,u,s, out, rise, len, w0,w1, lag, tie}  从头后一点伸出、垂下的一束
-function drawHairBack(ctx, look, sk, P, opt) {
+//   H.tail(s): {f,u,s, out, rise, dir, len, w0,w1, lag, tie}  从头上一点伸出、垂下的一束；dir=[前,上,左] 给出伸出方向（默认向后），
+//   例如搭在肩前的侧马尾。发束按自己的前后位置决定压在躯干前还是躯干后。
+function tailPts(T, sk, lag) {
+  const hf = sk.headFr, hr = sk.headR; const D = T.dir; const back = D ? norm(add(add(mul(hf.f, D[0]), mul(hf.u, D[1])), mul(hf.r, -D[2]))) : mul(hf.f, -1);
+  const p0 = add(sk.head, mul(add(add(mul(hf.f, T.f), mul(hf.u, T.u)), mul(hf.r, -(T.s || 0))), hr));
+  const p1 = add(p0, mul(add(mul(back, T.out ?? 0.3), mul(hf.u, T.rise ?? 0.1)), hr));
+  const L = (T.len ?? 1) * hr; const lg = (T.lag ?? 1);
+  const p2 = add(p1, [lag[0] * lg * 0.5 + back[0] * 0.1 * hr, -L * 0.5 - lag[1] * lg * 0.3, back[2] * 0.1 * hr]);
+  const p3 = add(p1, [lag[0] * lg + back[0] * 0.06 * hr, -L - lag[1] * lg * 0.5, back[2] * 0.06 * hr]);
+  return [p0, p1, p2, p3];
+}
+function drawHairBack(ctx, look, sk, P, opt, which) {
   const H = look.hair; const hp = P(sk.head); const cx = hp[0], cy = hp[1], s = hp[2], R = sk.headR * s; const hf = sk.headFr;
   const lag = opt.hairLag || [0, 0];
   paperShadow(ctx, s);
-  if (H.long) {
+  if (H.long && (!which || which === 'long')) {
     const pts = [];
     for (const b of H.long) {
       const o = add(add(mul(hf.f, b.f || 0), mul(hf.u, b.u || 0)), mul(hf.r, -(b.s || 0)));
@@ -269,17 +287,15 @@ function drawHairBack(ctx, look, sk, P, opt) {
     }
     ctx.beginPath(); smoothClosed(ctx, convexHull(pts)); ctx.fillStyle = H.color; ctx.fill();
   }
-  const tails = H.tails || (H.tail ? [H.tail] : []);
+  const tails = which === 'long' ? [] : which ? [which] : (H.tails || (H.tail ? [H.tail] : []));
   for (const T of tails) {
-    const hr = sk.headR; const back = mul(hf.f, -1);
-    const p0 = add(sk.head, mul(add(add(mul(hf.f, T.f), mul(hf.u, T.u)), mul(hf.r, -(T.s || 0))), hr));
-    const p1 = add(p0, mul(add(mul(back, T.out ?? 0.3), mul(hf.u, T.rise ?? 0.1)), hr));
-    const L = (T.len ?? 1) * hr; const lg = (T.lag ?? 1);
-    const p2 = add(p1, [lag[0] * lg * 0.5 + back[0] * 0.1 * hr, -L * 0.5 - lag[1] * lg * 0.3, back[2] * 0.1 * hr]);
-    const p3 = add(p1, [lag[0] * lg + back[0] * 0.06 * hr, -L - lag[1] * lg * 0.5, back[2] * 0.06 * hr]);
+    const hr = sk.headR; const [p0, p1, p2, p3] = tailPts(T, sk, lag);
     const w0 = (T.w0 ?? 0.2) * hr, w1 = (T.w1 ?? 0.1) * hr;
     limb(ctx, [p0, p1, p2, p3], [w0 * 0.85, w0, (w0 + w1) * 0.55, w1], H.color, P);
-    if (T.tie) { const q = P(p1); ctx.beginPath(); ctx.arc(q[0], q[1], w0 * 1.08 * q[2], 0, TAU); ctx.fillStyle = T.tie; ctx.fill(); }
+    if (T.tie) { // 发圈：横在发束根部的一小段
+      const q = P(p1), q2 = P(p2); const dx = q2[0] - q[0], dy = q2[1] - q[1], l = Math.hypot(dx, dy) || 1, r = w0 * 1.12 * q[2];
+      ctx.strokeStyle = T.tie; ctx.lineCap = 'round'; ctx.lineWidth = r * 0.62; ctx.beginPath(); ctx.moveTo(q[0] - (dy / l) * r, q[1] + (dx / l) * r); ctx.lineTo(q[0] + (dy / l) * r, q[1] - (dx / l) * r); ctx.stroke();
+    }
   }
   paperShadow(ctx, 0, false);
 }
@@ -310,6 +326,15 @@ export function drawHead(ctx, look, sk, P, face, opt = {}) {
     if (b.pin) { ctx.save(); paperShadow(ctx, 0, false); ctx.strokeStyle = b.pin; ctx.lineWidth = R * 0.05; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(bx - R * b.r * 1.25, by - R * b.r * 0.15); ctx.lineTo(bx + R * b.r * 1.25, by + R * b.r * 0.15); ctx.stroke(); ctx.restore(); }
   };
   if (H.buns) for (const b of H.buns) bun2(b, true);
+  // 翘起的发梢（H.spikes）：从头的轮廓向外的小尖角；朝向/背向观众的自然缩回头的轮廓里
+  if (H.spikes) for (const sp of H.spikes) {
+    const d = headDir(hf, sp.lon, sp.lat).d; const l = Math.hypot(d[0], d[1]); if (l < 0.3) continue;
+    const ux = d[0] / l, uy = -d[1] / l, px = -uy, py = ux; const w = (sp.w ?? 0.22) * R, b0 = R * 0.86 * l, tip = R * l * (1 + (sp.len ?? 0.3)), bend = (sp.bend || 0) * R;
+    ctx.beginPath(); ctx.moveTo(cx + ux * b0 + px * w, cy + uy * b0 + py * w);
+    ctx.quadraticCurveTo(cx + ux * (b0 + tip) / 2 + px * (w * 0.55 + bend * 0.3), cy + uy * (b0 + tip) / 2 + py * (w * 0.55 + bend * 0.3), cx + ux * tip + px * bend, cy + uy * tip + py * bend);
+    ctx.quadraticCurveTo(cx + ux * (b0 + tip) / 2 - px * (w * 0.55 - bend * 0.3), cy + uy * (b0 + tip) / 2 - py * (w * 0.55 - bend * 0.3), cx + ux * b0 - px * w, cy + uy * b0 - py * w);
+    ctx.closePath(); ctx.fillStyle = sp.color || H.color; ctx.fill();
+  }
   // 远侧耳朵
   const ear = (sgn) => {
     const st = sticker(ctx, cx, cy, R, hf, sgn * 1.5, -0.08, 0.97, 0.3);
@@ -346,7 +371,7 @@ export function drawHead(ctx, look, sk, P, face, opt = {}) {
   }
   // 发际（贴在球面上的刘海）
   // 胡茬/络腮胡：下半张脸上的一片球冠（alpha 小 = 胡茬的青影）
-  if (look.beard) { const B = look.beard; ctx.globalAlpha = B.alpha ?? 1; fillPoly(ctx, capPoly(cx, cy, R, hf, 0, B.lat ?? -1.2, B.a ?? 0.75, 1.0), B.color); ctx.globalAlpha = 1; }
+  if (look.beard) for (const B of Array.isArray(look.beard) ? look.beard : [look.beard]) { ctx.globalAlpha = B.alpha ?? 1; fillPoly(ctx, capPoly(cx, cy, R, hf, B.lon || 0, B.lat ?? -1.2, B.a ?? 0.75, 1.0), B.color); ctx.globalAlpha = 1; }
   if (H.fringe) for (const fr of H.fringe) fillPoly(ctx, capPoly(cx, cy, R, hf, fr.lon, fr.lat, fr.a, 1.0), fr.color || H.color);
   ctx.restore();
 
@@ -578,8 +603,18 @@ function torsoExtras(ctx, body, look, sk, P, hem, sAt) {
   }
   if (look.shawl) {
     const S = look.shawl; const sw = body.shW * 1.6, up = 0.07 * k; const L = off(sk.shC, cr, -sw, sk.s2, up), Rr = off(sk.shC, cr, sw, sk.s2, up);
-    const ln = S.len ?? 0.35; const tri = (sg) => { const apex = ln <= 0.5 ? mix3w(addScaled(chestC, cf, sg * dC), addScaled(waistC, ff, sg * dW), ln * 2) : mix3w(addScaled(waistC, ff, sg * dW), addScaled(hem, ff, sg * dH), ln * 2 - 1); poly([L, Rr, addScaled(apex, cr, 0.02 * k), addScaled(apex, cr, -0.02 * k)]); ctx.fillStyle = S.color; ctx.fill(); if (S.dark) { ctx.strokeStyle = S.dark; ctx.lineWidth = 0.014 * k * sAt; ctx.lineJoin = 'round'; ctx.stroke(); } };
-    if (vis >= 0) { tri(-1); tri(1); } else { tri(1); tri(-1); }
+    const ln = S.len ?? 0.35; const near = cr[2] >= 0 ? 1 : -1, main = vis >= 0 ? 1 : -1;
+    const tri = (sg) => {
+      ctx.save();
+      if (sg !== main) { // 背向观众的那一片只在"侧缝"之外露出来
+        const A = P(addScaled(sk.shC, cr, near * body.shW)), B = P(addScaled(sk.pelvis, fr, near * (body.hipW + 0.075 * k))), C = P(addScaled(chestC, cf, main * dC));
+        const ex = B[0] - A[0], ey = B[1] - A[1], el = Math.hypot(ex, ey) || 1; let nx = -ey / el, ny = ex / el; if ((C[0] - A[0]) * nx + (C[1] - A[1]) * ny > 0) { nx = -nx; ny = -ny; }
+        const tx = ex / el, ty = ey / el, M = 4000; ctx.beginPath(); ctx.moveTo(A[0] - tx * M, A[1] - ty * M); ctx.lineTo(B[0] + tx * M, B[1] + ty * M); ctx.lineTo(B[0] + tx * M + nx * M, B[1] + ty * M + ny * M); ctx.lineTo(A[0] - tx * M + nx * M, A[1] - ty * M + ny * M); ctx.closePath(); ctx.clip();
+      }
+      const apex = ln <= 0.5 ? mix3w(addScaled(chestC, cf, sg * dC), addScaled(waistC, ff, sg * dW), ln * 2) : mix3w(addScaled(waistC, ff, sg * dW), addScaled(hem, ff, sg * dH), ln * 2 - 1); poly([L, Rr, addScaled(apex, cr, 0.02 * k), addScaled(apex, cr, -0.02 * k)]); ctx.fillStyle = S.color; ctx.fill(); if (S.dark) { ctx.strokeStyle = S.dark; ctx.lineWidth = 0.014 * k * sAt; ctx.lineJoin = 'round'; ctx.stroke(); }
+      ctx.restore();
+    };
+    tri(-main); tri(main);
   }
   if (look.belt) {
     const B = look.belt; waistArc(ctx, body, look, sk, P, B.color, (B.w ?? 0.034) * k * sAt, B.up ?? 0.4);
@@ -743,7 +778,12 @@ export function drawPuppet(ctx, body, look, sk, P, face, opt = {}) {
   // 可选部件：裙子 / 卫衣帽 / 脑后的长发与马尾
   if (look.skirt) parts.push({ name: 'skirt', z: torsoZ - 0.02, draw: () => drawSkirt(ctx, body, look, sk, P, sAt) });
   if (look.hood) parts.push({ name: 'hood', z: sk.chestFr.f[2] >= 0 ? torsoZ - 0.1 : torsoZ + 0.45, draw: () => drawHood(ctx, body, look, sk, P, sAt) });
-  if (look.hair.long || look.hair.tail || look.hair.tails) parts.push({ name: 'hairBack', z: sk.headFr.f[2] >= 0 ? torsoZ - 0.2 : torsoZ + 1.2, draw: () => drawHairBack(ctx, look, sk, P, opt) });
+  const hairBehind = sk.headFr.f[2] >= 0;
+  if (look.hair.long) parts.push({ name: 'hairLong', z: hairBehind ? torsoZ - 0.2 : torsoZ + 1.2, draw: () => drawHairBack(ctx, look, sk, P, opt, 'long') });
+  for (const T of look.hair.tails || (look.hair.tail ? [look.hair.tail] : [])) {
+    const tp = tailPts(T, sk, opt.hairLag || [0, 0]); const inFront = (tp[2][2] + tp[3][2]) / 2 > sk.chest[2] + 0.02 * k;
+    parts.push({ name: 'hairTail', z: inFront ? (hairBehind ? torsoZ + 0.48 : torsoZ + 1.2) : torsoZ - 0.2, draw: () => drawHairBack(ctx, look, sk, P, opt, T) });
+  }
 
   parts.sort((a, b) => a.z - b.z);
   // 头/围巾相对躯干的顺序固定在后面（已通过 z 偏移实现）

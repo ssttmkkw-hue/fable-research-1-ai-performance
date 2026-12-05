@@ -42,7 +42,7 @@ void main(){ vec3 c = texture2D(tColor, vUv).rgb * 0.1964825501511404;
 
 const FINAL_FRAG = `
 precision highp float; varying vec2 vUv; uniform sampler2D tColor; uniform sampler2D tBloom; uniform sampler2D tBloom2;
-uniform float uBloom; uniform float uExposure; uniform float uTime; uniform float uVignette; uniform float uFade;
+uniform float uSat; uniform float uBloom; uniform float uExposure; uniform float uTime; uniform float uVignette; uniform float uFade;
 vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); }
 float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
 void main(){
@@ -57,7 +57,7 @@ void main(){
   float l = dot(c, vec3(0.299,0.587,0.114));
   c = mix(c, c*vec3(0.90,0.98,1.12), (1.0-l)*0.5);
   c = mix(c, c*vec3(1.06,1.0,0.92), l*0.5);
-  c = mix(vec3(l), c, 1.08);
+  c = mix(vec3(l), c, uSat);
   c = pow(c, vec3(1.0/2.2));
   // 胶片颗粒（以帧时间为种子，确定性）
   float g = hash(gl_FragCoord.xy + floor(uTime*24.0)*17.0) - 0.5;
@@ -82,7 +82,7 @@ export class Post {
     this.mDof = sm(DOF_FRAG, { tColor: { value: null }, tDepth: { value: null }, uPx: { value: new THREE.Vector2(1 / w, 1 / h) }, uNear: { value: 0.1 }, uFar: { value: 100 }, uFocus: { value: 4 }, uAperture: { value: 30 }, uMaxCoc: { value: 9 } });
     this.mBright = sm(BRIGHT_FRAG, { tColor: { value: null }, uPx: { value: new THREE.Vector2(1 / w, 1 / h) }, uThresh: { value: 1.0 } });
     this.mBlur = sm(BLUR_FRAG, { tColor: { value: null }, uDir: { value: new THREE.Vector2() } });
-    this.mFinal = sm(FINAL_FRAG, { tColor: { value: null }, tBloom: { value: null }, tBloom2: { value: null }, uBloom: { value: 0.55 }, uExposure: { value: 1.0 }, uTime: { value: 0 }, uVignette: { value: 0.5 }, uFade: { value: 1 } });
+    this.mFinal = sm(FINAL_FRAG, { tColor: { value: null }, tBloom: { value: null }, tBloom2: { value: null }, uBloom: { value: 0.55 }, uExposure: { value: 1.0 }, uTime: { value: 0 }, uVignette: { value: 0.5 }, uFade: { value: 1 }, uSat: { value: 1 } });
     this.scene = new THREE.Scene(); this.scene.add(this.quad);
   }
   _pass(mat, target) { this.quad.material = mat; this.r.setRenderTarget(target); this.r.render(this.scene, this.cam); }
@@ -102,7 +102,7 @@ export class Post {
     b.tColor.value = this.rtD.texture; b.uDir.value.set(0, 1 / this.rtC.height); this._pass(this.mBlur, this.rtC);
     const f = this.mFinal.uniforms;
     f.tColor.value = this.rtDof.texture; f.tBloom.value = this.rtA.texture; f.tBloom2.value = this.rtC.texture;
-    f.uBloom.value = o.bloom ?? 0.55; f.uExposure.value = o.exposure ?? 1; f.uTime.value = o.t; f.uVignette.value = o.vignette ?? 0.5; f.uFade.value = o.fade ?? 1;
+    f.uBloom.value = o.bloom ?? 0.55; f.uExposure.value = o.exposure ?? 1; f.uTime.value = o.t; f.uVignette.value = o.vignette ?? 0.5; f.uFade.value = o.fade ?? 1; f.uSat.value = o.sat ?? 1.0;
     this._pass(this.mFinal, null);
   }
 }

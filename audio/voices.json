@@ -1,0 +1,25 @@
+{
+  "_说明": [
+    "角色 → TTS 音色。characters 按角色 id（剧本 cast[].id）精确指定；没写到的角色，",
+    "先看 cast 定义里的 voice（可以是 presets 里的名字，或 {gender, pitch, pace, tts} 对象），再按性别从 defaults 里依次取。",
+    "engine: kokoro-v1_1（Kokoro-82M v1.1-zh，103 个音色 zf_xxx/zm_xxx）| kokoro-v1_0 | melo。",
+    "pitch: 合成后整体移调（半音）；pace: 该角色的基础语速倍率。"
+  ],
+  "characters": {
+    "xiaoman": { "gender": "female", "age": 20, "engine": "kokoro-v1_1", "voice": "zf_006", "pitch": 0.0, "pace": 1.0 },
+    "laozhou": { "gender": "male", "age": 58, "engine": "kokoro-v1_1", "voice": "zm_033", "pitch": -1.2, "pace": 1.0 }
+  },
+  "presets": {
+    "young_female": { "gender": "female", "engine": "kokoro-v1_1", "voice": "zf_006", "pitch": 0.0 },
+    "female": { "gender": "female", "engine": "kokoro-v1_1", "voice": "zf_003", "pitch": 0.0 },
+    "young_male": { "gender": "male", "engine": "kokoro-v1_1", "voice": "zm_014", "pitch": 0.0 },
+    "male": { "gender": "male", "engine": "kokoro-v1_1", "voice": "zm_009", "pitch": 0.0 },
+    "old_male": { "gender": "male", "engine": "kokoro-v1_1", "voice": "zm_033", "pitch": -1.2 },
+    "old_female": { "gender": "female", "engine": "kokoro-v1_1", "voice": "zf_006", "pitch": -1.5 }
+  },
+  "defaults": {
+    "female": [ { "engine": "kokoro-v1_1", "voice": "zf_006" }, { "engine": "kokoro-v1_1", "voice": "zf_003" }, { "engine": "kokoro-v1_1", "voice": "zf_001" } ],
+    "male": [ { "engine": "kokoro-v1_1", "voice": "zm_033" }, { "engine": "kokoro-v1_1", "voice": "zm_014" }, { "engine": "kokoro-v1_1", "voice": "zm_009" } ]
+  },
+  "options": { "lufs": -17.0, "rms": -21.0, "maxFast": 1.3, "maxSlow": 0.8, "fadeOut": 2.2, "novoiceGain": 1.0, "threads": 4 }
+}

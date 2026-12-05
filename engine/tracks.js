@@ -57,7 +57,7 @@ export class PathTrack {
     const dur = opt.dur ?? Math.max(0.35, d / speed + 0.35);
     const d0 = this.segs.reduce((a, s) => a + s.d, 0);
     if (d < 1e-4) return t0;
-    this.segs.push({ t0, t1: t0 + dur, x0, z0, x1: to[0], z1: to[1], d, d0, c0: d0, cd: d, dx: (to[0] - x0) / d, dz: (to[1] - z0) / d, e: opt.ease || 'walk', gait: opt.gait || 'normal' });
+    this.segs.push({ t0, t1: t0 + dur, x0, z0, x1: to[0], z1: to[1], d, d0, c0: d0, cd: d, dx: (to[0] - x0) / d, dz: (to[1] - z0) / d, e: opt.ease || 'walk', gait: opt.gait || 'normal', kf: !!opt.keepFace });
     return t0 + dur;
   }
   // 经过若干拐点连续地走（不在拐点停步）：整条折线算一次行走，步态相位连续
@@ -90,7 +90,7 @@ export class PathTrack {
     let x = this.x0, z = this.z0, dir = [1, 0];
     for (const s of this.segs) {
       dir = [(s.x1 - s.x0) / (s.d || 1), (s.z1 - s.z0) / (s.d || 1)];
-      if (d <= s.d0 + s.d) { const u = s.d ? clamp((d - s.d0) / s.d) : 1; return { x: lerp(s.x0, s.x1, u), z: lerp(s.z0, s.z1, u), dir }; }
+      if (d <= s.d0 + s.d) { const u = s.d ? clamp((d - s.d0) / s.d) : 1; return { x: lerp(s.x0, s.x1, u), z: lerp(s.z0, s.z1, u), dir, kf: s.kf }; }
       x = s.x1; z = s.z1;
     }
     return { x, z, dir };

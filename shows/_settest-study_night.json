@@ -1,0 +1,100 @@
+{
+  "title": "",
+  "set": "study_night",
+  "lead": 0.3,
+  "cast": [
+    { "id": "xiaoman", "look": "xiaoman", "name": "小满", "at": "desk", "facing": "front", "mood": { "tense": 0.5 }, "attention": "desk" },
+    { "id": "laozhou", "look": "laozhou", "name": "老周", "at": "off_right", "mood": { "stern": 0.5 } }
+  ],
+  "props": [
+    { "id": "casket", "type": "casket", "on": "desk" },
+    { "id": "book", "type": "book", "holder": "laozhou", "hand": "L" }
+  ],
+  "beats": [
+    { "id": "wide_alone", "note": "全景：她一个人在书桌后", "shot": "wide", "do": [
+      { "wait": 1.6 },
+      { "who": "xiaoman", "act": "look", "at": "portrait", "manner": "slow" },
+      { "wait": 1.2 },
+      { "who": "xiaoman", "act": "look", "at": "casket" } ] },
+    { "id": "rummage", "note": "中景：拿起木盒细看，放回桌面", "shot": "medium:xiaoman", "do": [
+      { "who": "xiaoman", "act": "pick_up", "prop": "casket" },
+      { "who": "xiaoman", "act": "inspect", "prop": "casket", "dur": 1.2 },
+      { "who": "xiaoman", "act": "put_down", "prop": "casket", "on": "desk" },
+      { "wait": 0.6 } ] },
+    { "id": "close_desk", "note": "近景：台灯光里的脸", "shot": "close:xiaoman", "do": [
+      { "who": "xiaoman", "act": "look", "at": "lamp" },
+      { "wait": 1.0 },
+      { "who": "xiaoman", "act": "look", "at": "window", "manner": "quick" },
+      { "wait": 0.8 } ] },
+    { "id": "lightning", "note": "闪电", "shot": "wide", "do": [
+      { "wait": 0.6 },
+      { "cue": "lightning" },
+      { "who": "xiaoman", "act": "gesture", "name": "startle", "delay": 0.15 },
+      { "wait": 1.4 } ] },
+    { "id": "door", "note": "门开，他站在门口的逆光里", "shot": "wide", "do": [
+      { "cue": "door_open" },
+      { "who": "laozhou", "act": "enter", "to": "door", "pace": "slow", "delay": 0.3 },
+      { "who": "xiaoman", "act": "look", "at": "laozhou", "sync": "with", "delay": 0.4 },
+      { "wait": 1.2 } ] },
+    { "id": "door_medium", "note": "中景：门口的剪影", "shot": "medium:laozhou", "do": [
+      { "who": "laozhou", "act": "say", "text": "这么晚了，你在找什么？", "to": "xiaoman" },
+      { "wait": 0.8 } ] },
+    { "id": "door_close", "note": "近景：门口", "shot": "close:laozhou", "do": [
+      { "who": "laozhou", "act": "look", "at": "portrait" },
+      { "wait": 1.4 } ] },
+    { "id": "to_window", "note": "他走到窗前，又到桌侧", "shot": "wide", "do": [
+      { "who": "laozhou", "act": "walk", "to": "window" },
+      { "who": "laozhou", "act": "look", "at": "window" },
+      { "wait": 1.0 },
+      { "who": "laozhou", "act": "walk", "to": "desk_side", "facing": "xiaoman" },
+      { "who": "xiaoman", "act": "turn", "to": "laozhou", "sync": "with", "delay": 0.6 } ] },
+    { "id": "two_desk", "note": "双人：台灯两侧对峙", "shot": "two", "do": [
+      { "who": "xiaoman", "act": "say", "text": "这是爸留给我的。", "to": "laozhou" },
+      { "who": "laozhou", "act": "say", "text": "给我看看。", "to": "xiaoman" },
+      { "who": "laozhou", "act": "put_down", "prop": "book", "on": "desk" },
+      { "wait": 0.8 } ] },
+    { "id": "close_two", "note": "近景：他", "shot": "close:laozhou", "do": [
+      { "who": "laozhou", "act": "feel", "emo": { "sad": 0.6 } },
+      { "wait": 1.4 } ] },
+    { "id": "close_her", "note": "近景：她", "shot": "close:xiaoman", "do": [
+      { "who": "xiaoman", "act": "feel", "emo": { "hurt": 0.6 } },
+      { "wait": 1.4 } ] },
+    { "id": "lamp_off", "note": "台灯调暗到熄灭，再亮", "shot": "two", "do": [
+      { "light": 0, "dur": 1.2 },
+      { "wait": 2.6 },
+      { "light": 1, "dur": 0.8 },
+      { "wait": 1.4 } ] },
+    { "id": "walkabout", "note": "走位：桌前、书架、左、中", "shot": "wide", "do": [
+      { "who": "laozhou", "act": "walk", "to": "desk_front" },
+      { "who": "xiaoman", "act": "walk", "to": "shelf", "sync": "with" },
+      { "who": "xiaoman", "act": "look", "at": "shelf" },
+      { "wait": 1.0 },
+      { "who": "laozhou", "act": "walk", "to": "center" },
+      { "who": "xiaoman", "act": "walk", "to": "far_left" },
+      { "who": "xiaoman", "act": "walk", "to": "left", "facing": "right" },
+      { "wait": 0.8 } ] },
+    { "id": "sit", "note": "她坐到书桌后的椅子上，他坐进扶手椅", "shot": "wide", "do": [
+      { "who": "xiaoman", "act": "walk", "to": "desk" },
+      { "who": "xiaoman", "act": "sit", "on": "chair" },
+      { "who": "laozhou", "act": "sit", "on": "armchair", "sync": "with" },
+      { "wait": 1.4 } ] },
+    { "id": "sit_medium", "note": "中景：坐在桌后的人", "shot": "medium:xiaoman", "do": [
+      { "who": "xiaoman", "act": "look", "at": "casket" },
+      { "wait": 1.5 } ] },
+    { "id": "sit_arm", "note": "中景：扶手椅", "shot": "medium:laozhou", "do": [
+      { "who": "laozhou", "act": "look", "at": "xiaoman" },
+      { "wait": 1.5 } ] },
+    { "id": "marks", "note": "其余标记：right / far_right / front / back", "shot": "wide", "do": [
+      { "who": "laozhou", "act": "walk", "to": "right" },
+      { "who": "xiaoman", "act": "walk", "to": "back" },
+      { "wait": 0.8 },
+      { "who": "laozhou", "act": "walk", "to": "far_right" },
+      { "who": "xiaoman", "act": "walk", "to": "front" },
+      { "wait": 1.2 } ] },
+    { "id": "leave", "note": "他从门出去", "shot": "wide", "do": [
+      { "who": "laozhou", "act": "walk", "to": "door" },
+      { "who": "laozhou", "act": "exit", "to": "door" },
+      { "wait": 1.0 } ] }
+  ],
+  "tail": 1.5
+}

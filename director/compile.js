@@ -29,6 +29,8 @@ class PropInst {
 }
 
 // ---------- 静态检查（给模型生成的脚本用：错误会带着位置返回，可以喂回去让模型改） ----------
+// 舞台条目（提示/切镜/停顿/音效/灯光）：没有 who，或有 who 但没有动作（例如带方位的音效 { sfx, who }）
+const isStageItem = (x) => x.who == null || (x.act == null && x.action == null && x.do == null && ('cue' in x || 'shot' in x || 'wait' in x || 'music' in x || 'sfx' in x || 'light' in x));
 export function checkScript(S, env) {
   const E = [], Wn = []; const { sets, cast } = env;
   if (!S || typeof S !== 'object') return { errors: ['脚本不是一个对象'], warnings: [] };
@@ -42,7 +44,7 @@ export function checkScript(S, env) {
     b.do.forEach((x, i) => {
       const at = `beats[${bi}](${b.id || ''}).do[${i}]`;
       if (!x || typeof x !== 'object') { E.push(`${at} 不是对象`); return; }
-      if (x.who == null) { if (!('cue' in x || 'shot' in x || 'wait' in x || 'music' in x || 'sfx' in x || 'light' in x)) E.push(`${at} 没有 who，也不是 cue/shot/wait/music/sfx/light`); return; }
+      if (isStageItem(x)) { if (!('cue' in x || 'shot' in x || 'wait' in x || 'music' in x || 'sfx' in x || 'light' in x)) E.push(`${at} 没有 who，也不是 cue/shot/wait/music/sfx/light`); return; }
       if (!ids.has(x.who)) { E.push(`${at} 的 who "${x.who}" 不在 cast 里`); return; }
       const n = normalizeAction(x); if (!n) { E.push(`${at} 的动作 "${x.act}" 不存在，可用：${Object.keys(CLIPS).join(', ')}`); return; }
       if (n.act === 'gesture' && !n.name) E.push(`${at} gesture 缺少 name，可用：${GESTURES.join(', ')}`);
@@ -72,10 +74,14 @@ export function compile(S, env) {
   // —— 空间 / 注视的解析 ——
   C.otherActor = (id) => Object.keys(C.actors).find((k) => k !== id && !C.st[k].off);
   C.partnerOf = (spec) => { if (typeof spec === 'string') { if (C.actors[spec]) return spec; const m = /^(near|beside|left_of|right_of|behind|front_of|in_front_of|toward)[:_ ](.+)$/.exec(spec); if (m && C.actors[m[2]]) return m[2]; } else if (spec && typeof spec === 'object' && !Array.isArray(spec)) { const n = spec.near ?? spec.actor ?? spec.beside; if (C.actors[n]) return n; } return null; };
-  C.clampPos = (p, a, t) => {
+  C.clampPos = (p, a, t, opt = {}) => {
     const B = set.bounds; let x = clamp(p[0], B.x0, B.x1), z = clamp(p[1], B.z0, B.z1);
-    for (const ob of set.obstacles || []) if (x > ob.x0 && x < ob.x1 && z > ob.z0 && z < ob.z1) z = ob.z1 + 0.02;
-    for (const id in C.actors) { if (id === a.id || C.st[id].off) continue; const o = C.actors[id].path.posEnd(); if (o[0] < B.x0 - 0.5 || o[0] > B.x1 + 0.5) continue; const dx = x - o[0], dz = z - o[1]; const d = Math.hypot(dx, dz); if (d < 0.5) { const s = dx === 0 ? sgn(a.path.posEnd()[0] - o[0]) || 1 : sgn(dx); x = o[0] + s * 0.52; z = o[1] + 0.03; } }
+    // 不挡人：别停在另一个人的正前方/正后方（从观众席看两个人会叠成一个）。明确写了 front_of / behind 的除外。
+    if (!opt.stack) for (const id in C.actors) { if (id === a.id || C.st[id].off) continue; const o = C.actors[id].path.posEnd(); if (o[0] < B.x0 - 0.3 || o[0] > B.x1 + 0.3) continue; const dx = x - o[0]; if (Math.abs(dx) < 0.46 && Math.abs(z - o[1]) >= 0.3) { const s = Math.abs(dx) > 0.06 ? sgn(dx) : (sgn(a.path.posEnd()[0] - o[0]) || 1); x = clamp(o[0] + s * 0.5, B.x0, B.x1); } }
+    for (const ob of set.obstacles || []) if (x > ob.x0 && x < ob.x1 && z > ob.z0 && z < ob.z1) { // 落点在家具里：推到最近的一条边外（略偏向朝观众的前沿）
+      const ex = [[x, ob.z1 + 0.02, (ob.z1 - z) * 0.6], [x, ob.z0 - 0.02, z - ob.z0], [ob.x0 - 0.02, z, x - ob.x0], [ob.x1 + 0.02, z, ob.x1 - x]].filter((e) => e[0] >= B.x0 && e[0] <= B.x1 && e[1] >= B.z0 && e[1] <= B.z1).sort((p, q) => p[2] - q[2]);
+      if (ex.length) { x = ex[0][0]; z = ex[0][1]; } else z = ob.z1 + 0.02; }
+    for (const id in C.actors) { if (id === a.id || C.st[id].off) continue; const o = C.actors[id].path.posEnd(); if (o[0] < B.x0 - 0.5 || o[0] > B.x1 + 0.5) continue; const dx = x - o[0], dz = z - o[1]; const d = Math.hypot(dx, dz); if (d < 0.66) { const s = Math.abs(dx) < 0.05 ? sgn(a.path.posEnd()[0] - o[0]) || 1 : sgn(dx); x = o[0] + s * 0.68; if (d < 0.4) z = o[1] + 0.03; } /* 大头娃娃的个人空间：肩并肩至少 0.68 米，否则两个头会叠在一起 */ }
     return [clamp(x, B.x0, B.x1), z];
   };
   C.pos = (spec, a, t, allowOff) => {
@@ -96,7 +102,7 @@ export function compile(S, env) {
         p = side === 'front' ? [op[0] + 0.12 * sgn(me[0] - op[0]), op[1] + dist * 0.7] : side === 'behind' ? [op[0] - 0.12, op[1] - dist * 0.6] : [op[0] + (side === 'left' ? -dist : dist), op[1] + 0.04]; }
     }
     if (!p) { C.warn(`无法解析位置 "${JSON.stringify(spec)}"（${a.id}），可用站位：${Object.keys(marks).join(', ')}`); return null; }
-    return allowOff ? p : C.clampPos(p, a, t);
+    return allowOff ? p : C.clampPos(p, a, t, { stack: !!(near && (near.side === 'front' || near.side === 'behind')) });
   };
   C.target = (spec, a, t0) => {
     if (spec == null || spec === 'ahead' || spec === 'forward') return null;
@@ -158,7 +164,6 @@ export function compile(S, env) {
   }
   for (const c of S.cast) { const a = C.actors[c.id], st = C.st[c.id]; const f = a._face0 != null ? a._face0 : (C.faceSpec(a._facing, a, a.path.posEnd(), 0) ?? 0); a.tr.face.set(-10, f); if (c.sit && c.facing != null) a.tr.face.set(-10, f);
     if (c.mood) { const spec = typeof c.mood === 'string' ? { [c.mood]: 1 } : c.mood; const ok = {}; for (const k in spec) { const n = emoName(k); if (n) ok[n] = spec[k]; } a.emote(-5, ok, 0.1); st.emo = ok; C.emoLog[c.id].push({ t: -5, spec: ok }); }
-    if (c.attention != null) { const tg = C.target(c.attention, a, 0); if (tg !== undefined) { a.gazeAt(-5, tg, { headW: 0.75 }); st.attn = c.attention; st.attnFn = tg; } }
     if (c.lean) a.tr.lean.set(-5, c.lean); if (c.bend) a.tr.bend.set(-5, c.bend);
   }
   // —— 道具初始归属 ——
@@ -171,6 +176,8 @@ export function compile(S, env) {
     else { let pos; const y0 = D.ground ?? 0.02; if (Array.isArray(p.at)) pos = p.at.length === 3 ? p.at : [p.at[0], y0, p.at[1]]; else if (p.on && (set.surfaces || {})[p.on]) { const sf = set.surfaces[p.on]; pos = [sf.pos[0] + (p.dx || 0), sf.y + y0, sf.pos[1]]; } else if (marks[p.at]) pos = [marks[p.at][0] + (p.dx || 0), y0, marks[p.at][1] + (p.dz || 0)]; else if (C.actors[p.near ?? p.at]) { const o = C.actors[p.near ?? p.at].path.posEnd(); pos = [o[0] + (p.dx ?? 0.5), y0, o[1] + (p.dz ?? 0.12)]; } else { pos = [0, y0, 0]; C.warn(`道具 ${p.id} 的位置无法解析，放到舞台中央`); }
       if (p.on) pos = C.freeSpot(pos, p.id); inst.toWorld(-10, 0, pos, p.rot || 0); C.propLoc[p.id] = { world: pos }; }
   }
+  // 初始注视（放在道具之后：可以一开场就盯着某件道具）
+  for (const c of S.cast) if (c.attention != null) { const a = C.actors[c.id], st = C.st[c.id]; const tg = C.target(c.attention, a, 0); if (tg !== undefined) { a.gazeAt(-5, tg, { headW: 0.75 }); st.attn = c.attention; st.attnFn = tg; } }
   // 初始手位姿态（如双手背后）
   for (const c of S.cast) if (c.pose) { const n = normalizeAction({ who: c.id, act: c.pose }); if (n && n.act === 'gesture') { CLIPS.gesture.fn(C, C.actors[c.id], C.st[c.id], -6, n); } }
 
@@ -195,7 +202,7 @@ export function compile(S, env) {
     cursor += b.gap ?? 0; const t0 = cursor; let prev = null; let last = t0; const bInfo = { id: b.id || `b${bi}`, note: b.note || '', t0, shot: b.shot, acts: [] };
     for (const raw of b.do) {
       // 无 who 的条目：舞台提示 / 切镜 / 停顿
-      if (raw.who == null) {
+      if (isStageItem(raw)) {
         const base = raw.t != null ? t0 + raw.t : (raw.sync === 'with' && prev ? prev.start : raw.sync === 'mid' && prev ? (prev.start + prev.end) / 2 : cursor) + (raw.delay || 0);
         if ('wait' in raw) { cursor = Math.max(cursor, base + (+raw.wait || 0)); continue; }
         if ('cue' in raw) { C.cues[raw.cue] = base; C.audio.push({ t: base, type: 'cue', name: raw.cue }); continue; }

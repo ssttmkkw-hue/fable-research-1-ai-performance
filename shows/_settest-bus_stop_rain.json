@@ -1,0 +1,123 @@
+{
+  "title": "布景测试 · 雨夜公交站",
+  "subtitle": "梧桐里 · 初夏夜雨",
+  "set": "bus_stop_rain",
+  "cast": [
+    { "id": "laozhou", "look": "laozhou", "name": "老周", "at": "sign", "facing": 20, "attention": "road_right" },
+    { "id": "xiaoman", "look": "xiaoman", "name": "小满", "at": "off_right" }
+  ],
+  "props": [
+    { "id": "umb", "type": "umbrella", "holder": "laozhou", "hand": "L", "state": { "open": 1 } },
+    { "id": "cup", "type": "cup", "holder": "xiaoman", "hand": "R" },
+    { "id": "bag", "type": "bag", "on": "bench" },
+    { "id": "book", "type": "book", "holder": "xiaoman", "hidden": "pocket" }
+  ],
+  "beats": [
+    { "id": "establish", "note": "全景：他撑伞站在站牌旁；她从右侧跑进顶棚下", "shot": "wide:push", "do": [
+      { "wait": 2.5 },
+      { "who": "xiaoman", "act": "enter", "to": "shelter", "pace": "run" },
+      { "who": "laozhou", "act": "look", "at": "xiaoman", "sync": "mid" },
+      { "who": "xiaoman", "act": "look", "at": "sky" },
+      { "wait": 1.2 }
+    ] },
+    { "id": "glance", "note": "双人：隔着距离互相偷看", "shot": "two", "do": [
+      { "who": "xiaoman", "act": "look", "at": "laozhou", "manner": "sneak" },
+      { "who": "laozhou", "act": "look", "at": "xiaoman", "manner": "glance", "delay": 0.6 },
+      { "who": "xiaoman", "act": "say", "text": "这雨，说下就下。", "to": "laozhou" },
+      { "who": "laozhou", "act": "say", "text": "是啊。", "to": "xiaoman" },
+      { "wait": 1.0 }
+    ] },
+    { "id": "close_l", "note": "近景：老周（站牌旁，撑伞）", "shot": "close:laozhou", "do": [
+      { "who": "laozhou", "act": "look", "at": "sign" },
+      { "wait": 1.6 },
+      { "who": "laozhou", "act": "look", "at": "xiaoman" },
+      { "wait": 1.2 }
+    ] },
+    { "id": "close_x", "note": "近景：小满（顶棚下）", "shot": "close:xiaoman", "do": [
+      { "who": "xiaoman", "act": "look", "at": "shop" },
+      { "wait": 1.4 },
+      { "who": "xiaoman", "act": "feel", "emo": { "shy": 0.6, "warm": 0.5 } },
+      { "who": "xiaoman", "act": "look", "at": "laozhou" },
+      { "wait": 1.4 }
+    ] },
+    { "id": "sit", "note": "中景：她坐到长椅上，把杯子放在椅面", "shot": "medium:xiaoman", "do": [
+      { "who": "xiaoman", "act": "sit", "on": "bench_left" },
+      { "who": "xiaoman", "act": "put_down", "prop": "cup", "on": "bench" },
+      { "who": "xiaoman", "act": "take_out", "prop": "book" },
+      { "who": "xiaoman", "act": "put_down", "prop": "book", "on": "ground" },
+      { "wait": 1.0 }
+    ] },
+    { "id": "sit2", "note": "全景：他收不收伞都走到顶棚下，坐到她旁边", "shot": "wide", "do": [
+      { "who": "laozhou", "act": "walk", "to": "shelter_left" },
+      { "who": "laozhou", "act": "sit", "on": "bench_right" },
+      { "wait": 2.0 }
+    ] },
+    { "id": "two_sit", "note": "双人坐", "shot": "two", "do": [
+      { "who": "laozhou", "act": "say", "text": "七路车，还有三分钟。", "to": "xiaoman" },
+      { "wait": 1.5 }
+    ] },
+    { "id": "marks", "note": "两人走遍主要标记", "shot": "wide", "do": [
+      { "who": "xiaoman", "act": "walk", "to": "puddle" },
+      { "who": "laozhou", "act": "walk", "to": "lamp", "sync": "with" },
+      { "who": "xiaoman", "act": "look", "at": "puddle" },
+      { "wait": 1.5 },
+      { "who": "laozhou", "act": "walk", "to": "curb" },
+      { "who": "laozhou", "act": "look", "at": "road_right", "sync": "with" },
+      { "who": "xiaoman", "act": "walk", "to": "center", "sync": "with" },
+      { "wait": 1.2 },
+      { "who": "xiaoman", "act": "walk", "to": "far_right" },
+      { "who": "laozhou", "act": "walk", "to": "far_left", "sync": "with" },
+      { "wait": 1.0 },
+      { "who": "xiaoman", "act": "walk", "to": "right" },
+      { "who": "laozhou", "act": "walk", "to": "left", "sync": "with" },
+      { "wait": 1.0 },
+      { "who": "xiaoman", "act": "walk", "to": "front" },
+      { "who": "laozhou", "act": "walk", "to": "back", "sync": "with" },
+      { "wait": 1.0 }
+    ] },
+    { "id": "light", "note": "灯光压暗再恢复", "shot": "wide", "do": [
+      { "light": 0.25, "dur": 1.5 },
+      { "wait": 3.0 },
+      { "light": 1, "dur": 1.5 },
+      { "wait": 2.0 }
+    ] },
+    { "id": "share", "note": "他把伞移过去给她遮雨", "shot": "two", "do": [
+      { "who": "xiaoman", "act": "walk", "to": "center" },
+      { "who": "laozhou", "act": "walk", "to": "near:xiaoman" },
+      { "who": "laozhou", "act": "hold_over", "prop": "umb", "to": "xiaoman" },
+      { "who": "xiaoman", "act": "look", "at": "laozhou" },
+      { "wait": 2.5 }
+    ] },
+    { "id": "bus", "note": "公交车进站", "shot": "wide", "do": [
+      { "cue": "bus" },
+      { "who": "xiaoman", "act": "look", "at": "road_right", "delay": 1.0 },
+      { "who": "laozhou", "act": "look", "at": "road_right", "sync": "with" },
+      { "wait": 5.5 },
+      { "who": "xiaoman", "act": "look", "at": "bus" },
+      { "wait": 2.5 }
+    ] },
+    { "id": "board", "note": "走到车门前", "shot": "wide", "do": [
+      { "who": "xiaoman", "act": "walk", "to": "door", "facing": "back" },
+      { "who": "laozhou", "act": "walk", "to": "curb", "sync": "with", "delay": 0.3 },
+      { "wait": 1.5 },
+      { "shot": "two" },
+      { "wait": 2.5 }
+    ] },
+    { "id": "leave", "note": "公交车开走", "shot": "wide", "do": [
+      { "who": "xiaoman", "act": "walk", "to": "center" },
+      { "cue": "bus_leave", "sync": "with" },
+      { "who": "laozhou", "act": "walk", "to": "sign", "sync": "with" },
+      { "wait": 5.5 }
+    ] },
+    { "id": "dry", "note": "雨停", "shot": "wide", "do": [
+      { "cue": "rain_stop" },
+      { "who": "xiaoman", "act": "look", "at": "sky", "delay": 2.0 },
+      { "who": "laozhou", "act": "close", "prop": "umb", "delay": 2.5 },
+      { "wait": 4.0 },
+      { "shot": "two" },
+      { "who": "laozhou", "act": "look", "at": "xiaoman" },
+      { "wait": 3.0 }
+    ] }
+  ],
+  "tail": 2.0
+}

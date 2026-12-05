@@ -5,6 +5,7 @@ import hashlib
 import math
 import numpy as np
 from scipy import signal
+from scipy import fft as sfft
 from scipy.io import wavfile
 from scipy.ndimage import minimum_filter1d, uniform_filter1d
 
@@ -41,13 +42,13 @@ def noise(n, rng, color='white'):
         return np.zeros(0)
     x = rng.standard_normal(n)
     if color != 'white':
-        X = np.fft.rfft(x)
-        f = np.fft.rfftfreq(n, 1 / SR)
-        f[0] = f[1] if n > 1 else 1.0
+        m = sfft.next_fast_len(n, real=True)      # 任意长度的 FFT 可能极慢，补到“好算”的长度
+        X = sfft.rfft(rng.standard_normal(m))
+        f = sfft.rfftfreq(m, 1 / SR)
         fc = np.maximum(f, 20.0)
         X *= (1 / np.sqrt(fc)) if color == 'pink' else (1 / fc)
         X[0] = 0
-        x = np.fft.irfft(X, n)
+        x = sfft.irfft(X, m)[:n]
     return x / (np.sqrt(np.mean(x * x)) + 1e-12) * 0.25
 
 
