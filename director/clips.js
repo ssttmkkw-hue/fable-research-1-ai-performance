@@ -15,14 +15,18 @@ const camSide = (face) => (wrapPi(face) >= 0 ? 'R' : 'L'); // 靠观众一侧的
 // ---------- 说话的节奏 ----------
 const PAUSE = { '，': 0.2, ',': 0.2, '、': 0.14, '。': 0.34, '.': 0.3, '！': 0.3, '!': 0.3, '？': 0.34, '?': 0.34, '…': 0.3, '—': 0.22, '；': 0.26, ';': 0.26, '：': 0.2, ':': 0.2, ' ': 0.06, '～': 0.2, '~': 0.2 };
 export function speechPlan(text, pace = 1) {
-  const syl = [], phrases = []; let t = 0, ph0 = null, phTxt = ''; const sd = 0.205 / pace;
+  // 每个音节 0.25 s（约每秒 4 个字）：这是量出来的——语音合成的自然语速是 0.24–0.28 s/字，排得更紧就只能把人声加速，听上去像在赶。
+  const syl = [], phrases = []; let t = 0, ph0 = null, phTxt = '', phN = 0; const sd = 0.25 / pace, one = 0.36 / pace;
+  const close = (end) => { if (ph0 == null) return; if (phN === 1 && t - ph0 < one) { const ext = one - (t - ph0); syl[syl.length - 1].d += ext; t += ext; } // 单字句（"爸？""谁？"）要念得出来，不能只给一个音节的时间
+    phrases.push({ t0: ph0, t1: t, end, text: phTxt }); ph0 = null; phTxt = ''; phN = 0; };
   let asciiRun = 0;
   for (const ch of text) {
-    if (ch in PAUSE) { if (ph0 != null) { phrases.push({ t0: ph0, t1: t, end: ch, text: phTxt }); ph0 = null; phTxt = ''; } t += PAUSE[ch] / Math.sqrt(pace); asciiRun = 0; continue; }
-    if (/[㐀-鿿]/.test(ch)) { if (ph0 == null) ph0 = t; phTxt += ch; syl.push({ t, d: sd, ch }); t += sd; asciiRun = 0; }
-    else if (/[A-Za-z0-9]/.test(ch)) { if (ph0 == null) ph0 = t; phTxt += ch; if (asciiRun % 3 === 0) { syl.push({ t, d: sd * 0.8, ch }); t += sd * 0.8; } asciiRun++; }
+    if ((ch === '—' || ch === '～' || ch === '~') && ph0 != null && syl.length) { const ext = 0.2 / Math.sqrt(pace); syl[syl.length - 1].d += ext; t += ext; asciiRun = 0; continue; } // 拖长音："啊——！"是把这个字拉长，不是停顿
+    if (ch in PAUSE) { close(ch); t += PAUSE[ch] / Math.sqrt(pace); asciiRun = 0; continue; }
+    if (/[㐀-鿿]/.test(ch)) { if (ph0 == null) ph0 = t; phTxt += ch; phN++; syl.push({ t, d: sd, ch }); t += sd; asciiRun = 0; }
+    else if (/[A-Za-z0-9]/.test(ch)) { if (ph0 == null) ph0 = t; phTxt += ch; if (asciiRun % 3 === 0) { phN++; syl.push({ t, d: sd * 0.8, ch }); t += sd * 0.8; } asciiRun++; }
   }
-  if (ph0 != null) phrases.push({ t0: ph0, t1: t, end: '', text: phTxt });
+  close('');
   return { dur: Math.max(0.3, t), syl, phrases };
 }
 const VISEME = [{ open: 0.75, mouthW: 0.25, pucker: 0 }, { open: 0.5, mouthW: -0.1, pucker: 0.55 }, { open: 0.38, mouthW: 0.3, pucker: 0 }, { open: 0.2, mouthW: 0.45, pucker: 0 }, { open: 0.26, mouthW: -0.2, pucker: 0.8 }, { open: 0.6, mouthW: 0.05, pucker: 0.2 }];

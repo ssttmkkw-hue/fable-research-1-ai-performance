@@ -209,7 +209,7 @@ export function compile(S, env) {
         if ('cue' in raw) { C.cues[raw.cue] = base; C.audio.push({ t: base, type: 'cue', name: raw.cue }); continue; }
         if ('shot' in raw) { C.cuts.push({ t: base, spec: raw.shot }); continue; }
         if ('music' in raw) { C.audio.push({ t: base, type: 'music', mood: raw.music, ...raw }); continue; }
-        if ('sfx' in raw) { C.audio.push({ t: base, type: 'sfx', name: raw.sfx, ...raw }); continue; }
+        if ('sfx' in raw) { C.audio.push({ ...raw, t: base, type: 'sfx', name: raw.sfx }); continue; }
         if ('light' in raw) { C.lightKeys = C.lightKeys || []; C.lightKeys.push({ t: base, v: +raw.light, dur: raw.dur ?? 1.5 }); continue; }
         continue;
       }
