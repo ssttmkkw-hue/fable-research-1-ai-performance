@@ -4,7 +4,7 @@
  "dur": 111.588,
  "set": "platform_night",
  "sample_rate": 48000,
- "generated_at": "2026-12-05 14:03:35",
+ "generated_at": "2026-12-05 14:25:34",
  "stems": {
   "ambience": {
    "lufs": -33.28,
@@ -13,22 +13,22 @@
    "dc": 0.0
   },
   "sfx": {
-   "lufs": -36.47,
+   "lufs": -36.6,
    "peak_db": -15.39,
-   "rms_db": -42.5,
-   "dc": 0.000145
+   "rms_db": -42.52,
+   "dc": 0.000147
   },
   "cues": {
-   "lufs": -30.69,
+   "lufs": -30.46,
    "peak_db": -10.44,
-   "rms_db": -37.44,
+   "rms_db": -37.38,
    "dc": 0.0
   },
   "music": {
-   "lufs": -19.81,
-   "peak_db": -5.63,
-   "rms_db": -23.51,
-   "dc": 0.0
+   "lufs": -19.66,
+   "peak_db": -5.57,
+   "rms_db": -23.36,
+   "dc": 1e-06
   },
   "voice": {
    "lufs": -15.96,
@@ -173,12 +173,13 @@
    "lift": 1
   },
   "skipped": {},
-  "steps": 80,
-  "surface": "snow"
+  "steps": 81,
+  "surface": "snow",
+  "from_cues": []
  },
  "cues": [
   {
-   "type": "train",
+   "type": "vehicle",
    "t0": 62.913,
    "stop": 71.913,
    "door_open": 72.613,
@@ -192,20 +193,18 @@
   "enabled": true,
   "characters": {
    "xiaoman": {
-    "gender": "female",
-    "age": 20,
     "engine": "kokoro-v1_1",
     "voice": "zf_006",
     "pitch": 0.6,
-    "pace": 1.0
+    "gender": "female",
+    "age": "young"
    },
    "laozhou": {
-    "gender": "male",
-    "age": 58,
     "engine": "kokoro-v1_1",
     "voice": "zm_011",
     "pitch": -1.5,
-    "pace": 1.0
+    "gender": "male",
+    "age": "old"
    }
   },
   "lines": [
@@ -719,26 +718,62 @@
    "line_cer_mean": 0.0,
    "line_pcer_mean": 0.0,
    "lines_failed": [],
+   "lines_unverified": [],
    "phrases_failed": [],
+   "phrases_at_speed_limit": [
+    {
+     "text": "爸",
+     "slot": 0.201,
+     "natural": 0.285,
+     "speedup_total": 1.3,
+     "overrun": 0.049
+    },
+    {
+     "text": "没",
+     "slot": 0.185,
+     "natural": 0.32,
+     "speedup_total": 1.3,
+     "overrun": 0.065
+    },
+    {
+     "text": "爸",
+     "slot": 0.201,
+     "natural": 0.285,
+     "speedup_total": 1.3,
+     "overrun": 0.024
+    },
+    {
+     "text": "一起走",
+     "slot": 0.603,
+     "natural": 0.835,
+     "speedup_total": 1.3,
+     "overrun": 0.087
+    }
+   ],
+   "natural_sec_per_syllable_by_length": {
+    "1字": 0.295,
+    "2-3字": 0.24,
+    "4字以上": 0.235
+   },
    "phrases_not_fitting": [],
    "natural_sec_per_syllable": 0.243,
    "slot_sec_per_syllable": 0.229
   }
  },
  "loudness": {
-  "premaster_lufs": -20.21,
+  "premaster_lufs": -20.11,
   "target_lufs": -16.0,
   "master_gain_db": 1.5,
   "limiter_max_reduction_db": 0.0,
   "m4a": {
-   "integrated_lufs": -18.7,
+   "integrated_lufs": -18.6,
    "lra": 9.9,
-   "true_peak_dbfs": -3.0
+   "true_peak_dbfs": -3.1
   },
   "wav": {
-   "integrated_lufs": -18.7,
+   "integrated_lufs": -18.6,
    "true_peak_dbfs": -3.1,
-   "python_lufs": -18.71
+   "python_lufs": -18.61
   },
   "dialogue_lufs": -15.96,
   "clipped_samples": 0,
@@ -748,41 +783,41 @@
    "max": -15.8,
    "at": 101.5,
    "curve_every_5s": [
-    -33.6,
-    -23.5,
-    -21.1,
-    -25.3,
+    -33.1,
+    -23.1,
+    -20.9,
+    -24.7,
     -18.0,
     -18.0,
     -20.3,
     -20.0,
-    -20.8,
-    -30.8,
+    -20.9,
+    -30.7,
     -17.1,
     -19.0,
     -20.9,
-    -18.0,
+    -17.9,
     -16.9,
     -17.8,
-    -18.2,
+    -17.8,
     -16.7,
-    -17.2,
-    -18.0,
+    -17.0,
+    -17.8,
     -15.8,
-    -16.5
+    -16.3
    ]
   }
  },
  "file": {
   "path": "audio/out/two-tickets.m4a",
-  "bytes": 2262677,
+  "bytes": 2263350,
   "duration": 111.588,
-  "bit_rate": 162216,
+  "bit_rate": 162264,
   "codec": "aac",
   "sample_rate": 48000,
   "channels": 2
  },
  "spectrograms": "/tmp/claude-0/s/144916958495/scratchpad/audio-work/work/two-tickets",
  "warnings": [],
- "build_seconds": 47.2
+ "build_seconds": 46.1
 }

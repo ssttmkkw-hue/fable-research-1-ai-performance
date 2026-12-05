@@ -146,6 +146,6 @@
     "maxSlow": 0.8,
     "fadeOut": 2.2,
     "maxMasterGain": 1.5,
-    "threads": 4
+    "threads": 2
   }
 }

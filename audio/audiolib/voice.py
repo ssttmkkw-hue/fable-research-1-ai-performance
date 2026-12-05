@@ -55,6 +55,7 @@ class Models:
     def __init__(self, root, threads=4):
         self.root = root
         self.threads = threads
+        self.asr_threads = 1
         self._tts = {}
         self._asr = None
         self._lex = None
@@ -118,11 +119,11 @@ class Models:
             d = self.path('sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17')
             if os.path.exists(f'{d}/model.int8.onnx'):
                 recs.append(('sensevoice', so.OfflineRecognizer.from_sense_voice(
-                    model=f'{d}/model.int8.onnx', tokens=f'{d}/tokens.txt', num_threads=self.threads, use_itn=False, language='zh')))
+                    model=f'{d}/model.int8.onnx', tokens=f'{d}/tokens.txt', num_threads=self.asr_threads, use_itn=False, language='zh')))
             d = self.path('sherpa-onnx-paraformer-zh-small-2024-03-09')
             if os.path.exists(f'{d}/model.int8.onnx'):
                 recs.append(('paraformer', so.OfflineRecognizer.from_paraformer(
-                    paraformer=f'{d}/model.int8.onnx', tokens=f'{d}/tokens.txt', num_threads=self.threads)))
+                    paraformer=f'{d}/model.int8.onnx', tokens=f'{d}/tokens.txt', num_threads=self.asr_threads)))
             self._asr = recs
         return self._asr
 
