@@ -1,0 +1,47 @@
+<!doctype html><meta charset="utf-8"><title>pose sheet</title>
+<style>html,body{margin:0;background:#222}canvas{display:block}</style>
+<canvas id="c" width="1600" height="1000"></canvas>
+<script type="module">
+import { CAST, neutralFace } from './lib/cast.js';
+import { basePose, solve } from './lib/puppet.js';
+import { drawPuppet, makeProjector } from './lib/draw.js';
+import { DEG } from './lib/math.js';
+const c = document.getElementById('c'), ctx = c.getContext('2d');
+ctx.fillStyle = '#2a3350'; ctx.fillRect(0,0,c.width,c.height);
+const q = new URLSearchParams(location.search);
+const who = q.get('who') || 'xiaoman';
+const zoom = +(q.get('zoom') || 1);
+const ch = CAST[who];
+const faces = {
+  neutral: {}, happy: { smile: 0.9, squint: 0.45, brow: 0.2, open: 0.25 }, sad: { smile: -0.6, browAng: 0.9, lid: 0.35, lidTilt: 0.5, brow: -0.1 },
+  angry: { smile: -0.5, browAng: -1, brow: -0.5, lid: 0.25, squint: 0.2 }, surprise: { wide: 1, brow: 1, open: 0.7, mouthW: -0.4, lid: 0 },
+  worry: { browAng: 0.7, brow: 0.3, smile: -0.25, lid: 0.1 }, guilty: { browAng: 0.6, lid: 0.45, smile: -0.3, gaze: [0.7, 0.6] }, closed: { lid: 1, smile: 0.5, smileEye: 1 },
+};
+const names = Object.keys(faces);
+if (q.get('mode') === 'face') {
+  names.forEach((n, i) => {
+    const pose = basePose(); pose.face = (i % 2 ? 35 : -35) * DEG; pose.x = 0; 
+    const sk = solve(ch.body, pose);
+    const cam = { x: 0, y: 1.22, z: 10, f: 10 * 620 };
+    ctx.save(); ctx.translate((i % 4) * 400 - 600, Math.floor(i / 4) * 500 - 250);
+    const P = makeProjector(cam, 1600, 1000);
+    drawPuppet(ctx, ch.body, ch.look, sk, P, { ...neutralFace(), ...faces[n] });
+    ctx.restore();
+    ctx.fillStyle = '#fff'; ctx.font = '20px sans-serif'; ctx.fillText(n, (i % 4) * 400 + 20, Math.floor(i / 4) * 500 + 30);
+  });
+} else {
+  const angs = [0, 30, 60, 90, 135, 180, -60, -90];
+  angs.forEach((a, i) => {
+    const pose = basePose(); pose.face = a * DEG;
+    if (i >= 4) { pose.headYaw = (i % 2 ? 0.5 : -0.5); pose.lean = 0.15; pose.headPitch = 0.2; }
+    const sk = solve(ch.body, pose);
+    const cam = { x: 0, y: 0.78, z: 10, f: 10 * 290 * zoom };
+    ctx.save(); ctx.translate((i % 4) * 400 - 600, Math.floor(i / 4) * 500 - 250);
+    const P = makeProjector(cam, 1600, 1000);
+    drawPuppet(ctx, ch.body, ch.look, sk, P, neutralFace());
+    ctx.restore();
+    ctx.fillStyle = '#fff'; ctx.font = '20px sans-serif'; ctx.fillText('face ' + a + '°', (i % 4) * 400 + 20, Math.floor(i / 4) * 500 + 30);
+  });
+}
+document.title = 'ready';
+</script>
