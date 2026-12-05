@@ -1,0 +1,995 @@
+{
+ "id": "gen-stranger",
+ "title": "末班车",
+ "dur": 108.819,
+ "set": "bus_stop_rain",
+ "sample_rate": 48000,
+ "generated_at": "2026-12-05 14:32:35",
+ "stems": {
+  "ambience": {
+   "lufs": -24.04,
+   "peak_db": -14.69,
+   "rms_db": -29.81,
+   "dc": 2e-06
+  },
+  "sfx": {
+   "lufs": -36.33,
+   "peak_db": -16.92,
+   "rms_db": -44.19,
+   "dc": 7.2e-05
+  },
+  "cues": {
+   "lufs": -35.27,
+   "peak_db": -16.65,
+   "rms_db": -40.37,
+   "dc": 1e-06
+  },
+  "music": {
+   "lufs": -27.2,
+   "peak_db": -10.47,
+   "rms_db": -30.91,
+   "dc": 0.0
+  },
+  "voice": {
+   "lufs": -15.82,
+   "peak_db": -1.45,
+   "rms_db": -26.1,
+   "dc": 0.0
+  }
+ },
+ "score": "auto（没有 audio/scores/gen-stranger.json，按节拍说明自动编配）",
+ "music": {
+  "sections": [
+   {
+    "id": "auto-alone-mystery",
+    "t0": 2.4,
+    "t1": 7.65,
+    "key": "F",
+    "mode": "phrygian",
+    "tempo": 58.0,
+    "bars": 2,
+    "notes": 5,
+    "tonic": 65
+   },
+   {
+    "id": "auto-arrive-mystery2",
+    "t0": 8.15,
+    "t1": 11.43,
+    "key": "F",
+    "mode": "phrygian",
+    "tempo": 58.0,
+    "bars": 2,
+    "notes": 5,
+    "tonic": 65
+   },
+   {
+    "id": "auto-stare-tense",
+    "t0": 11.93,
+    "t1": 15.48,
+    "key": "F",
+    "mode": "minor",
+    "tempo": 58.0,
+    "bars": 2,
+    "notes": 5,
+    "tonic": 65
+   },
+   {
+    "id": "auto-shift1-mystery",
+    "t0": 15.98,
+    "t1": 20.17,
+    "key": "F",
+    "mode": "phrygian",
+    "tempo": 58.0,
+    "bars": 2,
+    "notes": 5,
+    "tonic": 65
+   },
+   {
+    "id": "auto-shift2-mystery2",
+    "t0": 20.67,
+    "t1": 26.0,
+    "key": "F",
+    "mode": "phrygian",
+    "tempo": 58.0,
+    "bars": 2,
+    "notes": 5,
+    "tonic": 65
+   },
+   {
+    "id": "auto-phone-tense",
+    "t0": 26.5,
+    "t1": 31.8,
+    "key": "F",
+    "mode": "minor",
+    "tempo": 58.0,
+    "bars": 2,
+    "notes": 5,
+    "tonic": 65
+   },
+   {
+    "id": "auto-approach-tense",
+    "t0": 32.3,
+    "t1": 38.97,
+    "key": "F",
+    "mode": "minor",
+    "tempo": 58.0,
+    "bars": 2,
+    "notes": 5,
+    "tonic": 65
+   },
+   {
+    "id": "auto-frozen-mystery",
+    "t0": 39.47,
+    "t1": 46.89,
+    "key": "F",
+    "mode": "phrygian",
+    "tempo": 58.0,
+    "bars": 2,
+    "notes": 5,
+    "tonic": 65
+   },
+   {
+    "id": "auto-return-mystery",
+    "t0": 55.73,
+    "t1": 71.76,
+    "key": "F",
+    "mode": "phrygian",
+    "tempo": 58.0,
+    "bars": 2,
+    "notes": 5,
+    "tonic": 65
+   },
+   {
+    "id": "auto-thanks-mystery2",
+    "t0": 72.26,
+    "t1": 78.44,
+    "key": "F",
+    "mode": "phrygian",
+    "tempo": 58.0,
+    "bars": 2,
+    "notes": 5,
+    "tonic": 65
+   },
+   {
+    "id": "auto-to_bus-mystery",
+    "t0": 78.94,
+    "t1": 83.38,
+    "key": "F",
+    "mode": "phrygian",
+    "tempo": 58.0,
+    "bars": 2,
+    "notes": 5,
+    "tonic": 65
+   },
+   {
+    "id": "auto-umbrella-mystery",
+    "t0": 86.23,
+    "t1": 95.0,
+    "key": "F",
+    "mode": "phrygian",
+    "tempo": 58.0,
+    "bars": 2,
+    "notes": 5,
+    "tonic": 65
+   },
+   {
+    "id": "auto-board-mystery2",
+    "t0": 95.5,
+    "t1": 98.41,
+    "key": "F",
+    "mode": "phrygian",
+    "tempo": 58.0,
+    "bars": 2,
+    "notes": 4,
+    "tonic": 65
+   },
+   {
+    "id": "auto-coda",
+    "t0": 101.82,
+    "t1": 108.82,
+    "key": "F",
+    "mode": "minor",
+    "tempo": 58.0,
+    "bars": 1,
+    "notes": 9,
+    "tonic": 65
+   }
+  ],
+  "notes": 73,
+  "level_target_lufs": -22.0,
+  "reverb": {
+   "rt60": 2.4
+  }
+ },
+ "ambience": [
+  {
+   "type": "rain",
+   "gain_db": -31
+  },
+  {
+   "type": "cars",
+   "times": [
+    14.2,
+    45.66,
+    72.38,
+    98.78
+   ],
+   "gain_db": -27
+  },
+  {
+   "type": "wind",
+   "gain_db": -45
+  }
+ ],
+ "sfx": {
+  "sfx": {
+   "sigh": 1,
+   "cloth": 4,
+   "paper": 4,
+   "laugh": 2,
+   "sneeze": 1
+  },
+  "skipped": {},
+  "steps": 71,
+  "surface": "wet",
+  "from_cues": []
+ },
+ "cues": [
+  {
+   "type": "vehicle",
+   "t0": 74.99,
+   "stop": 80.99,
+   "door_open": 81.49,
+   "leave": 98.109,
+   "moving": 99.309,
+   "cue": "bus"
+  }
+ ],
+ "voice": {
+  "enabled": true,
+  "characters": {
+   "alan": {
+    "engine": "kokoro-v1_1",
+    "voice": "zf_003",
+    "pitch": -0.5,
+    "gender": "female",
+    "age": "adult"
+   },
+   "man": {
+    "engine": "kokoro-v1_1",
+    "voice": "zm_096",
+    "pitch": 0.0,
+    "gender": "male",
+    "age": "young"
+   }
+  },
+  "lines": [
+   {
+    "who": "alan",
+    "text": "你别过来！",
+    "tone": "shout",
+    "voice": "kokoro-v1_1/zf_003",
+    "phrases": [
+     {
+      "text": "你别过来",
+      "t0": 35.238,
+      "slot": 0.789,
+      "natural": 1.035,
+      "strategy": "solo",
+      "tts_speed": 1.25,
+      "stretch": 1.0,
+      "final": 0.78,
+      "overrun": -0.009,
+      "speedup_total": 1.32,
+      "heard": {
+       "sensevoice": "你别过来",
+       "paraformer": "你别过来"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": 0.0025
+     }
+    ],
+    "line_heard": {
+     "sensevoice": "你别过来",
+     "paraformer": "你别过来"
+    },
+    "line_cer": 0.0,
+    "line_pcer": 0.0
+   },
+   {
+    "who": "alan",
+    "text": "我报警了！",
+    "tone": "shaky",
+    "voice": "kokoro-v1_1/zf_003",
+    "phrases": [
+     {
+      "text": "我报警了",
+      "t0": 36.441,
+      "slot": 0.896,
+      "natural": 1.065,
+      "strategy": "solo",
+      "tts_speed": 1.1,
+      "stretch": 1.028,
+      "final": 0.97,
+      "overrun": 0.074,
+      "speedup_total": 1.1,
+      "heard": {
+       "sensevoice": "我报警了",
+       "paraformer": "我报警了"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": 0.005
+     }
+    ],
+    "line_heard": {
+     "sensevoice": "我报警了",
+     "paraformer": "我报警了"
+    },
+    "line_cer": 0.0,
+    "line_pcer": 0.0
+   },
+   {
+    "who": "man",
+    "text": "不、不是……",
+    "tone": "hesitant",
+    "voice": "kokoro-v1_1/zm_096",
+    "phrases": [
+     {
+      "text": "不",
+      "t0": 40.62,
+      "slot": 0.247,
+      "natural": 0.385,
+      "strategy": "solo",
+      "tts_speed": 1.15,
+      "stretch": 1.553,
+      "final": 0.3,
+      "overrun": 0.053,
+      "speedup_total": 1.3,
+      "heard": {
+       "sensevoice": "不",
+       "paraformer": "不"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": 0.005
+     },
+     {
+      "text": "不是",
+      "t0": 41.02,
+      "slot": 0.492,
+      "natural": 0.515,
+      "strategy": "solo",
+      "tts_speed": 1.15,
+      "stretch": 0.894,
+      "final": 0.535,
+      "overrun": 0.043,
+      "speedup_total": 0.97,
+      "heard": {
+       "sensevoice": "不是",
+       "paraformer": "不是"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": 0.005
+     }
+    ],
+    "line_heard": {
+     "sensevoice": "不不是",
+     "paraformer": "不不是"
+    },
+    "line_cer": 0.0,
+    "line_pcer": 0.0
+   },
+   {
+    "who": "man",
+    "text": "你的……钥匙。",
+    "tone": "soft",
+    "voice": "kokoro-v1_1/zm_096",
+    "phrases": [
+     {
+      "text": "你的",
+      "t0": 47.39,
+      "slot": 0.454,
+      "natural": 0.5,
+      "strategy": "solo",
+      "tts_speed": 1.15,
+      "stretch": 0.86,
+      "final": 0.47,
+      "overrun": 0.016,
+      "speedup_total": 1.05,
+      "heard": {
+       "sensevoice": "你的",
+       "paraformer": "你的"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": 0.0075
+     },
+     {
+      "text": "钥匙",
+      "t0": 48.476,
+      "slot": 0.455,
+      "natural": 0.605,
+      "strategy": "solo",
+      "tts_speed": 1.15,
+      "stretch": 1.151,
+      "final": 0.45,
+      "overrun": -0.005,
+      "speedup_total": 1.27,
+      "heard": {
+       "sensevoice": "钥匙",
+       "paraformer": "钥匙"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": 0.005
+     }
+    ],
+    "line_heard": {
+     "sensevoice": "你的钥匙",
+     "paraformer": "你的钥匙"
+    },
+    "line_cer": 0.0,
+    "line_pcer": 0.0
+   },
+   {
+    "who": "man",
+    "text": "路口掉的……追了一路。",
+    "tone": "hesitant",
+    "voice": "kokoro-v1_1/zm_096",
+    "phrases": [
+     {
+      "text": "路口掉的",
+      "t0": 50.559,
+      "slot": 0.984,
+      "natural": 1.08,
+      "strategy": "solo",
+      "tts_speed": 0.95,
+      "stretch": 1.106,
+      "final": 0.995,
+      "overrun": 0.011,
+      "speedup_total": 1.02,
+      "heard": {
+       "sensevoice": "路口掉的",
+       "paraformer": "路口掉的"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": 0.005
+     },
+     {
+      "text": "追了一路",
+      "t0": 52.201,
+      "slot": 0.984,
+      "natural": 0.985,
+      "strategy": "solo",
+      "tts_speed": 0.95,
+      "stretch": 0.95,
+      "final": 1.065,
+      "overrun": 0.081,
+      "speedup_total": 0.93,
+      "heard": {
+       "sensevoice": "追了耶罗",
+       "paraformer": "追了一路"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": 0.01
+     }
+    ],
+    "line_heard": {
+     "sensevoice": "路口掉的追了耶罗",
+     "paraformer": "路口掉的追了耶罗"
+    },
+    "line_cer": 0.25,
+    "line_pcer": 0.25
+   },
+   {
+    "who": "alan",
+    "text": "……你倒是早说啊。",
+    "tone": "normal",
+    "voice": "kokoro-v1_1/zf_003",
+    "phrases": [
+     {
+      "text": "你倒是早说啊",
+      "t0": 64.305,
+      "slot": 1.182,
+      "natural": 1.51,
+      "strategy": "solo",
+      "tts_speed": 1.25,
+      "stretch": 0.964,
+      "final": 1.17,
+      "overrun": -0.012,
+      "speedup_total": 1.28,
+      "heard": {
+       "sensevoice": "你导是早说啊",
+       "paraformer": "胰导师早说啊"
+      },
+      "cer": 0.167,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": 0.005
+     }
+    ],
+    "line_heard": {
+     "sensevoice": "你导是早说啊",
+     "paraformer": "胰导师早说啊"
+    },
+    "line_cer": 0.167,
+    "line_pcer": 0.0
+   },
+   {
+    "who": "man",
+    "text": "我……不知道怎么开口。",
+    "tone": "hesitant",
+    "voice": "kokoro-v1_1/zm_096",
+    "phrases": [
+     {
+      "text": "我",
+      "t0": 67.741,
+      "slot": 0.246,
+      "natural": 0.39,
+      "strategy": "solo",
+      "tts_speed": 0.9,
+      "stretch": 1.2,
+      "final": 0.3,
+      "overrun": 0.054,
+      "speedup_total": 1.3,
+      "heard": {
+       "sensevoice": "我",
+       "paraformer": "五"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": 0.005
+     },
+     {
+      "text": "不知道怎么开口",
+      "t0": 68.644,
+      "slot": 1.723,
+      "natural": 1.515,
+      "strategy": "solo",
+      "tts_speed": 0.9,
+      "stretch": 0.957,
+      "final": 1.805,
+      "overrun": 0.082,
+      "speedup_total": 0.81,
+      "heard": {
+       "sensevoice": "不知道怎么开口",
+       "paraformer": "不知道怎么开口"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": 0.0025
+     }
+    ],
+    "line_heard": {
+     "sensevoice": "问不知道怎么开口",
+     "paraformer": "我不知道怎么开口"
+    },
+    "line_cer": 0.0,
+    "line_pcer": 0.0
+   },
+   {
+    "who": "alan",
+    "text": "谢谢你。",
+    "tone": "soft",
+    "voice": "kokoro-v1_1/zf_003",
+    "phrases": [
+     {
+      "text": "谢谢你",
+      "t0": 73.679,
+      "slot": 0.643,
+      "natural": 0.76,
+      "strategy": "carrier",
+      "tts_speed": 1.0,
+      "stretch": 1.126,
+      "final": 0.685,
+      "overrun": 0.042,
+      "speedup_total": 1.13,
+      "heard": {
+       "sensevoice": "谢谢你",
+       "paraformer": "谢谢您"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": 0.01
+     }
+    ],
+    "line_heard": {
+     "sensevoice": "谢谢你",
+     "paraformer": "谢谢您"
+    },
+    "line_cer": 0.0,
+    "line_pcer": 0.0
+   },
+   {
+    "who": "alan",
+    "text": "车来了。",
+    "tone": "soft",
+    "voice": "kokoro-v1_1/zf_003",
+    "phrases": [
+     {
+      "text": "车来了",
+      "t0": 78.14,
+      "slot": 0.642,
+      "natural": 0.755,
+      "strategy": "solo",
+      "tts_speed": 1.1,
+      "stretch": 1.105,
+      "final": 0.675,
+      "overrun": 0.033,
+      "speedup_total": 1.12,
+      "heard": {
+       "sensevoice": "车来了",
+       "paraformer": "车来了"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": 0.005
+     }
+    ],
+    "line_heard": {
+     "sensevoice": "车来了",
+     "paraformer": "车来了"
+    },
+    "line_cer": 0.0,
+    "line_pcer": 0.0
+   },
+   {
+    "who": "alan",
+    "text": "拿着。",
+    "tone": "soft",
+    "voice": "kokoro-v1_1/zf_003",
+    "phrases": [
+     {
+      "text": "拿着",
+      "t0": 87.498,
+      "slot": 0.429,
+      "natural": 0.57,
+      "strategy": "solo",
+      "tts_speed": 1.25,
+      "stretch": 0.988,
+      "final": 0.45,
+      "overrun": 0.021,
+      "speedup_total": 1.27,
+      "heard": {
+       "sensevoice": "拿着",
+       "paraformer": "拿着"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": 0.005
+     }
+    ],
+    "line_heard": {
+     "sensevoice": "拿着",
+     "paraformer": "拿着"
+    },
+    "line_cer": 0.0,
+    "line_pcer": 0.0
+   },
+   {
+    "who": "man",
+    "text": "那你……",
+    "tone": "hesitant",
+    "voice": "kokoro-v1_1/zm_096",
+    "phrases": [
+     {
+      "text": "那你",
+      "t0": 88.744,
+      "slot": 0.492,
+      "natural": 0.56,
+      "strategy": "solo",
+      "tts_speed": 1.05,
+      "stretch": 1.026,
+      "final": 0.525,
+      "overrun": 0.033,
+      "speedup_total": 1.05,
+      "heard": {
+       "sensevoice": "那你",
+       "paraformer": "那你"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": 0.0025
+     }
+    ],
+    "line_heard": {
+     "sensevoice": "那你",
+     "paraformer": "那你"
+    },
+    "line_cer": 0.0,
+    "line_pcer": 0.0
+   },
+   {
+    "who": "alan",
+    "text": "我下车就到家。",
+    "tone": "normal",
+    "voice": "kokoro-v1_1/zf_003",
+    "phrases": [
+     {
+      "text": "我下车就到家",
+      "t0": 89.914,
+      "slot": 1.183,
+      "natural": 1.71,
+      "strategy": "solo",
+      "tts_speed": 1.25,
+      "stretch": 1.0,
+      "final": 1.26,
+      "overrun": 0.077,
+      "speedup_total": 1.36,
+      "heard": {
+       "sensevoice": "我下车就到家",
+       "paraformer": "我下车就到家"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "rushed",
+      "need_slot": 1.315,
+      "comfortable_slot": 1.555,
+      "onset_err": 0.005
+     }
+    ],
+    "line_heard": {
+     "sensevoice": "我下车就到家",
+     "paraformer": "我下车就到家"
+    },
+    "line_cer": 0.0,
+    "line_pcer": 0.0
+   },
+   {
+    "who": "man",
+    "text": "谢、谢谢！",
+    "tone": "loud",
+    "voice": "kokoro-v1_1/zm_096",
+    "phrases": [
+     {
+      "text": "谢",
+      "t0": 95.275,
+      "slot": 0.209,
+      "natural": 0.6,
+      "strategy": "solo",
+      "tts_speed": 1.25,
+      "stretch": 1.175,
+      "final": 0.405,
+      "overrun": 0.196,
+      "speedup_total": 1.5,
+      "heard": {
+       "sensevoice": "贱吗",
+       "paraformer": "剑吗"
+      },
+      "cer": 2.0,
+      "pcer": 2.0,
+      "fit": "rushed",
+      "need_slot": 0.462,
+      "comfortable_slot": 0.545,
+      "onset_err": 0.005
+     },
+     {
+      "text": "谢谢",
+      "t0": 95.626,
+      "slot": 0.418,
+      "natural": 0.61,
+      "strategy": "solo",
+      "tts_speed": 1.25,
+      "stretch": 1.098,
+      "final": 0.475,
+      "overrun": 0.057,
+      "speedup_total": 1.3,
+      "heard": {
+       "sensevoice": "谢谢",
+       "paraformer": "谢谢"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": -0.0425
+     }
+    ],
+    "line_heard": {
+     "sensevoice": "谢谢谢",
+     "paraformer": "鉴借鉴"
+    },
+    "line_cer": 0.0,
+    "line_pcer": 0.0
+   }
+  ],
+  "tts_calls": 0,
+  "cache_hits": 77,
+  "asr_models": [
+   "sensevoice",
+   "paraformer"
+  ],
+  "rubberband": true,
+  "bus_limiter_db": -4.83,
+  "onsets": {
+   "checked": 18,
+   "missing": 0,
+   "max_abs_ms": 42.5,
+   "within_tol": 18,
+   "tol_ms": 60.0
+  },
+  "summary": {
+   "lines": 13,
+   "phrases": 18,
+   "line_cer_mean": 0.032,
+   "line_pcer_mean": 0.019,
+   "lines_failed": [
+    "路口掉的……追了一路。"
+   ],
+   "lines_unverified": [],
+   "phrases_failed": [
+    "谢"
+   ],
+   "phrases_at_speed_limit": [
+    {
+     "text": "你别过来",
+     "slot": 0.789,
+     "natural": 1.035,
+     "speedup_total": 1.32,
+     "overrun": -0.009
+    },
+    {
+     "text": "不",
+     "slot": 0.247,
+     "natural": 0.385,
+     "speedup_total": 1.3,
+     "overrun": 0.053
+    },
+    {
+     "text": "钥匙",
+     "slot": 0.455,
+     "natural": 0.605,
+     "speedup_total": 1.27,
+     "overrun": -0.005
+    },
+    {
+     "text": "你倒是早说啊",
+     "slot": 1.182,
+     "natural": 1.51,
+     "speedup_total": 1.28,
+     "overrun": -0.012
+    },
+    {
+     "text": "我",
+     "slot": 0.246,
+     "natural": 0.39,
+     "speedup_total": 1.3,
+     "overrun": 0.054
+    },
+    {
+     "text": "拿着",
+     "slot": 0.429,
+     "natural": 0.57,
+     "speedup_total": 1.27,
+     "overrun": 0.021
+    },
+    {
+     "text": "我下车就到家",
+     "slot": 1.183,
+     "natural": 1.71,
+     "speedup_total": 1.36,
+     "overrun": 0.077
+    },
+    {
+     "text": "谢",
+     "slot": 0.209,
+     "natural": 0.6,
+     "speedup_total": 1.5,
+     "overrun": 0.196
+    },
+    {
+     "text": "谢谢",
+     "slot": 0.418,
+     "natural": 0.61,
+     "speedup_total": 1.3,
+     "overrun": 0.057
+    }
+   ],
+   "natural_sec_per_syllable_by_length": {
+    "4字以上": 0.256,
+    "1字": 0.458,
+    "2-3字": 0.273
+   },
+   "phrases_not_fitting": [
+    {
+     "text": "我下车就到家",
+     "fit": "rushed",
+     "slot": 1.183,
+     "natural": 1.71,
+     "final": 1.26,
+     "need_slot": 1.315,
+     "comfortable_slot": 1.555
+    },
+    {
+     "text": "谢",
+     "fit": "rushed",
+     "slot": 0.209,
+     "natural": 0.6,
+     "final": 0.405,
+     "need_slot": 0.462,
+     "comfortable_slot": 0.545
+    }
+   ],
+   "natural_sec_per_syllable": 0.271,
+   "slot_sec_per_syllable": 0.223
+  }
+ },
+ "loudness": {
+  "premaster_lufs": -21.67,
+  "target_lufs": -16.0,
+  "master_gain_db": 1.5,
+  "limiter_max_reduction_db": -1.09,
+  "m4a": {
+   "integrated_lufs": -20.3,
+   "lra": 6.4,
+   "true_peak_dbfs": -1.9
+  },
+  "wav": {
+   "integrated_lufs": -20.2,
+   "true_peak_dbfs": -2.0,
+   "python_lufs": -20.19
+  },
+  "dialogue_lufs": -15.82,
+  "clipped_samples": 0,
+  "dc_offset": 0.0,
+  "dead_silence_gaps": [],
+  "short_term": {
+   "max": -14.7,
+   "at": 36.5,
+   "curve_every_5s": [
+    -24.0,
+    -21.7,
+    -22.0,
+    -21.3,
+    -22.8,
+    -22.1,
+    -21.9,
+    -14.7,
+    -19.4,
+    -21.6,
+    -16.7,
+    -22.8,
+    -22.5,
+    -20.5,
+    -22.5,
+    -21.5,
+    -21.2,
+    -20.6,
+    -18.6,
+    -18.3,
+    -20.4,
+    -21.1
+   ]
+  }
+ },
+ "file": {
+  "path": "audio/out/gen-stranger.m4a",
+  "bytes": 2202207,
+  "duration": 108.819,
+  "bit_rate": 161898,
+  "codec": "aac",
+  "sample_rate": 48000,
+  "channels": 2
+ },
+ "spectrograms": "/tmp/claude-0/s/144916958495/scratchpad/audio-work/work/gen-stranger",
+ "warnings": [],
+ "build_seconds": 68.7
+}

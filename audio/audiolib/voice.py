@@ -317,6 +317,30 @@ class Voice:
         idx = np.nonzero(act)[0]
         return 0.0 if len(idx) == 0 else (idx[-1] - idx[0] + 2) * h / SR
 
+    # ---------- 纯元音的喊声 ----------
+    @staticmethod
+    def vowel_ah(char, d, key, shout=True):
+        """“啊——！”这种纯元音的惊叫，TTS 基本念不对（实测会念成“嗯”甚至“不要”）。
+        这里用 声门脉冲 + /a/ 共振峰 直接合成一声“啊”作为候选；两个 ASR 都能把它听成“啊”。
+        它不是 TTS 的那个嗓子，质感偏合成——只在 TTS 候选回听不对时才会被选中，并在清单里标明 strategy=vowel-synth。"""
+        from . import sfx
+        rng = dsp.rng_of('ah', key, char.get('voice'))
+        female = char.get('gender') != 'male'
+        child = char.get('age') == 'child'
+        f0 = (420.0 if child else 330.0) if female else (300.0 if child else 190.0)
+        sc = (1.2 if child else 1.12) if female else (1.1 if child else 0.95)
+        n = int(d * SR)
+        t = np.arange(n) / SR
+        u = t / d
+        f = f0 * ((0.82 + 0.3 * np.minimum(1, u / 0.18) - 0.22 * u ** 2) if shout else (1.05 - 0.25 * u))
+        f = f * (1 + 0.012 * np.sin(2 * math.pi * 6.1 * t) * np.minimum(1, t / 0.2)) * (1 + 0.004 * dsp.smooth_random(n, 25, rng))
+        ph = 2 * math.pi * np.cumsum(f) / SR
+        glot = sum(np.sin(h * ph + 0.3 * h) / h ** 1.15 for h in range(1, int(9000 / f0)))
+        x = sfx._formants(glot, [880 * sc, 1250 * sc, 2750 * sc, 3600 * sc], [7, 8, 9, 9], [1, 0.7, 0.3, 0.15])
+        br = sfx._formants(dsp.noise(n, rng, 'pink'), [900 * sc, 1400 * sc, 2700 * sc], [3, 3, 3], [1, 0.6, 0.3])
+        x = x / (np.max(np.abs(x)) + 1e-9) + 0.12 * br / (np.max(np.abs(br)) + 1e-9)
+        return dsp.fade(x * dsp.env_ahd(n, 0.025, d * 0.45, d * 0.5), 0.004, 0.05) * 0.3
+
     # ---------- 一句台词 ----------
     def candidates(self, char, phrases, speed):
         """为一句台词的每个短语生成候选音频：{短语序号: [(策略名, 音频)]}"""
@@ -351,6 +375,10 @@ class Voice:
                     r = self.split(self.synth(eng, vo, t + '？' + t + '？', speed), 2)
                     if r:
                         out[i].append(('carrier-q', r[0][1]))
+            if t and set(t) <= set('啊'):
+                slot = phrases[i]['t1'] - phrases[i]['t0']
+                d = float(np.clip(slot * 1.25, 0.38, 0.58)) * min(len(t), 2)
+                out[i].append(('vowel-synth', self.vowel_ah(char, d, f"{phrases[i].get('t0')}", shout=True)))
         return out
 
     def render_line(self, char, say, next_t0, opts):
@@ -403,6 +431,9 @@ class Voice:
             # 换语速后如果可懂度变差，就退回自然语速
             if all(c is not None for c in second) and sum(c[3]['pcer'] or 0 for c in second) <= sum(c[3]['pcer'] or 0 for c in first) + 1e-6:
                 chosen = second
+                if speed > pace:
+                    # 单字短语调快语速参数常常并不变短（有时反而更长）：这种短语保留自然语速的那一版
+                    chosen = [f if (s2[4] >= f[4] * 0.97 and (f[3]['pcer'] or 0) <= (s2[3]['pcer'] or 0)) else s2 for f, s2 in zip(first, second)]
             else:
                 speed = pace
         results, reps = [], []
@@ -412,8 +443,10 @@ class Voice:
             nxt = phrases[i + 1]['t0'] if i + 1 < len(phrases) else next_t0
             # room：到下一个短语开口之前最多能占多长（留 60ms 换气）
             room = max(slot, (nxt - p['t0'] - 0.06) if nxt is not None else slot * 1.6)
-            target = min(want[i], room)
-            sp_ratio = speed / pace                       # TTS 自身已经加快/放慢了多少
+            target = min(want[i], room, slot + 0.08)      # 语气带来的放慢不能把声音拖出口型太多
+            # TTS 自身实际加快/放慢了多少：按“自然时长 ÷ 这次合成的时长”实测，而不是相信语速参数
+            # （单字短语调语速参数几乎不变短，按参数记账会少压、还会把加速倍数报错）
+            sp_ratio = float(np.clip(nat[i] / max(d, 0.05), 1.0, 1.4) if speed >= pace else np.clip(nat[i] / max(d, 0.05), 0.75, 1.0))
             r = d / max(target, 0.05)
             # 总加速（TTS 语速 × 伸缩）不超过 maxFast；塞不进口型时段时，宁可让尾音拖到嘴闭上之后（只要不撞上下一句）
             r_c = float(np.clip(r, max_slow / min(sp_ratio, 1.0), max(1.0, max_fast / sp_ratio)))

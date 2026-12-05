@@ -71,6 +71,11 @@
     "female_old": [
       {
         "engine": "kokoro-v1_1",
+        "voice": "zf_003",
+        "pitch": -2.0
+      },
+      {
+        "engine": "kokoro-v1_1",
         "voice": "zf_051",
         "pitch": -1.0
       },
@@ -95,18 +100,18 @@
     "male_young": [
       {
         "engine": "kokoro-v1_1",
-        "voice": "zm_096",
-        "pitch": 0.0
-      },
-      {
-        "engine": "kokoro-v1_1",
-        "voice": "zm_052",
-        "pitch": 0.0
+        "voice": "zm_009",
+        "pitch": 0.5
       },
       {
         "engine": "kokoro-v1_1",
         "voice": "zm_010",
         "pitch": 0.5
+      },
+      {
+        "engine": "kokoro-v1_1",
+        "voice": "zm_052",
+        "pitch": 0.0
       }
     ],
     "male_adult": [
@@ -147,5 +152,12 @@
     "fadeOut": 2.2,
     "maxMasterGain": 1.5,
     "threads": 2
-  }
+  },
+  "_试音记录": [
+    "casting 里每类的第一个音色是用“把所有演出里该类角色的台词各念一遍、两个 ASR 回听”的办法比出来的（脚本不在仓库里，结论记在这里）：",
+    "male_young（17 句）：zm_009(+0.5) 1 句没通过；zm_010(+0.5) 2 句；zm_052 2 句；zm_029 2 句；zm_096 4 句（“追了一路”念成“追了耶罗”）。",
+    "female_old（5 句）：zf_003(-2) 1 句没通过；zf_006(-2) 1 句；zf_051(-1) 2 句；zf_001(-2) 2 句。所有音色都念不好句首单独的“好，”。",
+    "male_old：zm_011(-1.5) 在《两张票》12 句全部通过；zm_033 把“你的票”念成“你这票”。female_young：只有 zf_006 两句“爸”都通过。",
+    "这只说明“字念得清楚”，不说明音色合不合角色——那得人来听。"
+  ]
 }
