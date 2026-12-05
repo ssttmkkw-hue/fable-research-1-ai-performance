@@ -104,9 +104,17 @@ def onset_check(voice_dry, lines, tol=0.06):
     w = dsp.secs(0.005)
     cs = np.concatenate([[0.0], np.cumsum(mono ** 2)])
     res = []
+    spans = [(q['t0'], q['t0'] + q.get('final', 0.0)) for ln in lines for q in ln.get('phrases', [])]
+    overlapped = 0
     for ln in lines:
         for p in ln.get('phrases', []):
             t0 = p['t0']
+            # 另一句台词此刻正在响（剧本让两人同时开口）：干声轨上分不开，无法单独测量
+            if any(a0 < t0 - 0.02 and b0 > t0 + 0.01 for a0, b0 in spans):
+                p['onset_err'] = None
+                p['onset_note'] = '与另一句台词重叠，无法单独测量'
+                overlapped += 1
+                continue
             a, b = max(0, dsp.secs(t0 - 0.25)), min(len(mono) - w, dsp.secs(t0 + 0.35))
             if b <= a:
                 continue
@@ -131,7 +139,7 @@ def onset_check(voice_dry, lines, tol=0.06):
             p['onset_err'] = err
             res.append(err)
     ok = [e for e in res if e is not None]
-    return {'checked': len(res), 'missing': len(res) - len(ok), 'max_abs_ms': round(max([abs(e) for e in ok] or [0]) * 1000, 1),
+    return {'checked': len(res), 'overlapped_not_measured': overlapped, 'missing': len(res) - len(ok), 'max_abs_ms': round(max([abs(e) for e in ok] or [0]) * 1000, 1),
             'within_tol': sum(1 for e in ok if abs(e) <= tol), 'tol_ms': tol * 1000}
 
 
@@ -194,7 +202,7 @@ def main():
         else:
             warn(f'--voice {ov}: 这场演出里没有角色 {who!r}')
     manifest = {'id': sid, 'title': ev.get('title'), 'dur': dur, 'set': ev.get('set'), 'sample_rate': SR,
-                'generated_at': time.strftime('%Y-%m-%d %H:%M:%S'), 'stems': {}}
+                'generated_at': time.strftime('%Y-%m-%d %H:%M:%S'), 'events_hash': ev.get('eventsHash'), 'stems': {}}
 
     # ---------- 配乐 ----------
     score_path = os.path.join(HERE, 'scores', f'{sid}.json')

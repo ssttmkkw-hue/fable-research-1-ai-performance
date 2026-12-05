@@ -4,7 +4,8 @@
  "dur": 103.115,
  "set": "platform_night",
  "sample_rate": 48000,
- "generated_at": "2026-12-05 14:33:45",
+ "generated_at": "2026-12-05 15:13:01",
+ "events_hash": "6dbeb386b08595ed",
  "stems": {
   "ambience": {
    "lufs": -33.07,
@@ -31,9 +32,9 @@
    "dc": 0.0
   },
   "voice": {
-   "lufs": -16.02,
-   "peak_db": -1.97,
-   "rms_db": -28.34,
+   "lufs": -15.98,
+   "peak_db": -2.05,
+   "rms_db": -28.29,
    "dc": 1e-06
   }
  },
@@ -262,22 +263,20 @@
       "text": "还我箱子",
       "t0": 43.687,
       "slot": 0.804,
-      "natural": 1.085,
+      "natural": 1.07,
       "strategy": "solo",
       "tts_speed": 1.25,
       "stretch": 1.0,
       "final": 0.825,
       "overrun": 0.021,
-      "speedup_total": 1.33,
+      "speedup_total": 1.31,
       "heard": {
        "sensevoice": "还我箱子",
        "paraformer": "摆我箱子"
       },
       "cer": 0.0,
       "pcer": 0.0,
-      "fit": "rushed",
-      "need_slot": 0.835,
-      "comfortable_slot": 0.986,
+      "fit": "ok",
       "onset_err": 0.0025
      }
     ],
@@ -301,13 +300,13 @@
       "natural": 0.295,
       "strategy": "solo",
       "tts_speed": 1.25,
-      "stretch": 1.432,
+      "stretch": 1.3,
       "final": 0.235,
       "overrun": 0.05,
       "speedup_total": 1.3,
       "heard": {
-       "sensevoice": "来",
-       "paraformer": "等一下"
+       "sensevoice": "累",
+       "paraformer": ""
       },
       "cer": 1.0,
       "pcer": 1.0,
@@ -336,8 +335,8 @@
      }
     ],
     "line_heard": {
-     "sensevoice": "来这是我的",
-     "paraformer": "但这是我的"
+     "sensevoice": "喂这是我的",
+     "paraformer": "来这是我的"
     },
     "line_cer": 0.2,
     "line_pcer": 0.2
@@ -376,8 +375,8 @@
       "strategy": "solo",
       "tts_speed": 0.85,
       "stretch": 1.017,
-      "final": 0.915,
-      "overrun": -0.054,
+      "final": 0.91,
+      "overrun": -0.059,
       "speedup_total": 0.8,
       "heard": {
        "sensevoice": "在那儿呢",
@@ -429,19 +428,17 @@
       "natural": 0.755,
       "strategy": "line",
       "tts_speed": 1.25,
-      "stretch": 1.0,
-      "final": 0.545,
-      "overrun": 0.043,
-      "speedup_total": 1.36,
+      "stretch": 1.3,
+      "final": 0.585,
+      "overrun": 0.083,
+      "speedup_total": 1.3,
       "heard": {
        "sensevoice": "对不起",
        "paraformer": "对不起"
       },
       "cer": 0.0,
       "pcer": 0.0,
-      "fit": "rushed",
-      "need_slot": 0.581,
-      "comfortable_slot": 0.686,
+      "fit": "ok",
       "onset_err": 0.005
      }
     ],
@@ -561,16 +558,17 @@
     "line_pcer": 0.0
    }
   ],
-  "tts_calls": 43,
-  "cache_hits": 11,
+  "tts_calls": 0,
+  "cache_hits": 54,
   "asr_models": [
    "sensevoice",
    "paraformer"
   ],
   "rubberband": true,
-  "bus_limiter_db": -8.13,
+  "bus_limiter_db": -8.12,
   "onsets": {
    "checked": 12,
+   "overlapped_not_measured": 0,
    "missing": 0,
    "max_abs_ms": 7.5,
    "within_tol": 12,
@@ -599,8 +597,8 @@
     {
      "text": "还我箱子",
      "slot": 0.804,
-     "natural": 1.085,
-     "speedup_total": 1.33,
+     "natural": 1.07,
+     "speedup_total": 1.31,
      "overrun": 0.021
     },
     {
@@ -628,60 +626,41 @@
      "text": "对不起",
      "slot": 0.502,
      "natural": 0.755,
-     "speedup_total": 1.36,
-     "overrun": 0.043
+     "speedup_total": 1.3,
+     "overrun": 0.083
     }
    ],
    "natural_sec_per_syllable_by_length": {
     "2-3字": 0.245,
-    "4字以上": 0.227,
+    "4字以上": 0.226,
     "1字": 0.295
    },
-   "phrases_not_fitting": [
-    {
-     "text": "还我箱子",
-     "fit": "rushed",
-     "slot": 0.804,
-     "natural": 1.085,
-     "final": 0.825,
-     "need_slot": 0.835,
-     "comfortable_slot": 0.986
-    },
-    {
-     "text": "对不起",
-     "fit": "rushed",
-     "slot": 0.502,
-     "natural": 0.755,
-     "final": 0.545,
-     "need_slot": 0.581,
-     "comfortable_slot": 0.686
-    }
-   ],
-   "natural_sec_per_syllable": 0.24,
+   "phrases_not_fitting": [],
+   "natural_sec_per_syllable": 0.239,
    "slot_sec_per_syllable": 0.212
   }
  },
  "loudness": {
-  "premaster_lufs": -23.72,
+  "premaster_lufs": -23.69,
   "target_lufs": -16.0,
   "master_gain_db": 1.5,
-  "limiter_max_reduction_db": -0.34,
+  "limiter_max_reduction_db": -0.26,
   "m4a": {
-   "integrated_lufs": -22.3,
-   "lra": 13.5,
-   "true_peak_dbfs": -2.0
+   "integrated_lufs": -22.2,
+   "lra": 13.8,
+   "true_peak_dbfs": -1.9
   },
   "wav": {
    "integrated_lufs": -22.2,
    "true_peak_dbfs": -2.0,
-   "python_lufs": -22.22
+   "python_lufs": -22.19
   },
-  "dialogue_lufs": -16.02,
+  "dialogue_lufs": -15.98,
   "clipped_samples": 0,
   "dc_offset": 0.0,
   "dead_silence_gaps": [],
   "short_term": {
-   "max": -16.3,
+   "max": -16.2,
    "at": 44.5,
    "curve_every_5s": [
     -30.1,
@@ -693,15 +672,15 @@
     -29.8,
     -29.7,
     -22.8,
-    -18.4,
+    -18.2,
     -29.0,
-    -21.5,
+    -21.6,
     -21.9,
-    -17.2,
+    -16.8,
     -30.6,
     -20.5,
     -31.0,
-    -20.8,
+    -20.9,
     -20.7,
     -22.6,
     -28.2
@@ -710,14 +689,14 @@
  },
  "file": {
   "path": "audio/out/gen-suitcase.m4a",
-  "bytes": 2089775,
+  "bytes": 2089820,
   "duration": 103.115,
-  "bit_rate": 162131,
+  "bit_rate": 162135,
   "codec": "aac",
   "sample_rate": 48000,
   "channels": 2
  },
  "spectrograms": "/tmp/claude-0/s/144916958495/scratchpad/audio-work/work/gen-suitcase",
  "warnings": [],
- "build_seconds": 100.1
+ "build_seconds": 38.7
 }

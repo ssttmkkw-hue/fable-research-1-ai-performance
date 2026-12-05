@@ -16,6 +16,7 @@ bash audio/setup.sh                 # 一次性：建 Python 环境、下载 3 �
 node audio/build.mjs two-tickets    # 构建一场 → audio/out/two-tickets.m4a + two-tickets.json
 node audio/build.mjs --all          # 构建 shows/index.json 里的全部演出
 node audio/build.mjs umbrella gen-stranger     # 一次构建若干场
+node audio/build.mjs --check --all   # 不构建，只检查：现有声音和当前时间轴还对得上吗（有过期/缺失时退出码 1）
 tools/mux.sh exports/two-tickets.mp4 two-tickets exports/two-tickets-with-audio.mp4   # 合进导出的视频
 ```
 
@@ -31,7 +32,7 @@ tools/mux.sh exports/two-tickets.mp4 two-tickets exports/two-tickets-with-audio.
 
 环境变量：`AUDIO_CACHE` = 模型、缓存、分轨所在目录（默认 `/tmp/claude-0/s/144916958495/scratchpad/audio-work`，**不在仓库里**；换机器时请设成自己的目录，`setup.sh` 和 `build.mjs` 要用同一个值）；`AUDIO_PYTHON` = 指定 python 解释器。
 
-**时间轴改了就重建。** `build.mjs` 每次都用当前代码重新编译演出（`tools/events.mjs`），不缓存任何时间；所以只要改了剧本、导演规则或引擎，重新跑一遍命令，声音就和新的时间轴对齐了。TTS 和回听结果按“文字 + 音色 + 语速”缓存，重建很快（缓存齐全时一场约 40–60 秒；第一次要合成语音，一场 2–5 分钟，取决于台词多少和机器忙不忙）。
+**时间轴改了就重建。** `build.mjs` 每次都用当前代码重新编译演出（`tools/events.mjs`），不缓存任何时间；所以只要改了剧本、导演规则或引擎，重新跑一遍命令，声音就和新的时间轴对齐了。清单里存了一份“声音事件指纹”（台词、音效、脚步、舞台提示的时刻，不含镜头），`--check` 拿它和当前编译结果比对，告诉你哪几场的声音已经过期。TTS 和回听结果按“文字 + 音色 + 语速”缓存，重建很快（缓存齐全时一场约 30–60 秒；第一次要合成语音：4 核机器空闲时一场约 1 分钟，机器被别的任务占着时 2–5 分钟）。
 
 依赖：`node`、`ffmpeg`（AAC 编码、响度复核；带 `rubberband` 滤镜更好，没有则退回 `atempo`）、`python3` + `numpy` + `scipy`（合成与混音）、`sherpa-onnx`（配音与回听，可选）。不需要任何付费接口，不需要 huggingface。
 
@@ -126,7 +127,7 @@ shows/<id>.json ──(director/compile.js，当前代码)──► 时间轴
 - 引擎：**sherpa-onnx + Kokoro-82M v1.1-zh**，本地 CPU 运行。
 - 每个角色的音色在 `audio/voices.json`：`characters` 里按角色 id 精确指定；没指定的角色按 `engine/cast.js` 里的性别/年龄，从 `casting` 表里取本场还没用过的第一个音色。
 - **逐短语对齐**：时间轴给出每个短语的 `[t0, t1]`（口型张合的时段）。每个短语单独合成（或从整句里切出来），去掉首尾静音，放在 `t0`（实测起音误差见下）。
-- **塞进口型时段**：先量自然语速下的时长 → 整句用 TTS 语速参数调整（0.85–1.25×）→ 再用 rubberband 保音高微调。**总加速不超过 1.3×**（按“自然时长 ÷ 最终时长”实测，不是按参数估）；还是太长时，宁可让尾音拖到嘴闭上之后（只要不撞上下一个短语），并在清单里标出来：
+- **塞进口型时段**：先量自然语速下的时长 → 整句用 TTS 语速参数调整（0.85–1.25×）→ 再用 rubberband 保音高微调。**总加速不超过 1.3×**（按“自然时长 ÷ 最终时长”实测，不是按参数估）；还是太长时，宁可让尾音拖到嘴闭上之后（只要不撞上同一角色的下一个短语；和别的角色最多叠 0.2 秒），并在清单里标出来：
   - `overrun`：语速正常，但声音比口型长出一截（> 0.09 s）
   - `rushed`：为了不撞上下一个短语被迫超过 1.3×
   - `need_slot`：不超过 1.3× 所需要的最短口型时段；`comfortable_slot`：约 1.1× 以内需要的时段
@@ -187,7 +188,7 @@ shows/<id>.json ──(director/compile.js，当前代码)──► 时间轴
 | 检查 | 方法 | 清单字段 |
 |---|---|---|
 | 字念对了没有 | 两个 ASR 回听；汉字 CER + 无调拼音 CER | `voice.lines[].line_cer / line_pcer / line_heard` |
-| 台词起音对齐 | 在人声分轨上检测每个短语的实际起音，与时间轴 `t0` 比较，容差 ±60 ms | `voice.onsets` |
+| 台词起音对齐 | 在人声分轨上检测每个短语的实际起音，与时间轴 `t0` 比较，容差 ±60 ms（两人同时开口、叠在一起的短语测不了，单独计数） | `voice.onsets` |
 | 塞不进口型的短语 | 见上 | `voice.summary.phrases_not_fitting / phrases_at_speed_limit` |
 | 响度 | 自己实现的 BS.1770（与 ffmpeg ebur128 对过数）+ 对成品 m4a 用 ffmpeg 再量 | `loudness.m4a / dialogue_lufs / short_term` |
 | 真峰值 | 4× 过采样；编码后复核 | `loudness.m4a.true_peak_dbfs` |
@@ -196,7 +197,97 @@ shows/<id>.json ──(director/compile.js，当前代码)──► 时间轴
 | 各分轨电平 | LUFS / 峰值 / RMS | `stems` |
 | 频谱图 | ffmpeg showspectrumpic，写到工作目录 | `spectrograms` |
 
-<!--QA-->
+## 《两张票》实测（当前时间轴，111.6 秒）
+
+以下数字来自这次构建的清单 `audio/out/two-tickets.json`，不是手填的；重建后请以清单为准。
+
+| 项目 | 实测 | 目标 |
+|---|---|---|
+| 成品文件 | AAC 48 kHz 立体声，162 kbps，111.588 s，2.26 MB | 时长 = 演出时长 |
+| 积分响度（成品 m4a，ffmpeg ebur128） | -18.6 LUFS（LRA 9.8） | 约 −16；按设计偏低，见“响度策略” |
+| 对白响度（人声分轨） | -15.93 LUFS | −18 … −16 |
+| 真峰值（编码后） | -2.5 dBTP | < −1 |
+| 母带增益 / 限幅器最大压缩 | +1.5 dB / 0.0 dB | — |
+| 削波样本 / 直流偏移 / 静音空洞 | 0 / 0.0 / 0 处 | 0 / ≈0 / 0 |
+| 分轨响度（LUFS） | voice -15.9，music -19.7，cues -30.5，ambience -33.3，sfx -36.6 | — |
+| 台词起音对齐 | 16/16 个短语在 ±60 ms 内，最大偏差 7.5 ms | ±60 ms |
+| 台词回听 | 12 句，拼音级 CER 平均 0.0，未通过 0 句 | 0 |
+| 语速 | 自然语速 0.243 秒/字；时间轴给的口型时段 0.229 秒/字 | — |
+
+逐句回听（“听成了”一栏是两个语音识别模型各自听到的文字；CER = 汉字错误率，pCER = 不带声调的拼音错误率，取两个模型中较好的一个）：
+
+| 角色 | 音色 | 台词 | SenseVoice 听成 | Paraformer 听成 | CER | pCER |
+|---|---|---|---|---|---|---|
+| xiaoman | zf_006 | 爸？ | 爸 | 大 | 0.0 | 0.0 |
+| laozhou | zm_011 | ……天冷。来送送你。 | 天冷来送送你 | 天冷来送送泥 | 0.0 | 0.0 |
+| xiaoman | zf_006 | 手里拿的什么？ | 手里拿的什么 | 手里拿的什么 | 0.0 | 0.0 |
+| laozhou | zm_011 | 没、没什么。 | 没没什么 | 没没什么 | 0.0 | 0.0 |
+| laozhou | zm_011 | 你的票。 | 你的票 | 你这票 | 0.0 | 0.0 |
+| laozhou | zm_011 | ……是我藏的。 | 是我藏的 | 是我藏得 | 0.0 | 0.0 |
+| laozhou | zm_011 | 我就是……舍不得。 | 我就是舍不得 | 我就是舍不得 | 0.0 | 0.0 |
+| laozhou | zm_011 | 走吧，车要来了。 | 走吧车要来了 | 走吧车要来了 | 0.0 | 0.0 |
+| xiaoman | zf_006 | 爸。 | 爸 | 干嘛 | 0.0 | 0.0 |
+| xiaoman | zf_006 | 我买了两张。 | 我买了两张 | 我买了两张 | 0.0 | 0.0 |
+| laozhou | zm_011 | ……我？ | 我 | 对 | 0.0 | 0.0 |
+| xiaoman | zf_006 | 一起走。 | 一起走 | 一起走 | 0.0 | 0.0 |
+
+注意单字句“爸？”“爸。”“……我？”：只有一个模型听对。这类短语的“通过”可信度最低。
+
+被压到加速上限（1.3×）的短语——口型时段比自然语速需要的短：
+
+| 短语 | 口型时段 (s) | 自然时长 (s) | 最终时长 (s) | 拖出口型 (s) |
+|---|---|---|---|---|
+| 爸 | 0.201 | 0.285 | 0.225 | +0.024 |
+| 没 | 0.185 | 0.32 | 0.25 | +0.065 |
+| 爸 | 0.201 | 0.285 | 0.225 | +0.024 |
+| 一起走 | 0.603 | 0.835 | 0.645 | +0.042 |
+
+## 全部演出一览（同一条命令 `node audio/build.mjs --all` 的结果）
+
+| 演出 | 时长 (s) | 布景 | 配乐 | 积分响度 (LUFS) | 对白 (LUFS) | 真峰值 (dBTP) | 台词句数 | 回听未通过的句子 | 起音在 ±60 ms 内 | 塞不进口型的短语（需要的最短时段） |
+|---|---|---|---|---|---|---|---|---|---|---|
+| two-tickets | 111.6 | platform_night | 手写谱 | -18.6 | -15.93 | -2.5 | 12 | — | 16/16 | — |
+| umbrella | 84.7 | bus_stop_rain | 自动 | -20.0 | -15.88 | -1.9 | 10 | — | 12/12 | 谢谢（overrun，0.429→0.515 s）；没（rushed，0.174→0.258 s）；下一班也行（overrun，0.985→1.096 s） |
+| surprise | 93.6 | living_room | 自动 | -21.4 | -15.62 | -2.0 | 9 | — | 12/12 | 谁（overrun，0.215→0.327 s）；啊（overrun，0.194→0.3 s）；啊（overrun，0.205→0.296 s） |
+| casket | 83.7 | study_night | 自动 | -20.3 | -15.68 | -2.1 | 11 | — | 14/14 | 姐（overrun，0.223→0.273 s） |
+| gen-flower | 82.6 | bus_stop_rain | 自动 | -19.7 | -15.86 | -2.5 | 8 | 好，奶奶不看。 | 13/13 | 哎（overrun，0.19→0.296 s）；真的（overrun，0.42→0.542 s） |
+| gen-stranger | 108.8 | bus_stop_rain | 自动 | -20.4 | -15.78 | -2.0 | 13 | 不、不是…… | 18/18 | 我下车就到家（overrun，1.183→1.315 s） |
+| gen-suitcase | 103.1 | platform_night | 自动 | -22.2 | -15.98 | -1.9 | 7 | 哎，这是我的！ | 12/12 | — |
+| gen-suitcase-s | 74.8 | platform_night | 自动 | -22.1 | -15.86 | -2.7 | 5 | 哎？你干嘛！ | 7/7 | 对不起对不起（overrun，1.005→1.196 s） |
+| gen-suitcase-h | 62.2 | platform_night | 自动 | -21.4 | -15.97 | -2.0 | 5 | 哎？你干嘛！；……你的在那边。 | 8/8 | — |
+
+回听没通过的句子，以及它们被听成了什么：
+
+| 演出 | 角色（音色） | 台词 | SenseVoice 听成 | Paraformer 听成 | pCER |
+|---|---|---|---|---|---|
+| gen-flower | nainai（zf_003） | 好，奶奶不看。 | 靠奶奶不看 | 靠奶奶不看 | 0.2 |
+| gen-stranger | man（zm_009） | 不、不是…… | 不然不是 | 不也不是 | 0.333 |
+| gen-suitcase | laozhou（zm_011） | 哎，这是我的！ | 喂这是我的 | 来这是我的 | 0.2 |
+| gen-suitcase-s | laozhou（zm_011） | 哎？你干嘛！ | 喂你干嘛 | 喂你干嘛 | 0.25 |
+| gen-suitcase-h | uncle（zm_011） | 哎？你干嘛！ | 喂你干嘛 | 喂你干嘛 | 0.25 |
+| gen-suitcase-h | uncle（zm_011） | ……你的在那边。 | 你就在那边 | 你就在那边 | 0.2 |
+
+各场的派音：
+
+| 演出 | 角色 → 音色（移调，半音） |
+|---|---|
+| two-tickets | xiaoman（female/young）→ zf_006 +0.6；laozhou（male/old）→ zm_011 -1.5 |
+| umbrella | xiaohe（female/young）→ zf_006 +0.6；ashu（male/young）→ zm_009 +0.5 |
+| surprise | amei（female/adult）→ zf_003 -0.5；daliu（male/adult）→ zm_014 +0.0 |
+| casket | xiaobei（male/young）→ zm_009 +0.5；alan（female/adult）→ zf_003 -0.5 |
+| gen-flower | nainai（female/old）→ zf_003 -2.0；dou（male/child）→ zf_072 +1.0 |
+| gen-stranger | alan（female/adult）→ zf_003 -0.5；man（male/young）→ zm_009 +0.5 |
+| gen-suitcase | xiaoman（female/young）→ zf_006 +0.6；laozhou（male/old）→ zm_011 -1.5 |
+| gen-suitcase-s | xiaoman（female/young）→ zf_006 +0.6；laozhou（male/old）→ zm_011 -1.5 |
+| gen-suitcase-h | xiaoman（female/young）→ zf_006 +0.6；uncle（male/old）→ zm_011 -1.5 |
+
+说明：
+
+- `overrun` = 语速没超过 1.3×，但声音比口型时段长出 0.09 s 以上；`rushed` = 为了不撞上同一角色的下一个短语，被迫超过 1.3×。箭头后面是“不超过 1.3× 所需的最短口型时段”。
+- 《惊喜》里两声“啊——！”用的是合成元音（`vowel-synth`），不是 TTS：TTS 把它念成了“嗯”和“不要”。
+- “哎”开头的句子在三场《箱子》里都没通过：TTS 念出来的音更像“喂”，句子其余部分是对的。《最好看的花》里句首单独的“好，”被听成“靠”；《末班车》里结巴的“不、”后面多出一个音。这几处换了几个音色都一样，是“单字短语”这个弱项，不是某个音色的问题。
+- 回听通过 ≠ 好听。这张表只回答“字清不清楚、时间对不对、响度合不合规”。
+
 
 ---
 
@@ -219,4 +310,6 @@ shows/<id>.json ──(director/compile.js，当前代码)──► 时间轴
 6. **人的非语言声音是合成的**（笑、喷嚏、叹气），质感偏假；如果某场戏很依赖它们（比如喷嚏是剧情点），建议换成录音或拿掉。
 7. **自动编配的音乐只是垫乐**：模板有限，听多了会重复；它看的是关键词，不理解剧情。
 8. **响度**：积分响度按设计低于 −16 LUFS（见“响度策略”）；对白约 −16 LUFS。
-9. **频谱图只能排除明显事故**（整段缺失、满带噪声、直流、削波），说明不了音质。
+9. **冷缓存重建不保证逐样本一致**：Kokoro 的输出每次略有不同（同一句话两次合成，时长会差几十毫秒，个别单字短语的回听结果会变）。缓存还在时重建是稳定的；清单永远描述的是和它一起生成的那个 m4a。
+10. **只用 ffmpeg 解码验证过对齐**（成品解码后与母带互相关，偏移 0 样本）；浏览器里的解码延迟没有实测。
+11. **频谱图只能排除明显事故**（整段缺失、满带噪声、直流、削波），说明不了音质。

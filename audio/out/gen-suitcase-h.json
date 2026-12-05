@@ -4,7 +4,8 @@
  "dur": 62.226,
  "set": "platform_night",
  "sample_rate": 48000,
- "generated_at": "2026-12-05 14:36:37",
+ "generated_at": "2026-12-05 15:14:12",
+ "events_hash": "44fc2bd469a53dfb",
  "stems": {
   "ambience": {
    "lufs": -33.21,
@@ -31,9 +32,9 @@
    "dc": 0.0
   },
   "voice": {
-   "lufs": -16.08,
-   "peak_db": -2.57,
-   "rms_db": -27.66,
+   "lufs": -15.97,
+   "peak_db": -2.64,
+   "rms_db": -27.6,
    "dc": 1e-06
   }
  },
@@ -184,9 +185,9 @@
       "natural": 0.35,
       "strategy": "solo",
       "tts_speed": 1.25,
-      "stretch": 1.69,
-      "final": 0.165,
-      "overrun": -0.036,
+      "stretch": 1.3,
+      "final": 0.27,
+      "overrun": 0.069,
       "speedup_total": 1.3,
       "heard": {
        "sensevoice": "喂",
@@ -195,7 +196,7 @@
       "cer": 0.0,
       "pcer": 0.0,
       "fit": "ok",
-      "onset_err": 0.005
+      "onset_err": 0.0025
      },
      {
       "text": "那是我的箱子",
@@ -346,10 +347,10 @@
       "natural": 0.83,
       "strategy": "line",
       "tts_speed": 1.15,
-      "stretch": 1.021,
-      "final": 0.735,
-      "overrun": 0.05,
-      "speedup_total": 1.12,
+      "stretch": 1.027,
+      "final": 0.73,
+      "overrun": 0.045,
+      "speedup_total": 1.13,
       "heard": {
        "sensevoice": "对不起",
        "paraformer": "对不起"
@@ -357,7 +358,7 @@
       "cer": 0.0,
       "pcer": 0.0,
       "fit": "ok",
-      "onset_err": 0.0025
+      "onset_err": 0.01
      }
     ],
     "line_heard": {
@@ -402,18 +403,19 @@
     "line_pcer": 0.0
    }
   ],
-  "tts_calls": 22,
-  "cache_hits": 13,
+  "tts_calls": 0,
+  "cache_hits": 35,
   "asr_models": [
    "sensevoice",
    "paraformer"
   ],
   "rubberband": true,
-  "bus_limiter_db": -5.66,
+  "bus_limiter_db": -6.49,
   "onsets": {
    "checked": 8,
+   "overlapped_not_measured": 0,
    "missing": 0,
-   "max_abs_ms": 5.0,
+   "max_abs_ms": 10.0,
    "within_tol": 8,
    "tol_ms": 60.0
   },
@@ -437,7 +439,7 @@
      "slot": 0.201,
      "natural": 0.35,
      "speedup_total": 1.3,
-     "overrun": -0.036
+     "overrun": 0.069
     },
     {
      "text": "那是我的箱子",
@@ -465,36 +467,36 @@
   }
  },
  "loudness": {
-  "premaster_lufs": -22.93,
+  "premaster_lufs": -22.9,
   "target_lufs": -16.0,
   "master_gain_db": 1.5,
-  "limiter_max_reduction_db": -0.22,
+  "limiter_max_reduction_db": -0.15,
   "m4a": {
-   "integrated_lufs": -21.5,
-   "lra": 13.0,
-   "true_peak_dbfs": -1.9
+   "integrated_lufs": -21.4,
+   "lra": 13.4,
+   "true_peak_dbfs": -2.0
   },
   "wav": {
    "integrated_lufs": -21.4,
    "true_peak_dbfs": -2.0,
-   "python_lufs": -21.44
+   "python_lufs": -21.4
   },
-  "dialogue_lufs": -16.08,
+  "dialogue_lufs": -15.97,
   "clipped_samples": 0,
   "dc_offset": 0.0,
   "dead_silence_gaps": [],
   "short_term": {
-   "max": -15.6,
+   "max": -15.4,
    "at": 19.5,
    "curve_every_5s": [
     -31.9,
     -24.0,
     -26.4,
     -23.9,
-    -19.2,
-    -19.5,
-    -24.0,
-    -21.9,
+    -19.3,
+    -19.6,
+    -23.5,
+    -22.0,
     -19.8,
     -32.3,
     -34.4,
@@ -504,14 +506,14 @@
  },
  "file": {
   "path": "audio/out/gen-suitcase-h.m4a",
-  "bytes": 1261255,
+  "bytes": 1261407,
   "duration": 62.226,
-  "bit_rate": 162151,
+  "bit_rate": 162171,
   "codec": "aac",
   "sample_rate": 48000,
   "channels": 2
  },
  "spectrograms": "/tmp/claude-0/s/144916958495/scratchpad/audio-work/work/gen-suitcase-h",
  "warnings": [],
- "build_seconds": 42.9
+ "build_seconds": 22.9
 }

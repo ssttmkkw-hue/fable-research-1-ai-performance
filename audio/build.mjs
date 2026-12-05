@@ -2,6 +2,7 @@
 // 离线声音管线入口：
 //   node audio/build.mjs <showId | shows/xxx.json> [更多 id…] [--novoice] [--nomusic] [--voice 角色=音色] [--tag .alt]
 //   node audio/build.mjs --all            构建 shows/index.json 里列出的全部演出
+//   node audio/build.mjs --check [--all | id…]   只检查：audio/out 里的声音和“当前时间轴”还对得上吗（不构建；有过期/缺失时退出码 1）
 // 做的事：按“当前代码”重新编译演出脚本 → 导出声音事件（tools/events.mjs）→ 交给 audio/build.py 合成并混音。
 // 产物：audio/out/<showId>.m4a（播放器 main.js 会自动加载并与时间轴同步）和 audio/out/<showId>.json（清单/自检报告）。
 // 没有 audio/scores/<showId>.json 的演出，配乐按布景 + 剧目类型 + 节拍说明自动编配。
@@ -9,6 +10,7 @@
 import fs from 'fs';
 import path from 'path';
 import { spawnSync } from 'child_process';
+import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -20,7 +22,7 @@ const VALUE_FLAGS = new Set(['--voice', '--tag', '--target']);
 const ids = []; const pass = [];
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
-  if (a === '--all') continue;
+  if (a === '--all' || a === '--check') continue;
   if (a.startsWith('--')) { pass.push(a); if (VALUE_FLAGS.has(a) && i + 1 < args.length) pass.push(args[++i]); continue; }
   ids.push(a);
 }
@@ -33,12 +35,13 @@ const { showEvents } = await import(path.join(root, 'tools', 'events.mjs'));
 let CAST = {};
 try { ({ CAST } = await import(path.join(root, 'engine', 'cast.js'))); } catch { /* 没有也行 */ }
 
+const CHECK = args.includes('--check');
 const results = [];
 for (const arg of ids) {
   const showFile = fs.existsSync(arg) && arg.endsWith('.json') ? path.resolve(arg) : path.join(root, 'shows', arg.replace(/\.json$/, '') + '.json');
   const id = path.basename(showFile, '.json');
   if (!fs.existsSync(showFile)) { console.error('找不到演出脚本：' + showFile); results.push({ id, ok: false, why: '找不到脚本' }); continue; }
-  console.error(`\n===== ${id} =====`);
+  if (!args.includes('--check')) console.error(`\n===== ${id} =====`);
   try {
     // 每次都重新编译，绝不缓存时间：演出时间轴一改，声音就跟着改
     const script = JSON.parse(fs.readFileSync(showFile, 'utf8'));
@@ -49,6 +52,19 @@ for (const arg of ids) {
     ev.castVoices = Object.fromEntries((script.cast || []).map((c) => [c.id, (CAST[c.look || c.id] || {}).voice || null]));
     // 从布景源码里核对“列车/公交进站”等舞台提示的时间参数（尽力而为；读不到就用 audio/sets.json 的值）
     ev.setHints = readSetHints(ev.set);
+    // 声音事件的指纹（不含镜头）：写进清单，--check 用它判断声音是否过期
+    ev.eventsHash = crypto.createHash('sha1').update(JSON.stringify({ ...ev, shots: undefined })).digest('hex').slice(0, 16);
+    if (CHECK) {
+      let m = null;
+      try { m = JSON.parse(fs.readFileSync(path.join(here, 'out', `${id}.json`), 'utf8')); } catch { /* 没有清单 */ }
+      const has = fs.existsSync(path.join(here, 'out', `${id}.m4a`));
+      let state = '同步';
+      if (!m || !has) state = '缺失';
+      else if (m.events_hash ? m.events_hash !== ev.eventsHash : Math.abs(m.dur - ev.dur) > 0.002) state = '过期';
+      console.error(`${state === '同步' ? 'OK  ' : 'STALE'} ${id}  ${state}  时间轴 ${ev.dur}s${m ? `，声音 ${m.dur}s（${m.generated_at}）` : ''}${state === '同步' ? '' : `  → node audio/build.mjs ${id}`}`);
+      results.push({ id, ok: state === '同步', why: '' });
+      continue;
+    }
     const work = path.join(CACHE, 'work', id);
     fs.mkdirSync(work, { recursive: true });
     const evFile = path.join(work, 'events.json');
@@ -61,7 +77,7 @@ for (const arg of ids) {
     results.push({ id, ok: false, why: e.message.split('\n')[0] });
   }
 }
-if (results.length > 1) {
+if (results.length > 1 && !CHECK) {
   console.error('\n===== 汇总 =====');
   const tag = (pass[pass.indexOf('--tag') + 1] && pass.includes('--tag')) ? pass[pass.indexOf('--tag') + 1] : '';
   for (const r of results) {

@@ -339,6 +339,7 @@ class Voice:
         x = sfx._formants(glot, [880 * sc, 1250 * sc, 2750 * sc, 3600 * sc], [7, 8, 9, 9], [1, 0.7, 0.3, 0.15])
         br = sfx._formants(dsp.noise(n, rng, 'pink'), [900 * sc, 1400 * sc, 2700 * sc], [3, 3, 3], [1, 0.6, 0.3])
         x = x / (np.max(np.abs(x)) + 1e-9) + 0.12 * br / (np.max(np.abs(br)) + 1e-9)
+        x = dsp.lp(x, 6000, 2)                         # 和 TTS 的带宽接近一点，免得比旁边的台词亮太多
         return dsp.fade(x * dsp.env_ahd(n, 0.025, d * 0.45, d * 0.5), 0.004, 0.05) * 0.3
 
     # ---------- 一句台词 ----------
@@ -377,8 +378,9 @@ class Voice:
                         out[i].append(('carrier-q', r[0][1]))
             if t and set(t) <= set('啊'):
                 slot = phrases[i]['t1'] - phrases[i]['t0']
-                d = float(np.clip(slot * 1.25, 0.38, 0.58)) * min(len(t), 2)
+                d = float(np.clip(slot * 1.25, 0.42, 0.58)) * min(len(t), 2)
                 out[i].append(('vowel-synth', self.vowel_ah(char, d, f"{phrases[i].get('t0')}", shout=True)))
+                out[i].append(('vowel-synth-fall', self.vowel_ah(char, d, f"{phrases[i].get('t0')}", shout=False)))
         return out
 
     def render_line(self, char, say, next_t0, opts):
@@ -433,7 +435,9 @@ class Voice:
                 chosen = second
                 if speed > pace:
                     # 单字短语调快语速参数常常并不变短（有时反而更长）：这种短语保留自然语速的那一版
-                    chosen = [f if (s2[4] >= f[4] * 0.97 and (f[3]['pcer'] or 0) <= (s2[3]['pcer'] or 0)) else s2 for f, s2 in zip(first, second)]
+                    # 反过来，短语对语速参数反应过头（实际快了不止 maxFast 倍）时，也退回自然语速那一版，交给后面的伸缩（有上限）
+                    chosen = [f if ((s2[4] >= f[4] * 0.97 or f[4] / max(s2[4], 0.05) > max_fast + 0.02) and (f[3]['pcer'] or 0) <= (s2[3]['pcer'] or 0)) else s2
+                              for f, s2 in zip(first, second)]
             else:
                 speed = pace
         results, reps = [], []
@@ -443,7 +447,7 @@ class Voice:
             nxt = phrases[i + 1]['t0'] if i + 1 < len(phrases) else next_t0
             # room：到下一个短语开口之前最多能占多长（留 60ms 换气）
             room = max(slot, (nxt - p['t0'] - 0.06) if nxt is not None else slot * 1.6)
-            target = min(want[i], room, slot + 0.08)      # 语气带来的放慢不能把声音拖出口型太多
+            target = min(want[i], room, slot + 0.05)      # 语气带来的放慢不能把声音拖出口型太多
             # TTS 自身实际加快/放慢了多少：按“自然时长 ÷ 这次合成的时长”实测，而不是相信语速参数
             # （单字短语调语速参数几乎不变短，按参数记账会少压、还会把加速倍数报错）
             sp_ratio = float(np.clip(nat[i] / max(d, 0.05), 1.0, 1.4) if speed >= pace else np.clip(nat[i] / max(d, 0.05), 0.75, 1.0))
@@ -452,7 +456,11 @@ class Voice:
             r_c = float(np.clip(r, max_slow / min(sp_ratio, 1.0), max(1.0, max_fast / sp_ratio)))
             if d / r_c > room + 0.01:                      # 真的会撞上下一个短语：破例再快一点，并标记
                 r_c = float(min(d / room, 1.5 / sp_ratio))
-            seg2 = self.stretch(seg, r_c, pitch)
+            if strat.startswith('vowel-synth'):
+                r_c = 1.0                                  # 合成的“啊”已经按需要的长度生成，不再伸缩
+                seg2 = seg
+            else:
+                seg2 = self.stretch(seg, r_c, pitch)
             d2 = self.speech_len(seg2)
             total_fast = sp_ratio * r_c
             j2 = self.judge(seg2, p['text'])
@@ -539,7 +547,14 @@ def build(ev, chars, models_dir, cache_dir, opts, warn):
         if not char:
             warn(f"角色 {s['who']!r} 没有可用音色，台词「{s['text']}」未合成")
             continue
-        nxt = says[k + 1]['phrases'][0]['t0'] if k + 1 < len(says) and says[k + 1].get('phrases') else (says[k + 1]['t0'] if k + 1 < len(says) else None)
+        # 这句话最多能拖到什么时候：同一角色的下一句是硬限制；别的角色的下一句允许叠 0.2 s；
+        # 剧本本来就让两人同时开口（对方在这句话的口型结束前就开口）时，不拿对方当限制。
+        end = s.get('t1', s['t0'])
+        first_t0 = lambda q: (q['phrases'][0]['t0'] if q.get('phrases') else q['t0'])
+        same = [first_t0(q) for q in says[k + 1:] if q['who'] == s['who']]
+        other = [first_t0(q) + 0.2 for q in says[k + 1:] if q['who'] != s['who'] and first_t0(q) >= end - 0.01]
+        lim = [t for t in (same[:1] + other[:1])]
+        nxt = min(lim) if lim else None
         res, rep = v.render_line(char, s, nxt, opts)
         # 每句台词统一归一到同一有声 RMS，再加语气增益
         if res:
