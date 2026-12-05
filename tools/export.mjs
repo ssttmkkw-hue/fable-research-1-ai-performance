@@ -23,6 +23,6 @@ if (!(mux && fs.existsSync(cache))) {
   fs.rmSync(tmp, { recursive: true });
 }
 const audio = path.join(ROOT, 'audio/out', id + '.m4a');
-if (fs.existsSync(audio)) execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', cache, '-i', audio, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', outFile], { stdio: 'inherit' });
+if (fs.existsSync(audio)) execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', cache, '-i', audio, '-c:v', 'copy', '-c:a', 'copy', '-movflags', '+faststart', outFile], { stdio: 'inherit' });
 else fs.copyFileSync(cache, outFile);
 console.log(`导出 ${outFile}  ${n} 帧 @${fps}fps  ${(fs.statSync(outFile).size / 1e6).toFixed(1)} MB  ${fs.existsSync(audio) ? '含声音' : '无声（没有 audio/out/' + id + '.m4a）'}`);
