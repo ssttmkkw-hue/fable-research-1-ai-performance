@@ -148,7 +148,7 @@
     "lufs": -17.5,
     "rms": -21.0,
     "maxFast": 1.3,
-    "maxSlow": 0.8,
+    "maxSlow": 0.92,
     "fadeOut": 2.2,
     "maxMasterGain": 1.5,
     "threads": 2

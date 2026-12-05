@@ -396,7 +396,7 @@ class Voice:
         slots = [p['t1'] - p['t0'] for p in phrases]
         pace = float(char.get('pace', 1.0))
         pitch = float(char.get('pitch', 0.0))
-        max_fast, max_slow = opts.get('maxFast', 1.3), opts.get('maxSlow', 0.8)
+        max_fast, max_slow = opts.get('maxFast', 1.3), opts.get('maxSlow', 0.92)
 
         def pick(speed):
             cands = self.candidates(char, phrases, speed)
@@ -425,7 +425,7 @@ class Voice:
         nat = [c[4] for c in first]
         want = [s * t_slow for s in slots]
         f_line = sum(nat) / max(sum(want), 0.05)
-        speed = float(np.clip(f_line, 0.85, 1.25)) * pace
+        speed = float(np.clip(f_line, 0.95, 1.25)) * pace
         speed = round(speed * 20) / 20.0            # 量化到 0.05，提高缓存命中
         chosen = first
         if abs(speed - pace) > 0.03:

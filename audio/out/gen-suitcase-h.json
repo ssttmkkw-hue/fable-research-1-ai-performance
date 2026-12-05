@@ -1,41 +1,41 @@
 {
  "id": "gen-suitcase-h",
  "title": "拎错的箱子",
- "dur": 62.226,
+ "dur": 63.645,
  "set": "platform_night",
  "sample_rate": 48000,
- "generated_at": "2026-12-05 15:14:12",
- "events_hash": "44fc2bd469a53dfb",
+ "generated_at": "2026-12-05 15:26:23",
+ "events_hash": "3fdddf68014e3914",
  "stems": {
   "ambience": {
-   "lufs": -33.21,
-   "peak_db": -17.02,
-   "rms_db": -33.79,
+   "lufs": -32.71,
+   "peak_db": -16.22,
+   "rms_db": -33.71,
    "dc": 0.0
   },
   "sfx": {
-   "lufs": -37.43,
+   "lufs": -37.44,
    "peak_db": -14.53,
-   "rms_db": -41.88,
-   "dc": 0.000215
+   "rms_db": -41.93,
+   "dc": 0.00021
   },
   "cues": {
-   "lufs": -26.65,
-   "peak_db": -6.89,
-   "rms_db": -34.85,
+   "lufs": -26.94,
+   "peak_db": -7.45,
+   "rms_db": -35.25,
    "dc": 0.0
   },
   "music": {
-   "lufs": -24.74,
-   "peak_db": -9.24,
-   "rms_db": -29.62,
+   "lufs": -24.82,
+   "peak_db": -9.22,
+   "rms_db": -30.4,
    "dc": 0.0
   },
   "voice": {
-   "lufs": -15.97,
-   "peak_db": -2.64,
-   "rms_db": -27.6,
-   "dc": 1e-06
+   "lufs": -15.95,
+   "peak_db": -2.08,
+   "rms_db": -27.03,
+   "dc": 3e-06
   }
  },
  "score": "auto（没有 audio/scores/gen-suitcase-h.json，按节拍说明自动编配）",
@@ -75,9 +75,9 @@
     "tonic": 62
    },
    {
-    "id": "auto-point-light",
-    "t0": 25.42,
-    "t1": 29.74,
+    "id": "auto-apology-light",
+    "t0": 31.12,
+    "t1": 39.98,
     "key": "D",
     "mode": "major",
     "tempo": 88.0,
@@ -86,20 +86,9 @@
     "tonic": 62
    },
    {
-    "id": "auto-apology-light2",
-    "t0": 30.24,
-    "t1": 38.56,
-    "key": "D",
-    "mode": "major",
-    "tempo": 88.0,
-    "bars": 2,
-    "notes": 14,
-    "tonic": 62
-   },
-   {
-    "id": "auto-train-light",
-    "t0": 39.06,
-    "t1": 48.12,
+    "id": "auto-train-light2",
+    "t0": 40.48,
+    "t1": 49.53,
     "key": "D",
     "mode": "major",
     "tempo": 88.0,
@@ -109,8 +98,8 @@
    },
    {
     "id": "auto-coda",
-    "t0": 55.23,
-    "t1": 62.23,
+    "t0": 56.65,
+    "t1": 63.65,
     "key": "D",
     "mode": "major",
     "tempo": 88.0,
@@ -119,7 +108,7 @@
     "tonic": 62
    }
   ],
-  "notes": 91,
+  "notes": 77,
   "level_target_lufs": -22.0,
   "reverb": {
    "rt60": 2.4
@@ -146,9 +135,9 @@
  "cues": [
   {
    "type": "vehicle",
-   "t0": 38.256,
-   "stop": 47.256,
-   "door_open": 47.956,
+   "t0": 39.675,
+   "stop": 48.675,
+   "door_open": 49.375,
    "clacks": 36,
    "cue": "train"
   }
@@ -181,14 +170,14 @@
      {
       "text": "喂",
       "t0": 18.703,
-      "slot": 0.201,
+      "slot": 0.353,
       "natural": 0.35,
       "strategy": "solo",
-      "tts_speed": 1.25,
-      "stretch": 1.3,
-      "final": 0.27,
-      "overrun": 0.069,
-      "speedup_total": 1.3,
+      "tts_speed": 1.1,
+      "stretch": 0.896,
+      "final": 0.36,
+      "overrun": 0.007,
+      "speedup_total": 1.01,
       "heard": {
        "sensevoice": "喂",
        "paraformer": "喂"
@@ -200,15 +189,15 @@
      },
      {
       "text": "那是我的箱子",
-      "t0": 19.201,
-      "slot": 1.206,
+      "t0": 19.353,
+      "slot": 1.47,
       "natural": 1.635,
       "strategy": "solo",
-      "tts_speed": 1.25,
-      "stretch": 1.034,
-      "final": 1.255,
-      "overrun": 0.049,
-      "speedup_total": 1.3,
+      "tts_speed": 1.1,
+      "stretch": 0.986,
+      "final": 1.44,
+      "overrun": -0.03,
+      "speedup_total": 1.13,
       "heard": {
        "sensevoice": "那是我的箱子",
        "paraformer": "那是我的箱子"
@@ -216,7 +205,7 @@
       "cer": 0.0,
       "pcer": 0.0,
       "fit": "ok",
-      "onset_err": 0.0025
+      "onset_err": 0.0
      }
     ],
     "line_heard": {
@@ -234,15 +223,15 @@
     "phrases": [
      {
       "text": "哎",
-      "t0": 22.544,
-      "slot": 0.185,
+      "t0": 22.96,
+      "slot": 0.326,
       "natural": 0.3,
       "strategy": "solo",
       "tts_speed": 1.0,
-      "stretch": 1.3,
-      "final": 0.22,
-      "overrun": 0.035,
-      "speedup_total": 1.3,
+      "stretch": 0.969,
+      "final": 0.305,
+      "overrun": -0.021,
+      "speedup_total": 0.97,
       "heard": {
        "sensevoice": "喂",
        "paraformer": "喂"
@@ -250,19 +239,19 @@
       "cer": 1.0,
       "pcer": 1.0,
       "fit": "ok",
-      "onset_err": 0.0025
+      "onset_err": 0.005
      },
      {
       "text": "你干嘛",
-      "t0": 23.053,
-      "slot": 0.557,
+      "t0": 23.61,
+      "slot": 0.679,
       "natural": 0.65,
       "strategy": "solo",
       "tts_speed": 1.0,
-      "stretch": 1.228,
-      "final": 0.53,
-      "overrun": -0.027,
-      "speedup_total": 1.23,
+      "stretch": 1.008,
+      "final": 0.645,
+      "overrun": -0.034,
+      "speedup_total": 1.01,
       "heard": {
        "sensevoice": "你干嘛",
        "paraformer": "你干嘛"
@@ -270,7 +259,7 @@
       "cer": 0.0,
       "pcer": 0.0,
       "fit": "ok",
-      "onset_err": 0.0025
+      "onset_err": 0.005
      }
     ],
     "line_heard": {
@@ -288,15 +277,15 @@
     "phrases": [
      {
       "text": "你的在那边",
-      "t0": 26.116,
-      "slot": 0.929,
+      "t0": 26.796,
+      "slot": 1.132,
       "natural": 0.995,
       "strategy": "solo",
-      "tts_speed": 1.15,
-      "stretch": 1.048,
-      "final": 0.87,
-      "overrun": -0.059,
-      "speedup_total": 1.13,
+      "tts_speed": 0.95,
+      "stretch": 1.004,
+      "final": 1.055,
+      "overrun": -0.077,
+      "speedup_total": 0.93,
       "heard": {
        "sensevoice": "你就在那边",
        "paraformer": "你就在那边"
@@ -322,15 +311,15 @@
     "phrases": [
      {
       "text": "对",
-      "t0": 29.438,
-      "slot": 0.229,
+      "t0": 30.322,
+      "slot": 0.401,
       "natural": 0.305,
       "strategy": "line",
-      "tts_speed": 1.15,
-      "stretch": 1.112,
-      "final": 0.245,
-      "overrun": 0.016,
-      "speedup_total": 1.23,
+      "tts_speed": 0.85,
+      "stretch": 1.01,
+      "final": 0.375,
+      "overrun": -0.026,
+      "speedup_total": 0.8,
       "heard": {
        "sensevoice": "对",
        "paraformer": "对"
@@ -342,15 +331,15 @@
      },
      {
       "text": "对不起",
-      "t0": 29.815,
-      "slot": 0.685,
+      "t0": 30.87,
+      "slot": 0.836,
       "natural": 0.83,
-      "strategy": "line",
-      "tts_speed": 1.15,
-      "stretch": 1.027,
-      "final": 0.73,
-      "overrun": 0.045,
-      "speedup_total": 1.13,
+      "strategy": "solo",
+      "tts_speed": 0.85,
+      "stretch": 1.208,
+      "final": 0.885,
+      "overrun": 0.049,
+      "speedup_total": 0.94,
       "heard": {
        "sensevoice": "对不起",
        "paraformer": "对不起"
@@ -358,7 +347,7 @@
       "cer": 0.0,
       "pcer": 0.0,
       "fit": "ok",
-      "onset_err": 0.01
+      "onset_err": 0.0025
      }
     ],
     "line_heard": {
@@ -376,18 +365,18 @@
     "phrases": [
      {
       "text": "没事没事",
-      "t0": 36.048,
-      "slot": 0.969,
+      "t0": 37.254,
+      "slot": 1.182,
       "natural": 1.015,
       "strategy": "solo",
-      "tts_speed": 1.0,
-      "stretch": 0.998,
-      "final": 1.0,
-      "overrun": 0.031,
-      "speedup_total": 1.0,
+      "tts_speed": 0.85,
+      "stretch": 1.011,
+      "final": 1.235,
+      "overrun": 0.053,
+      "speedup_total": 0.82,
       "heard": {
        "sensevoice": "没事没事",
-       "paraformer": "没事没事"
+       "paraformer": "没事没事哦"
       },
       "cer": 0.0,
       "pcer": 0.0,
@@ -397,25 +386,25 @@
     ],
     "line_heard": {
      "sensevoice": "没事没事",
-     "paraformer": "没事没事"
+     "paraformer": "没事没事哦"
     },
     "line_cer": 0.0,
     "line_pcer": 0.0
    }
   ],
-  "tts_calls": 0,
-  "cache_hits": 35,
+  "tts_calls": 11,
+  "cache_hits": 18,
   "asr_models": [
    "sensevoice",
    "paraformer"
   ],
   "rubberband": true,
-  "bus_limiter_db": -6.49,
+  "bus_limiter_db": -7.57,
   "onsets": {
    "checked": 8,
    "overlapped_not_measured": 0,
    "missing": 0,
-   "max_abs_ms": 10.0,
+   "max_abs_ms": 5.0,
    "within_tol": 8,
    "tol_ms": 60.0
   },
@@ -433,29 +422,7 @@
     "哎",
     "你的在那边"
    ],
-   "phrases_at_speed_limit": [
-    {
-     "text": "喂",
-     "slot": 0.201,
-     "natural": 0.35,
-     "speedup_total": 1.3,
-     "overrun": 0.069
-    },
-    {
-     "text": "那是我的箱子",
-     "slot": 1.206,
-     "natural": 1.635,
-     "speedup_total": 1.3,
-     "overrun": 0.049
-    },
-    {
-     "text": "哎",
-     "slot": 0.185,
-     "natural": 0.3,
-     "speedup_total": 1.3,
-     "overrun": 0.035
-    }
-   ],
+   "phrases_at_speed_limit": [],
    "natural_sec_per_syllable_by_length": {
     "1字": 0.318,
     "4字以上": 0.242,
@@ -463,57 +430,58 @@
    },
    "phrases_not_fitting": [],
    "natural_sec_per_syllable": 0.253,
-   "slot_sec_per_syllable": 0.207
+   "slot_sec_per_syllable": 0.266
   }
  },
  "loudness": {
-  "premaster_lufs": -22.9,
+  "premaster_lufs": -23.04,
   "target_lufs": -16.0,
   "master_gain_db": 1.5,
-  "limiter_max_reduction_db": -0.15,
+  "limiter_max_reduction_db": 0.0,
   "m4a": {
-   "integrated_lufs": -21.4,
-   "lra": 13.4,
-   "true_peak_dbfs": -2.0
+   "integrated_lufs": -21.6,
+   "lra": 11.5,
+   "true_peak_dbfs": -2.1
   },
   "wav": {
-   "integrated_lufs": -21.4,
+   "integrated_lufs": -21.5,
    "true_peak_dbfs": -2.0,
-   "python_lufs": -21.4
+   "python_lufs": -21.54
   },
-  "dialogue_lufs": -15.97,
+  "dialogue_lufs": -15.95,
   "clipped_samples": 0,
   "dc_offset": 0.0,
   "dead_silence_gaps": [],
   "short_term": {
-   "max": -15.4,
+   "max": -14.8,
    "at": 19.5,
    "curve_every_5s": [
-    -31.9,
-    -24.0,
-    -26.4,
+    -29.5,
+    -23.3,
+    -26.2,
     -23.9,
     -19.3,
-    -19.6,
-    -23.5,
-    -22.0,
-    -19.8,
-    -32.3,
-    -34.4,
-    -20.7
+    -19.5,
+    -19.5,
+    -22.5,
+    -20.9,
+    -29.3,
+    -29.6,
+    -23.4,
+    -25.7
    ]
   }
  },
  "file": {
   "path": "audio/out/gen-suitcase-h.m4a",
-  "bytes": 1261407,
-  "duration": 62.226,
-  "bit_rate": 162171,
+  "bytes": 1290439,
+  "duration": 63.645,
+  "bit_rate": 162204,
   "codec": "aac",
   "sample_rate": 48000,
   "channels": 2
  },
  "spectrograms": "/tmp/claude-0/s/144916958495/scratchpad/audio-work/work/gen-suitcase-h",
  "warnings": [],
- "build_seconds": 22.9
+ "build_seconds": 44.1
 }

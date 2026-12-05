@@ -1,38 +1,38 @@
 {
  "id": "surprise",
  "title": "惊喜",
- "dur": 93.646,
+ "dur": 95.134,
  "set": "living_room",
  "sample_rate": 48000,
- "generated_at": "2026-12-05 15:10:03",
- "events_hash": "62c743fcc545a062",
+ "generated_at": "2026-12-05 15:19:42",
+ "events_hash": "9a5a5d1b9a626280",
  "stems": {
   "ambience": {
-   "lufs": -49.21,
-   "peak_db": -35.25,
-   "rms_db": -48.83,
+   "lufs": -49.26,
+   "peak_db": -34.52,
+   "rms_db": -48.86,
    "dc": 0.0
   },
   "sfx": {
-   "lufs": -35.29,
+   "lufs": -35.22,
    "peak_db": -15.08,
-   "rms_db": -40.21,
-   "dc": 8.9e-05
+   "rms_db": -40.31,
+   "dc": 8.7e-05
   },
   "cues": {
    "silent": true
   },
   "music": {
-   "lufs": -25.31,
+   "lufs": -25.3,
    "peak_db": -11.07,
-   "rms_db": -30.43,
+   "rms_db": -30.52,
    "dc": 0.0
   },
   "voice": {
-   "lufs": -15.62,
-   "peak_db": -1.8,
-   "rms_db": -28.0,
-   "dc": 2e-06
+   "lufs": -15.61,
+   "peak_db": -1.97,
+   "rms_db": -27.64,
+   "dc": 0.0
   }
  },
  "score": "auto（没有 audio/scores/surprise.json，按节拍说明自动编配）",
@@ -85,7 +85,7 @@
    {
     "id": "auto-noise-light",
     "t0": 35.26,
-    "t1": 42.49,
+    "t1": 42.66,
     "key": "G",
     "mode": "major",
     "tempo": 92.0,
@@ -95,8 +95,8 @@
    },
    {
     "id": "auto-approach-light2",
-    "t0": 42.99,
-    "t1": 46.7,
+    "t0": 43.16,
+    "t1": 46.86,
     "key": "G",
     "mode": "major",
     "tempo": 92.0,
@@ -106,8 +106,8 @@
    },
    {
     "id": "auto-light-light",
-    "t0": 51.4,
-    "t1": 59.37,
+    "t0": 51.84,
+    "t1": 59.9,
     "key": "G",
     "mode": "major",
     "tempo": 92.0,
@@ -117,8 +117,8 @@
    },
    {
     "id": "auto-reveal1-light2",
-    "t0": 59.87,
-    "t1": 67.48,
+    "t0": 60.4,
+    "t1": 68.25,
     "key": "G",
     "mode": "major",
     "tempo": 92.0,
@@ -128,8 +128,8 @@
    },
    {
     "id": "auto-reveal2-warm",
-    "t0": 67.98,
-    "t1": 79.21,
+    "t0": 68.75,
+    "t1": 80.36,
     "key": "G",
     "mode": "major",
     "tempo": 92.0,
@@ -139,8 +139,8 @@
    },
    {
     "id": "auto-coda",
-    "t0": 86.65,
-    "t1": 93.65,
+    "t0": 88.13,
+    "t1": 95.13,
     "key": "G",
     "mode": "major",
     "tempo": 92.0,
@@ -223,29 +223,27 @@
      {
       "text": "谁",
       "t0": 39.11,
-      "slot": 0.215,
+      "slot": 0.378,
       "natural": 0.425,
       "strategy": "solo",
-      "tts_speed": 1.25,
-      "stretch": 1.04,
-      "final": 0.34,
-      "overrun": 0.125,
-      "speedup_total": 1.3,
+      "tts_speed": 1.05,
+      "stretch": 0.992,
+      "final": 0.41,
+      "overrun": 0.032,
+      "speedup_total": 1.04,
       "heard": {
        "sensevoice": "谁",
-       "paraformer": "谁"
+       "paraformer": "不是音"
       },
       "cer": 0.0,
       "pcer": 0.0,
-      "fit": "overrun",
-      "need_slot": 0.327,
-      "comfortable_slot": 0.386,
-      "onset_err": 0.0225
+      "fit": "ok",
+      "onset_err": 0.01
      }
     ],
     "line_heard": {
      "sensevoice": "谁",
-     "paraformer": "谁"
+     "paraformer": "不是音"
     },
     "line_cer": 0.0,
     "line_pcer": 0.0
@@ -258,15 +256,15 @@
     "phrases": [
      {
       "text": "惊喜",
-      "t0": 46.496,
-      "slot": 0.41,
+      "t0": 46.659,
+      "slot": 0.5,
       "natural": 0.61,
       "strategy": "solo",
       "tts_speed": 1.25,
-      "stretch": 1.3,
-      "final": 0.47,
-      "overrun": 0.06,
-      "speedup_total": 1.3,
+      "stretch": 1.245,
+      "final": 0.49,
+      "overrun": -0.01,
+      "speedup_total": 1.24,
       "heard": {
        "sensevoice": "惊喜",
        "paraformer": "惊喜"
@@ -292,14 +290,14 @@
     "phrases": [
      {
       "text": "啊",
-      "t0": 46.646,
-      "slot": 0.194,
-      "natural": 0.39,
+      "t0": 46.809,
+      "slot": 0.624,
+      "natural": 0.54,
       "strategy": "vowel-synth",
-      "tts_speed": 1.25,
+      "tts_speed": 0.9,
       "stretch": 1.0,
-      "final": 0.39,
-      "overrun": 0.196,
+      "final": 0.54,
+      "overrun": -0.084,
       "speedup_total": 1.0,
       "heard": {
        "sensevoice": "啊",
@@ -307,9 +305,7 @@
       },
       "cer": 0.0,
       "pcer": 0.0,
-      "fit": "overrun",
-      "need_slot": 0.3,
-      "comfortable_slot": 0.355,
+      "fit": "ok",
       "onset_err": null,
       "onset_note": "与另一句台词重叠，无法单独测量"
      }
@@ -329,14 +325,14 @@
     "phrases": [
      {
       "text": "啊",
-      "t0": 47.346,
-      "slot": 0.205,
-      "natural": 0.385,
+      "t0": 47.599,
+      "slot": 0.65,
+      "natural": 0.515,
       "strategy": "vowel-synth",
-      "tts_speed": 1.25,
+      "tts_speed": 0.85,
       "stretch": 1.0,
-      "final": 0.385,
-      "overrun": 0.18,
+      "final": 0.515,
+      "overrun": -0.135,
       "speedup_total": 1.0,
       "heard": {
        "sensevoice": "啊",
@@ -344,9 +340,7 @@
       },
       "cer": 0.0,
       "pcer": 0.0,
-      "fit": "overrun",
-      "need_slot": 0.296,
-      "comfortable_slot": 0.35,
+      "fit": "ok",
       "onset_err": -0.0025
      }
     ],
@@ -365,15 +359,15 @@
     "phrases": [
      {
       "text": "是我",
-      "t0": 48.711,
-      "slot": 0.41,
+      "t0": 48.969,
+      "slot": 0.5,
       "natural": 0.555,
       "strategy": "solo",
-      "tts_speed": 1.25,
-      "stretch": 1.3,
-      "final": 0.43,
-      "overrun": 0.02,
-      "speedup_total": 1.3,
+      "tts_speed": 1.1,
+      "stretch": 1.0,
+      "final": 0.5,
+      "overrun": 0.0,
+      "speedup_total": 1.11,
       "heard": {
        "sensevoice": "是我",
        "paraformer": "是我"
@@ -385,15 +379,15 @@
      },
      {
       "text": "是我",
-      "t0": 49.421,
-      "slot": 0.41,
+      "t0": 49.769,
+      "slot": 0.5,
       "natural": 0.555,
       "strategy": "solo",
-      "tts_speed": 1.25,
-      "stretch": 1.3,
-      "final": 0.43,
-      "overrun": 0.02,
-      "speedup_total": 1.3,
+      "tts_speed": 1.1,
+      "stretch": 1.0,
+      "final": 0.5,
+      "overrun": 0.0,
+      "speedup_total": 1.11,
       "heard": {
        "sensevoice": "是我",
        "paraformer": "是我"
@@ -419,15 +413,15 @@
     "phrases": [
      {
       "text": "大刘",
-      "t0": 54.576,
-      "slot": 0.386,
+      "t0": 55.013,
+      "slot": 0.472,
       "natural": 0.58,
       "strategy": "solo",
       "tts_speed": 1.25,
-      "stretch": 1.076,
-      "final": 0.455,
-      "overrun": 0.069,
-      "speedup_total": 1.3,
+      "stretch": 1.017,
+      "final": 0.475,
+      "overrun": 0.003,
+      "speedup_total": 1.23,
       "heard": {
        "sensevoice": "大刘",
        "paraformer": "大刘"
@@ -435,7 +429,7 @@
       "cer": 0.0,
       "pcer": 0.0,
       "fit": "ok",
-      "onset_err": 0.01
+      "onset_err": 0.0025
      }
     ],
     "line_heard": {
@@ -453,35 +447,35 @@
     "phrases": [
      {
       "text": "十周年",
-      "t0": 62.415,
-      "slot": 0.668,
-      "natural": 0.775,
-      "strategy": "carrier",
-      "tts_speed": 1.1,
-      "stretch": 1.105,
-      "final": 0.715,
-      "overrun": 0.047,
-      "speedup_total": 1.1,
+      "t0": 62.937,
+      "slot": 0.816,
+      "natural": 0.87,
+      "strategy": "line",
+      "tts_speed": 0.95,
+      "stretch": 0.992,
+      "final": 0.855,
+      "overrun": 0.039,
+      "speedup_total": 0.99,
       "heard": {
        "sensevoice": "十周年",
-       "paraformer": "值周年"
+       "paraformer": "十周年"
       },
       "cer": 0.0,
       "pcer": 0.0,
       "fit": "ok",
-      "onset_err": 0.035
+      "onset_err": 0.01
      },
      {
       "text": "快乐",
-      "t0": 63.709,
-      "slot": 0.446,
+      "t0": 64.378,
+      "slot": 0.544,
       "natural": 0.52,
       "strategy": "line",
-      "tts_speed": 1.1,
-      "stretch": 0.94,
-      "final": 0.47,
-      "overrun": 0.024,
-      "speedup_total": 1.11,
+      "tts_speed": 0.95,
+      "stretch": 0.928,
+      "final": 0.57,
+      "overrun": 0.026,
+      "speedup_total": 0.91,
       "heard": {
        "sensevoice": "快乐",
        "paraformer": "快乐"
@@ -489,7 +483,7 @@
       "cer": 0.0,
       "pcer": 0.0,
       "fit": "ok",
-      "onset_err": 0.0125
+      "onset_err": 0.0075
      }
     ],
     "line_heard": {
@@ -507,15 +501,15 @@
     "phrases": [
      {
       "text": "我也是",
-      "t0": 73.046,
-      "slot": 0.58,
+      "t0": 73.813,
+      "slot": 0.707,
       "natural": 0.67,
       "strategy": "line",
-      "tts_speed": 1.2,
-      "stretch": 0.991,
-      "final": 0.58,
-      "overrun": 0.0,
-      "speedup_total": 1.16,
+      "tts_speed": 1.0,
+      "stretch": 0.948,
+      "final": 0.7,
+      "overrun": -0.007,
+      "speedup_total": 0.95,
       "heard": {
        "sensevoice": "我也是",
        "paraformer": "我也是"
@@ -527,15 +521,15 @@
      },
      {
       "text": "想给你个惊喜",
-      "t0": 74.209,
-      "slot": 1.16,
+      "t0": 75.103,
+      "slot": 1.415,
       "natural": 1.44,
       "strategy": "line",
-      "tts_speed": 1.2,
-      "stretch": 1.0,
-      "final": 1.16,
-      "overrun": 0.0,
-      "speedup_total": 1.24,
+      "tts_speed": 1.0,
+      "stretch": 1.018,
+      "final": 1.41,
+      "overrun": -0.005,
+      "speedup_total": 1.02,
       "heard": {
        "sensevoice": "想给你个惊喜",
        "paraformer": "想给你个惊喜"
@@ -543,7 +537,7 @@
       "cer": 0.0,
       "pcer": 0.0,
       "fit": "ok",
-      "onset_err": 0.02
+      "onset_err": 0.03
      }
     ],
     "line_heard": {
@@ -561,35 +555,35 @@
     "phrases": [
      {
       "text": "下次",
-      "t0": 80.659,
-      "slot": 0.387,
+      "t0": 81.808,
+      "slot": 0.472,
       "natural": 0.6,
       "strategy": "line",
-      "tts_speed": 1.25,
-      "stretch": 1.0,
-      "final": 0.46,
-      "overrun": 0.073,
-      "speedup_total": 1.3,
+      "tts_speed": 1.15,
+      "stretch": 1.102,
+      "final": 0.485,
+      "overrun": 0.013,
+      "speedup_total": 1.27,
       "heard": {
        "sensevoice": "下次",
-       "paraformer": "这样子"
+       "paraformer": "下次"
       },
       "cer": 0.0,
       "pcer": 0.0,
       "fit": "ok",
-      "onset_err": 0.005
+      "onset_err": 0.0025
      },
      {
       "text": "别躲沙发后面",
-      "t0": 81.24,
-      "slot": 1.161,
+      "t0": 82.474,
+      "slot": 1.415,
       "natural": 1.525,
       "strategy": "line",
-      "tts_speed": 1.25,
-      "stretch": 1.0,
-      "final": 1.17,
-      "overrun": 0.009,
-      "speedup_total": 1.3,
+      "tts_speed": 1.15,
+      "stretch": 0.94,
+      "final": 1.41,
+      "overrun": -0.005,
+      "speedup_total": 1.08,
       "heard": {
        "sensevoice": "别躲沙发后面",
        "paraformer": "别躲沙发后面"
@@ -597,7 +591,7 @@
       "cer": 0.0,
       "pcer": 0.0,
       "fit": "ok",
-      "onset_err": 0.005
+      "onset_err": 0.0025
      }
     ],
     "line_heard": {
@@ -608,19 +602,19 @@
     "line_pcer": 0.0
    }
   ],
-  "tts_calls": 0,
-  "cache_hits": 62,
+  "tts_calls": 24,
+  "cache_hits": 34,
   "asr_models": [
    "sensevoice",
    "paraformer"
   ],
   "rubberband": true,
-  "bus_limiter_db": -6.89,
+  "bus_limiter_db": -5.76,
   "onsets": {
    "checked": 12,
    "overlapped_not_measured": 1,
    "missing": 0,
-   "max_abs_ms": 35.0,
+   "max_abs_ms": 30.0,
    "within_tol": 12,
    "tol_ms": 60.0
   },
@@ -634,115 +628,45 @@
    "phrases_failed": [],
    "phrases_at_speed_limit": [
     {
-     "text": "谁",
-     "slot": 0.215,
-     "natural": 0.425,
-     "speedup_total": 1.3,
-     "overrun": 0.125
-    },
-    {
-     "text": "惊喜",
-     "slot": 0.41,
-     "natural": 0.61,
-     "speedup_total": 1.3,
-     "overrun": 0.06
-    },
-    {
-     "text": "是我",
-     "slot": 0.41,
-     "natural": 0.555,
-     "speedup_total": 1.3,
-     "overrun": 0.02
-    },
-    {
-     "text": "是我",
-     "slot": 0.41,
-     "natural": 0.555,
-     "speedup_total": 1.3,
-     "overrun": 0.02
-    },
-    {
-     "text": "大刘",
-     "slot": 0.386,
-     "natural": 0.58,
-     "speedup_total": 1.3,
-     "overrun": 0.069
-    },
-    {
      "text": "下次",
-     "slot": 0.387,
+     "slot": 0.472,
      "natural": 0.6,
-     "speedup_total": 1.3,
-     "overrun": 0.073
-    },
-    {
-     "text": "别躲沙发后面",
-     "slot": 1.161,
-     "natural": 1.525,
-     "speedup_total": 1.3,
-     "overrun": 0.009
+     "speedup_total": 1.27,
+     "overrun": 0.013
     }
    ],
    "natural_sec_per_syllable_by_length": {
-    "1字": 0.4,
-    "2-3字": 0.274,
+    "1字": 0.493,
+    "2-3字": 0.278,
     "4字以上": 0.247
    },
-   "phrases_not_fitting": [
-    {
-     "text": "谁",
-     "fit": "overrun",
-     "slot": 0.215,
-     "natural": 0.425,
-     "final": 0.34,
-     "need_slot": 0.327,
-     "comfortable_slot": 0.386
-    },
-    {
-     "text": "啊",
-     "fit": "overrun",
-     "slot": 0.194,
-     "natural": 0.39,
-     "final": 0.39,
-     "need_slot": 0.3,
-     "comfortable_slot": 0.355
-    },
-    {
-     "text": "啊",
-     "fit": "overrun",
-     "slot": 0.205,
-     "natural": 0.385,
-     "final": 0.385,
-     "need_slot": 0.296,
-     "comfortable_slot": 0.35
-    }
-   ],
-   "natural_sec_per_syllable": 0.274,
-   "slot_sec_per_syllable": 0.201
+   "phrases_not_fitting": [],
+   "natural_sec_per_syllable": 0.285,
+   "slot_sec_per_syllable": 0.273
   }
  },
  "loudness": {
-  "premaster_lufs": -22.87,
+  "premaster_lufs": -22.61,
   "target_lufs": -16.0,
   "master_gain_db": 1.5,
-  "limiter_max_reduction_db": 0.0,
+  "limiter_max_reduction_db": -0.19,
   "m4a": {
-   "integrated_lufs": -21.4,
-   "lra": 20.1,
+   "integrated_lufs": -21.1,
+   "lra": 20.4,
    "true_peak_dbfs": -2.0
   },
   "wav": {
-   "integrated_lufs": -21.4,
+   "integrated_lufs": -21.1,
    "true_peak_dbfs": -2.0,
-   "python_lufs": -21.37
+   "python_lufs": -21.12
   },
-  "dialogue_lufs": -15.62,
+  "dialogue_lufs": -15.61,
   "clipped_samples": 0,
   "dc_offset": 0.0,
   "dead_silence_gaps": [],
   "short_term": {
-   "max": -15.8,
-   "at": 47.5,
+   "max": -15.2,
+   "at": 48.5,
    "curve_every_5s": [
     -34.6,
     -26.5,
@@ -750,32 +674,32 @@
     -25.3,
     -23.6,
     -28.8,
-    -38.4,
+    -38.3,
     -23.7,
-    -39.2,
-    -16.6,
-    -28.2,
-    -36.9,
-    -22.4,
-    -45.3,
-    -22.0,
-    -24.7,
-    -17.0,
-    -23.5,
-    -28.8
+    -40.7,
+    -15.4,
+    -26.1,
+    -21.7,
+    -27.4,
+    -44.7,
+    -22.1,
+    -20.3,
+    -18.6,
+    -33.8,
+    -23.0
    ]
   }
  },
  "file": {
   "path": "audio/out/surprise.m4a",
-  "bytes": 1936501,
-  "duration": 93.646,
-  "bit_rate": 165431,
+  "bytes": 1964574,
+  "duration": 95.134,
+  "bit_rate": 165204,
   "codec": "aac",
   "sample_rate": 48000,
   "channels": 2
  },
  "spectrograms": "/tmp/claude-0/s/144916958495/scratchpad/audio-work/work/surprise",
  "warnings": [],
- "build_seconds": 28.4
+ "build_seconds": 46.7
 }

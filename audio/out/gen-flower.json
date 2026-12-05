@@ -1,40 +1,40 @@
 {
  "id": "gen-flower",
  "title": "最好看的花",
- "dur": 82.611,
+ "dur": 84.859,
  "set": "bus_stop_rain",
  "sample_rate": 48000,
- "generated_at": "2026-12-05 15:11:13",
- "events_hash": "b9d819f8341cedf1",
+ "generated_at": "2026-12-05 15:21:53",
+ "events_hash": "02a00332c248314d",
  "stems": {
   "ambience": {
-   "lufs": -24.07,
-   "peak_db": -15.13,
-   "rms_db": -29.83,
-   "dc": 3e-06
+   "lufs": -24.11,
+   "peak_db": -15.1,
+   "rms_db": -29.87,
+   "dc": 6e-06
   },
   "sfx": {
-   "lufs": -35.8,
+   "lufs": -36.14,
    "peak_db": -15.56,
-   "rms_db": -43.52,
-   "dc": 8e-05
+   "rms_db": -43.84,
+   "dc": 7.9e-05
   },
   "cues": {
-   "lufs": -35.2,
-   "peak_db": -17.69,
-   "rms_db": -40.34,
-   "dc": 1e-06
+   "lufs": -35.47,
+   "peak_db": -16.34,
+   "rms_db": -40.59,
+   "dc": 0.0
   },
   "music": {
-   "lufs": -24.66,
-   "peak_db": -10.07,
-   "rms_db": -27.99,
+   "lufs": -24.56,
+   "peak_db": -10.21,
+   "rms_db": -27.93,
    "dc": 0.0
   },
   "voice": {
-   "lufs": -15.86,
-   "peak_db": -3.27,
-   "rms_db": -26.19,
+   "lufs": -15.82,
+   "peak_db": -3.6,
+   "rms_db": -25.61,
    "dc": 0.0
   }
  },
@@ -55,7 +55,7 @@
    {
     "id": "auto-ask-tender",
     "t0": 11.17,
-    "t1": 21.69,
+    "t1": 22.24,
     "key": "F",
     "mode": "major",
     "tempo": 60.0,
@@ -65,8 +65,8 @@
    },
    {
     "id": "auto-pretend-warm",
-    "t0": 22.19,
-    "t1": 28.75,
+    "t0": 22.74,
+    "t1": 29.7,
     "key": "F",
     "mode": "major",
     "tempo": 60.0,
@@ -76,8 +76,8 @@
    },
    {
     "id": "auto-peek-tender",
-    "t0": 29.25,
-    "t1": 34.85,
+    "t0": 30.2,
+    "t1": 35.8,
     "key": "F",
     "mode": "major",
     "tempo": 60.0,
@@ -87,8 +87,8 @@
    },
    {
     "id": "auto-discard-tender2",
-    "t0": 35.35,
-    "t1": 41.81,
+    "t0": 36.3,
+    "t1": 42.85,
     "key": "F",
     "mode": "major",
     "tempo": 60.0,
@@ -98,8 +98,8 @@
    },
    {
     "id": "auto-caught-tender",
-    "t0": 42.31,
-    "t1": 49.13,
+    "t0": 43.35,
+    "t1": 50.47,
     "key": "F",
     "mode": "major",
     "tempo": 60.0,
@@ -109,8 +109,8 @@
    },
    {
     "id": "auto-best-warm",
-    "t0": 56.78,
-    "t1": 64.11,
+    "t0": 58.12,
+    "t1": 66.09,
     "key": "F",
     "mode": "major",
     "tempo": 60.0,
@@ -120,19 +120,19 @@
    },
    {
     "id": "auto-bus-warm",
-    "t0": 64.61,
-    "t1": 70.41,
+    "t0": 66.59,
+    "t1": 72.66,
     "key": "F",
     "mode": "major",
     "tempo": 60.0,
     "bars": 4,
-    "notes": 13,
+    "notes": 18,
     "tonic": 65
    },
    {
     "id": "auto-board-warm",
-    "t0": 70.91,
-    "t1": 75.16,
+    "t0": 73.16,
+    "t1": 77.41,
     "key": "F",
     "mode": "major",
     "tempo": 60.0,
@@ -142,8 +142,8 @@
    },
    {
     "id": "auto-coda",
-    "t0": 75.61,
-    "t1": 82.61,
+    "t0": 77.86,
+    "t1": 84.86,
     "key": "F",
     "mode": "major",
     "tempo": 60.0,
@@ -152,7 +152,7 @@
     "tonic": 65
    }
   ],
-  "notes": 126,
+  "notes": 131,
   "level_target_lufs": -22.0,
   "reverb": {
    "rt60": 2.4
@@ -166,8 +166,9 @@
   {
    "type": "cars",
    "times": [
-    16.79,
-    50.63
+    17.29,
+    51.13,
+    81.86
    ],
    "gain_db": -27
   },
@@ -185,18 +186,18 @@
    "step": 1
   },
   "skipped": {},
-  "steps": 64,
+  "steps": 65,
   "surface": "wet",
   "from_cues": []
  },
  "cues": [
   {
    "type": "vehicle",
-   "t0": 56.982,
-   "stop": 62.982,
-   "door_open": 63.482,
-   "leave": 74.861,
-   "moving": 76.061,
+   "t0": 58.322,
+   "stop": 64.322,
+   "door_open": 64.822,
+   "leave": 77.109,
+   "moving": 78.309,
    "cue": "bus"
   }
  ],
@@ -228,14 +229,14 @@
      {
       "text": "豆豆",
       "t0": 12.37,
-      "slot": 0.456,
+      "slot": 0.556,
       "natural": 0.51,
       "strategy": "line",
-      "tts_speed": 1.1,
-      "stretch": 0.998,
-      "final": 0.455,
-      "overrun": -0.001,
-      "speedup_total": 1.12,
+      "tts_speed": 0.9,
+      "stretch": 0.98,
+      "final": 0.515,
+      "overrun": -0.041,
+      "speedup_total": 0.92,
       "heard": {
        "sensevoice": "豆豆",
        "paraformer": "豆豆"
@@ -243,19 +244,19 @@
       "cer": 0.0,
       "pcer": 0.0,
       "fit": "ok",
-      "onset_err": 0.005
+      "onset_err": 0.0075
      },
      {
       "text": "手里藏的什么",
-      "t0": 13.036,
-      "slot": 1.367,
+      "t0": 13.136,
+      "slot": 1.667,
       "natural": 1.475,
       "strategy": "line",
-      "tts_speed": 1.1,
-      "stretch": 0.958,
-      "final": 1.365,
-      "overrun": -0.002,
-      "speedup_total": 1.08,
+      "tts_speed": 0.9,
+      "stretch": 0.933,
+      "final": 1.67,
+      "overrun": 0.003,
+      "speedup_total": 0.88,
       "heard": {
        "sensevoice": "手里藏的什么",
        "paraformer": "手里藏的什么"
@@ -263,7 +264,7 @@
       "cer": 0.0,
       "pcer": 0.0,
       "fit": "ok",
-      "onset_err": 0.005
+      "onset_err": 0.015
      }
     ],
     "line_heard": {
@@ -281,15 +282,15 @@
     "phrases": [
      {
       "text": "没什么",
-      "t0": 19.434,
-      "slot": 0.682,
-      "natural": 0.76,
-      "strategy": "carrier",
-      "tts_speed": 1.05,
-      "stretch": 1.038,
-      "final": 0.73,
-      "overrun": 0.048,
-      "speedup_total": 1.04,
+      "t0": 19.834,
+      "slot": 0.832,
+      "natural": 0.855,
+      "strategy": "solo",
+      "tts_speed": 0.95,
+      "stretch": 1.037,
+      "final": 0.89,
+      "overrun": 0.058,
+      "speedup_total": 0.97,
       "heard": {
        "sensevoice": "没什么",
        "paraformer": "没什么"
@@ -297,7 +298,7 @@
       "cer": 0.0,
       "pcer": 0.0,
       "fit": "ok",
-      "onset_err": 0.0025
+      "onset_err": 0.005
      }
     ],
     "line_heard": {
@@ -315,51 +316,51 @@
     "phrases": [
      {
       "text": "好",
-      "t0": 22.844,
-      "slot": 0.248,
+      "t0": 23.394,
+      "slot": 0.435,
       "natural": 0.385,
       "strategy": "solo",
-      "tts_speed": 1.0,
-      "stretch": 1.3,
-      "final": 0.29,
-      "overrun": 0.042,
-      "speedup_total": 1.3,
+      "tts_speed": 0.9,
+      "stretch": 1.007,
+      "final": 0.45,
+      "overrun": 0.015,
+      "speedup_total": 0.84,
       "heard": {
-       "sensevoice": "后",
-       "paraformer": "套"
+       "sensevoice": "你好",
+       "paraformer": "你好"
       },
       "cer": 1.0,
       "pcer": 1.0,
       "fit": "ok",
-      "onset_err": 0.0075
+      "onset_err": 0.005
      },
      {
       "text": "奶奶不看",
-      "t0": 23.312,
-      "slot": 0.99,
+      "t0": 24.049,
+      "slot": 1.207,
       "natural": 1.155,
       "strategy": "solo",
-      "tts_speed": 1.0,
-      "stretch": 1.111,
-      "final": 1.03,
-      "overrun": 0.04,
-      "speedup_total": 1.11,
+      "tts_speed": 0.9,
+      "stretch": 1.086,
+      "final": 1.25,
+      "overrun": 0.043,
+      "speedup_total": 0.92,
       "heard": {
-       "sensevoice": "奶奶不堪",
+       "sensevoice": "奶奶不看",
        "paraformer": "奶奶不看"
       },
       "cer": 0.0,
       "pcer": 0.0,
       "fit": "ok",
-      "onset_err": 0.005
+      "onset_err": 0.0025
      }
     ],
     "line_heard": {
-     "sensevoice": "靠奶奶不看",
-     "paraformer": "靠奶奶不看"
+     "sensevoice": "您看奶哪不看",
+     "paraformer": "你好哪哪步看"
     },
-    "line_cer": 0.2,
-    "line_pcer": 0.2
+    "line_cer": 0.6,
+    "line_pcer": 0.6
    },
    {
     "who": "nainai",
@@ -368,54 +369,32 @@
     "voice": "kokoro-v1_1/zf_003",
     "phrases": [
      {
-      "text": "哎",
-      "t0": 37.292,
-      "slot": 0.19,
-      "natural": 0.385,
+      "text": "哎别扔",
+      "t0": 38.246,
+      "slot": 1.08,
+      "natural": 0.935,
       "strategy": "solo",
-      "tts_speed": 1.25,
-      "stretch": 1.3,
-      "final": 0.33,
-      "overrun": 0.14,
-      "speedup_total": 1.3,
+      "tts_speed": 0.9,
+      "stretch": 1.043,
+      "final": 1.03,
+      "overrun": -0.05,
+      "speedup_total": 0.91,
       "heard": {
-       "sensevoice": "来",
-       "paraformer": "哎"
+       "sensevoice": "哎别扔了",
+       "paraformer": "哎别扔了"
       },
-      "cer": 0.0,
-      "pcer": 0.0,
-      "fit": "overrun",
-      "need_slot": 0.296,
-      "comfortable_slot": 0.35,
-      "onset_err": 0.005
-     },
-     {
-      "text": "别扔",
-      "t0": 37.905,
-      "slot": 0.38,
-      "natural": 0.52,
-      "strategy": "solo",
-      "tts_speed": 1.25,
-      "stretch": 1.05,
-      "final": 0.4,
-      "overrun": 0.02,
-      "speedup_total": 1.3,
-      "heard": {
-       "sensevoice": "别扔",
-       "paraformer": "别扔"
-      },
-      "cer": 0.0,
-      "pcer": 0.0,
+      "cer": 0.333,
+      "pcer": 0.333,
       "fit": "ok",
-      "onset_err": 0.01
+      "onset_err": 0.0025
      }
     ],
     "line_heard": {
-     "sensevoice": "来别扔",
-     "paraformer": "哎别扔"
+     "sensevoice": "哎别扔了",
+     "paraformer": "哎别扔了"
     },
-    "line_cer": 0.0,
-    "line_pcer": 0.0
+    "line_cer": 0.333,
+    "line_pcer": 0.333
    },
    {
     "who": "dou",
@@ -425,15 +404,15 @@
     "phrases": [
      {
       "text": "给你买的",
-      "t0": 43.756,
-      "slot": 0.911,
+      "t0": 44.797,
+      "slot": 1.11,
       "natural": 1.16,
       "strategy": "solo",
-      "tts_speed": 1.25,
-      "stretch": 0.957,
-      "final": 0.975,
-      "overrun": 0.064,
-      "speedup_total": 1.21,
+      "tts_speed": 1.0,
+      "stretch": 1.0,
+      "final": 1.165,
+      "overrun": 0.055,
+      "speedup_total": 1.0,
       "heard": {
        "sensevoice": "给你买的",
        "paraformer": "给你买的"
@@ -441,35 +420,35 @@
       "cer": 0.0,
       "pcer": 0.0,
       "fit": "ok",
-      "onset_err": 0.0025
+      "onset_err": 0.0
      },
      {
       "text": "蔫了",
-      "t0": 45.299,
-      "slot": 0.455,
+      "t0": 46.539,
+      "slot": 0.555,
       "natural": 0.66,
       "strategy": "solo",
-      "tts_speed": 1.25,
-      "stretch": 1.103,
-      "final": 0.51,
-      "overrun": 0.055,
-      "speedup_total": 1.3,
+      "tts_speed": 1.0,
+      "stretch": 1.101,
+      "final": 0.6,
+      "overrun": 0.045,
+      "speedup_total": 1.1,
       "heard": {
-       "sensevoice": "蔫了",
-       "paraformer": "粘了"
+       "sensevoice": "粘了",
+       "paraformer": "捏了"
       },
-      "cer": 0.0,
-      "pcer": 0.0,
+      "cer": 0.5,
+      "pcer": 0.5,
       "fit": "ok",
-      "onset_err": 0.005
+      "onset_err": 0.0075
      }
     ],
     "line_heard": {
-     "sensevoice": "给你买的蔫了",
-     "paraformer": "给你买的捏了"
+     "sensevoice": "给你买的粘了",
+     "paraformer": "给你买的粘了"
     },
-    "line_cer": 0.0,
-    "line_pcer": 0.0
+    "line_cer": 0.167,
+    "line_pcer": 0.167
    },
    {
     "who": "nainai",
@@ -479,30 +458,30 @@
     "phrases": [
      {
       "text": "奶奶收到过最好看的花",
-      "t0": 56.382,
-      "slot": 2.476,
+      "t0": 57.722,
+      "slot": 3.02,
       "natural": 2.66,
       "strategy": "solo",
-      "tts_speed": 1.0,
-      "stretch": 1.053,
-      "final": 2.525,
-      "overrun": 0.049,
-      "speedup_total": 1.05,
+      "tts_speed": 0.85,
+      "stretch": 1.026,
+      "final": 3.065,
+      "overrun": 0.045,
+      "speedup_total": 0.87,
       "heard": {
-       "sensevoice": "奶奶收到过最好看的花",
-       "paraformer": "奶奶收到过最好看的花"
+       "sensevoice": "奶奶收到过最好看的画",
+       "paraformer": "奶奶收到过最好看的画"
       },
-      "cer": 0.0,
+      "cer": 0.1,
       "pcer": 0.0,
       "fit": "ok",
       "onset_err": 0.005
      }
     ],
     "line_heard": {
-     "sensevoice": "奶奶收到过最好看的花",
-     "paraformer": "奶奶收到过最好看的花"
+     "sensevoice": "奶奶收到过最好看的画",
+     "paraformer": "奶奶收到过最好看的画"
     },
-    "line_cer": 0.0,
+    "line_cer": 0.1,
     "line_pcer": 0.0
    },
    {
@@ -513,14 +492,14 @@
     "phrases": [
      {
       "text": "真的",
-      "t0": 60.359,
-      "slot": 0.42,
+      "t0": 62.243,
+      "slot": 0.513,
       "natural": 0.705,
       "strategy": "solo",
       "tts_speed": 1.25,
       "stretch": 1.143,
       "final": 0.525,
-      "overrun": 0.105,
+      "overrun": 0.012,
       "speedup_total": 1.3,
       "heard": {
        "sensevoice": "真的",
@@ -528,9 +507,7 @@
       },
       "cer": 0.0,
       "pcer": 0.0,
-      "fit": "overrun",
-      "need_slot": 0.542,
-      "comfortable_slot": 0.641,
+      "fit": "ok",
       "onset_err": 0.005
      }
     ],
@@ -549,15 +526,15 @@
     "phrases": [
      {
       "text": "车来了",
-      "t0": 64.514,
-      "slot": 0.742,
-      "natural": 0.725,
-      "strategy": "carrier",
-      "tts_speed": 1.05,
-      "stretch": 0.931,
-      "final": 0.76,
-      "overrun": 0.018,
-      "speedup_total": 0.93,
+      "t0": 66.49,
+      "slot": 0.906,
+      "natural": 0.85,
+      "strategy": "solo",
+      "tts_speed": 0.9,
+      "stretch": 1.125,
+      "final": 0.94,
+      "overrun": 0.034,
+      "speedup_total": 0.89,
       "heard": {
        "sensevoice": "车来了",
        "paraformer": "车来了"
@@ -565,19 +542,19 @@
       "cer": 0.0,
       "pcer": 0.0,
       "fit": "ok",
-      "onset_err": 0.0025
+      "onset_err": 0.0275
      },
      {
       "text": "回家",
-      "t0": 65.476,
-      "slot": 0.495,
+      "t0": 67.616,
+      "slot": 0.603,
       "natural": 0.61,
       "strategy": "solo",
-      "tts_speed": 1.05,
-      "stretch": 1.077,
-      "final": 0.515,
-      "overrun": 0.02,
-      "speedup_total": 1.17,
+      "tts_speed": 0.9,
+      "stretch": 1.05,
+      "final": 0.635,
+      "overrun": 0.032,
+      "speedup_total": 0.96,
       "heard": {
        "sensevoice": "回家",
        "paraformer": "回家"
@@ -585,7 +562,7 @@
       "cer": 0.0,
       "pcer": 0.0,
       "fit": "ok",
-      "onset_err": 0.05
+      "onset_err": 0.005
      }
     ],
     "line_heard": {
@@ -596,152 +573,110 @@
     "line_pcer": 0.0
    }
   ],
-  "tts_calls": 0,
-  "cache_hits": 61,
+  "tts_calls": 20,
+  "cache_hits": 28,
   "asr_models": [
    "sensevoice",
    "paraformer"
   ],
   "rubberband": true,
-  "bus_limiter_db": -3.1,
+  "bus_limiter_db": -4.77,
   "onsets": {
-   "checked": 13,
+   "checked": 12,
    "overlapped_not_measured": 0,
    "missing": 0,
-   "max_abs_ms": 50.0,
-   "within_tol": 13,
+   "max_abs_ms": 27.5,
+   "within_tol": 12,
    "tol_ms": 60.0
   },
   "summary": {
    "lines": 8,
-   "phrases": 13,
-   "line_cer_mean": 0.025,
-   "line_pcer_mean": 0.025,
+   "phrases": 12,
+   "line_cer_mean": 0.15,
+   "line_pcer_mean": 0.138,
    "lines_failed": [
-    "好，奶奶不看。"
+    "好，奶奶不看。",
+    "哎——别扔。",
+    "给你买的……蔫了。"
    ],
    "lines_unverified": [],
    "phrases_failed": [
-    "好"
+    "好",
+    "哎别扔",
+    "蔫了"
    ],
    "phrases_at_speed_limit": [
     {
-     "text": "好",
-     "slot": 0.248,
-     "natural": 0.385,
-     "speedup_total": 1.3,
-     "overrun": 0.042
-    },
-    {
-     "text": "哎",
-     "slot": 0.19,
-     "natural": 0.385,
-     "speedup_total": 1.3,
-     "overrun": 0.14
-    },
-    {
-     "text": "别扔",
-     "slot": 0.38,
-     "natural": 0.52,
-     "speedup_total": 1.3,
-     "overrun": 0.02
-    },
-    {
-     "text": "蔫了",
-     "slot": 0.455,
-     "natural": 0.66,
-     "speedup_total": 1.3,
-     "overrun": 0.055
-    },
-    {
      "text": "真的",
-     "slot": 0.42,
+     "slot": 0.513,
      "natural": 0.705,
      "speedup_total": 1.3,
-     "overrun": 0.105
+     "overrun": 0.012
     }
    ],
    "natural_sec_per_syllable_by_length": {
-    "2-3字": 0.285,
+    "2-3字": 0.303,
     "4字以上": 0.273,
     "1字": 0.385
    },
-   "phrases_not_fitting": [
-    {
-     "text": "哎",
-     "fit": "overrun",
-     "slot": 0.19,
-     "natural": 0.385,
-     "final": 0.33,
-     "need_slot": 0.296,
-     "comfortable_slot": 0.35
-    },
-    {
-     "text": "真的",
-     "fit": "overrun",
-     "slot": 0.42,
-     "natural": 0.705,
-     "final": 0.525,
-     "need_slot": 0.542,
-     "comfortable_slot": 0.641
-    }
-   ],
-   "natural_sec_per_syllable": 0.279,
-   "slot_sec_per_syllable": 0.234
+   "phrases_not_fitting": [],
+   "natural_sec_per_syllable": 0.285,
+   "slot_sec_per_syllable": 0.297
   }
  },
  "loudness": {
-  "premaster_lufs": -21.04,
+  "premaster_lufs": -20.79,
   "target_lufs": -16.0,
   "master_gain_db": 1.5,
   "limiter_max_reduction_db": 0.0,
   "m4a": {
-   "integrated_lufs": -19.7,
-   "lra": 6.2,
-   "true_peak_dbfs": -2.5
+   "integrated_lufs": -19.4,
+   "lra": 6.5,
+   "true_peak_dbfs": -3.1
   },
   "wav": {
-   "integrated_lufs": -19.5,
-   "true_peak_dbfs": -2.6,
-   "python_lufs": -19.54
+   "integrated_lufs": -19.3,
+   "true_peak_dbfs": -3.3,
+   "python_lufs": -19.29
   },
-  "dialogue_lufs": -15.86,
+  "dialogue_lufs": -15.82,
   "clipped_samples": 0,
   "dc_offset": 0.0,
   "dead_silence_gaps": [],
   "short_term": {
-   "max": -15.4,
+   "max": -15.3,
    "at": 13.5,
    "curve_every_5s": [
     -23.9,
-    -21.4,
-    -18.1,
-    -21.6,
-    -21.0,
+    -21.3,
+    -18.9,
+    -22.5,
+    -18.9,
     -19.9,
-    -21.0,
-    -19.2,
-    -22.1,
-    -18.6,
+    -20.4,
+    -21.1,
+    -21.3,
+    -16.6,
     -23.4,
+    -20.3,
+    -19.3,
     -16.8,
-    -19.0,
-    -18.7,
-    -19.9,
-    -19.2
+    -19.5,
+    -19.3,
+    -19.5
    ]
   }
  },
  "file": {
   "path": "audio/out/gen-flower.m4a",
-  "bytes": 1672059,
-  "duration": 82.611,
-  "bit_rate": 161921,
+  "bytes": 1717111,
+  "duration": 84.859,
+  "bit_rate": 161878,
   "codec": "aac",
   "sample_rate": 48000,
   "channels": 2
  },
  "spectrograms": "/tmp/claude-0/s/144916958495/scratchpad/audio-work/work/gen-flower",
  "warnings": [],
- "build_seconds": 46.4
+ "build_seconds": 86.8
 }
