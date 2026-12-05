@@ -12,7 +12,7 @@ export function parseShot(spec) {
   return o;
 }
 
-function onStage(C, t) { return Object.keys(C.actors).filter((id) => { const a = C.actors[id]; const p = a.path.at(t); return a.tr.on.at(t) > 0.5 && Math.abs(p.x) < 5.2; }); }
+function onStage(C, t) { const B = C.set.bounds; return Object.keys(C.actors).filter((id) => { const a = C.actors[id]; const p = a.path.at(t); return a.tr.on.at(t) > 0.5 && Math.abs(p.x) < 5.2 && !(B && p.z < B.z0 - 0.7); }); } // 在后墙外（门后）候场的人不算在台上，镜头不为他让位
 
 // 某个时刻、某种景别下的取景
 function frameAt(C, sh, t) {

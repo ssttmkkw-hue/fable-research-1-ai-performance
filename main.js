@@ -6,9 +6,10 @@ import { CAST } from './engine/cast.js';
 import { SETS } from './sets/index.js';
 
 const q = new URLSearchParams(location.search);
-const scale = +(q.get('scale') || 1);
-const canvas = document.getElementById('c'); canvas.width = W * scale; canvas.height = H * scale;
-const ctx = canvas.getContext('2d'); setResolution(scale);
+let scale = +(q.get('scale') || 1);
+const canvas = document.getElementById('c'); const ctx = canvas.getContext('2d');
+function setScale(s) { scale = s; canvas.width = W * s; canvas.height = H * s; setResolution(s); }
+setScale(scale);
 if (q.get('noui')) document.body.classList.add('noui');
 const $ = (id) => document.getElementById(id);
 let show = null, T = 0, playing = false, last = 0, audio = null, meta = null;
@@ -45,12 +46,20 @@ $('subs').onchange = () => render(T);
 $('snd').onchange = () => { if (!audio) return; if (!$('snd').checked) audio.pause(); else if (playing) { audio.currentTime = T; audio.play().catch(() => {}); } };
 $('full').onclick = () => { const el = $('stage'); if (document.fullscreenElement) document.exitFullscreen(); else el.requestFullscreen && el.requestFullscreen(); };
 addEventListener('keydown', (e) => { if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return; if (e.code === 'Space') { e.preventDefault(); toggle(); } else if (e.code === 'ArrowRight') seekTo(T + 3); else if (e.code === 'ArrowLeft') seekTo(T - 3); else if (e.key === 'f') $('full').onclick(); });
-const stat = { n: 0, ms: 0 }; window.perf = stat;
+const stat = { n: 0, ms: 0, ema: 0, slow: 0, fast: 0 }; window.perf = stat;
+// 掉帧保护：渲染太慢就降低内部分辨率（画面仍铺满），够快再升回来。?scale= 指定了分辨率或离线导出（noui）时不启用
+const STEPS = [1, 0.8, 0.66, 0.5], adaptive = !q.get('scale') && !q.get('noui');
+function adapt(ms) {
+  stat.ema = stat.ema ? stat.ema * 0.9 + ms * 0.1 : ms; if (!adaptive) return; const i = STEPS.indexOf(scale);
+  stat.slow = stat.ema > 36 ? stat.slow + 1 : 0; stat.fast = stat.ema < 11 ? stat.fast + 1 : 0;
+  if (stat.slow > 20 && i < STEPS.length - 1) { setScale(STEPS[i + 1]); stat.slow = 0; stat.ema = 0; }
+  else if (stat.fast > 150 && i > 0) { setScale(STEPS[i - 1]); stat.fast = 0; stat.ema = 0; }
+}
 function loop(now) {
   if (playing && show) {
     if (audio && !audio.paused && $('snd').checked) T = audio.currentTime; else T += Math.min(0.1, (now - last) / 1000);
     if (T >= show.dur) { T = show.dur; playing = false; if (audio) audio.pause(); }
-    const a = performance.now(); render(T); stat.n++; stat.ms += performance.now() - a;
+    const a = performance.now(); render(T); const ms = performance.now() - a; stat.n++; stat.ms += ms; adapt(ms);
   }
   $('play').textContent = playing ? '❚❚' : '▶'; last = now; requestAnimationFrame(loop);
 }
