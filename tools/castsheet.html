@@ -1,0 +1,179 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><title>castsheet</title>
+<style>html,body{margin:0;background:#15161c}canvas{display:block}</style>
+<canvas id="c"></canvas>
+<script type="module">
+// 角色造型检查表：转面 / 走坐拿 / 表情 / 真实灯光下的样子。由 tools/castsheet.mjs 驱动截图。
+//   castsheet.html?id=<castId>            单个角色的整张表
+//   castsheet.html?mode=lineup            全体角色并排（夜景 + 暖色室内 + 小尺寸）
+//   castsheet.html?mode=regress&base=/x   用另一份引擎副本画同一批姿势，逐像素比较（检查旧角色有没有被改坏）
+const q = new URLSearchParams(location.search);
+const E = q.get('engine') || '../engine';
+const imp = (base) => Promise.all(['cast', 'actor', 'draw', 'render', 'props'].map((m) => import(`${base}/${m}.js`)));
+const [{ CAST }, { Actor }, { drawPuppet, makeProjector }, RND, { PROPS, drawProp, gripPoint }] = await imp(E);
+const { SETS } = await import('../sets/index.js');
+const DEG = Math.PI / 180, TAU = Math.PI * 2;
+const FONT = '"WenQuanYi Zen Hei","Noto Sans SC",sans-serif';
+const canvas = document.getElementById('c'); let ctx = null;
+const mode = q.get('mode') || 'sheet';
+const SEAT = { h: 0.365, depth: 0.25 };
+
+// ---------- 摆姿势 ----------
+// o: {face, x, z, sit, emo, handL, handR, shapeL, shapeR, headYaw, headPitch, headRoll, lean, walk:[dx,dz], gait, t, trueHead, props:[{type,hand,state}], hairLag}
+function pose(id, o = {}, mods = null) {
+  const def = CAST[id]; const A_ = mods ? mods.Actor : Actor;
+  const A = new A_(id, def, { x: o.x ?? 0, z: o.z ?? 0, face: (o.face ?? 0) * DEG, sit: o.sit ? 1 : 0, seat: o.sit ? { h: SEAT.h * def.body.scale / 0.96, depth: SEAT.depth } : null });
+  if (o.trueHead) A.maxHeadCam = Math.PI;
+  if (o.emo) A.emote(-2, o.emo, 0.01);
+  for (const s of ['L', 'R']) { if (o['hand' + s]) A.hand(s, -2, 0.01, o['hand' + s]); if (o['shape' + s]) A.shape(s, -2, o['shape' + s]); }
+  for (const k of ['headYaw', 'headPitch', 'headRoll', 'lean', 'bend', 'twist']) if (o[k] != null) A.key(k, -2, -1.9, o[k] * (k.startsWith('head') || k === 'twist' ? DEG : 1));
+  if (o.gaze) A.gazeAt(-2, o.gaze, { blink: false });
+  let t = o.t ?? 1;
+  if (o.walk) { A.walkTo(0, [(o.x ?? 0) + o.walk[0], (o.z ?? 0) + o.walk[1]], { gait: o.gait || def.gaitStyle || 'normal', speed: 0.95 * (def.speedK ?? 1) }); }
+  else { let best = t, bl = 9; for (const dt of [0, 0.41, 0.83, 1.27, 1.7]) { const l = A.pose(t + dt).face.lid; if (l < bl - 1e-6) { bl = l; best = t + dt; } } t = best; } // 避开眨眼
+  const st = A.pose(t); const prev = A._reach(t - 0.1).sk;
+  const lag = st.sk.chest.map((v, i) => (v - prev.chest[i]) * 10); const hv = st.sk.head.map((v, i) => (v - prev.head[i]) * 10);
+  const extra = { lag, hairLag: o.hairLag || [-hv[0] * 0.035, -hv[1] * 0.02], wind: 0, props: [], gripL: st.gripL, gripR: st.gripR, shapeL: st.shapeL, shapeR: st.shapeR, pad: 0 };
+  for (const pr of o.props || []) {
+    const D = PROPS[pr.type]; const side = pr.hand; const fs = Math.sin(st.P.face) >= 0 ? 1 : -1;
+    extra.props.push({ hand: side, under: D.grip.under, top: !!D.top, draw: (c, P, arm) => { const g = gripPoint(arm, A.body, D.grip.k); const p = [g[0], g[1] + (D.grip.dy || 0), g[2]]; const a = P(arm.el), b = P(arm.wr); const ang = Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.PI / 2; drawProp(c, P, pr.type, p, D.upright ? 0 : ang * D.grip.follow + D.grip.rot * fs, pr.state || {}, 1); } });
+    if (D.big) extra.pad = Math.max(extra.pad, D.big);
+  }
+  return { A, st, extra, t };
+}
+
+// ---------- 画一格 ----------
+function label(cell, text, dark) { ctx.save(); ctx.font = `13px ${FONT}`; ctx.fillStyle = dark ? 'rgba(255,255,255,0.75)' : 'rgba(20,20,30,0.7)'; ctx.textBaseline = 'top'; ctx.fillText(text, cell.x + 7, cell.y + 6); ctx.restore(); }
+function plain(cell, list, view, o = {}) {
+  const bg = o.bg || '#c8c4bb'; const dP = o.draw || drawPuppet;
+  ctx.save(); ctx.beginPath(); ctx.rect(cell.x, cell.y, cell.w, cell.h); ctx.clip(); ctx.fillStyle = bg; ctx.fillRect(cell.x, cell.y, cell.w, cell.h);
+  ctx.translate(cell.x, cell.y);
+  const dist = 13; const P = makeProjector({ x: view.cx, y: view.cy, z: dist, f: view.ppm * dist }, cell.w, cell.h);
+  if (o.floor !== false) { const g = P([0, 0, 0]); ctx.fillStyle = o.floorCol || 'rgba(0,0,0,0.08)'; ctx.fillRect(0, g[1], cell.w, cell.h); }
+  for (const it of [...list].sort((a, b) => a.st.P.z - b.st.P.z)) {
+    if (it.bench) { const s = it.st.P; const f = s.face; const bx = s.x - Math.sin(f) * SEAT.depth, h = it.A.seat.h - 0.06 * it.A.body.scale; const a = P([bx - 0.45, h, s.z - 0.3]), b = P([bx + 0.45, 0, s.z - 0.3]); ctx.fillStyle = o.benchCol || 'rgba(60,50,45,0.45)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); }
+    dP(ctx, it.A.body, it.A.look, it.st.sk, P, it.st.face, it.extra);
+  }
+  ctx.restore();
+  if (o.label) label(cell, o.label, o.dark);
+}
+let _off = null;
+function lit(cell, set, cam, list, o = {}) {
+  if (!_off) _off = new OffscreenCanvas(RND.W, RND.H); const x = _off.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, RND.W, RND.H);
+  RND.renderFrame(x, o.t ?? 1, { cam, set, env: { cue: () => -1, lightK: 1 }, actors: list, items: [] });
+  // 取与格子同宽高比的画面中心区域
+  const ar = cell.w / cell.h; let sw = RND.W, sh = RND.W / ar; if (sh > RND.H) { sh = RND.H; sw = sh * ar; }
+  ctx.drawImage(_off, (RND.W - sw) / 2, (RND.H - sh) / 2, sw, sh, cell.x, cell.y, cell.w, cell.h);
+  if (o.label) label(cell, o.label, true);
+}
+
+// 暖色室内（只为检查配色，不是正式布景）
+const warm = {
+  id: 'warm_test', dof: 0, vignette: 0.4, vignetteColor: '#1c0d08',
+  lighting: () => ({ amb: ['#fff0da', '#efcca6', '#c39682'], ambA: [0.62, 0.42], keys: [{ pos: [1.6, 2.2, 0.9], color: '#ffd9a0', rim: '#fff0d0', radius: 5.5, strength: 0.8 }], fill: { color: '#ffcfae', alpha: 0.25, dir: [-0.8, 0.4] }, shadow: { color: '#3a1c14', alpha: 0.3 } }),
+  drawFar(c, P, t, env) {
+    const { W, H } = env; const hz = P([0, 0, -1.6])[1];
+    const g = c.createLinearGradient(0, 0, 0, hz); g.addColorStop(0, '#b98f6c'); g.addColorStop(1, '#d3ad86'); c.fillStyle = g; c.fillRect(0, 0, W, hz);
+    const wy = P([0, 0.9, -1.6])[1]; c.fillStyle = '#9c6f52'; c.fillRect(0, wy, W, hz - wy); c.fillStyle = '#7d553e'; c.fillRect(0, wy - 5, W, 7);
+    const f = c.createLinearGradient(0, hz, 0, H); f.addColorStop(0, '#7a5340'); f.addColorStop(1, '#93664c'); c.fillStyle = f; c.fillRect(0, hz, W, H - hz);
+    const a = P([-1.7, 2.3, -1.6]), b = P([-0.6, 1.2, -1.6]); c.fillStyle = '#f3dcae'; c.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); c.strokeStyle = '#7d553e'; c.lineWidth = 6; c.strokeRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
+  },
+};
+const night = SETS.platform_night;
+
+// ---------- 版式 ----------
+const rows = []; // {name, y, h}
+function grid(y, h, n, W) { const w = W / n; return Array.from({ length: n }, (_, i) => ({ x: Math.round(i * w), y, w: Math.round((i + 1) * w) - Math.round(i * w), h })); }
+
+function sheet(id) {
+  const def = CAST[id]; const W = 2040; const b = def.body;
+  const top = b.hipH + b.spine1 + b.spine2 + b.neck + b.headR * 1.95; // 头顶大概高度
+  const full = { cx: 0, cy: top * 0.5 + 0.02, ppm: Math.min(300, 400 / (top + 0.12)) };
+  const hY = top - b.headR * 1.05; const fz = { cx: 0, cy: hY - b.headR * 0.25, ppm: 118 / b.headR };
+  const hd = 44, hA = 460, hB = 460, hC = 370, hD = 370, hE = 400; const H = hd + hA + hB + hC + hD + hE;
+  canvas.width = W; canvas.height = H; ctx = canvas.getContext('2d'); ctx.fillStyle = '#15161c'; ctx.fillRect(0, 0, W, H);
+  ctx.font = `22px ${FONT}`; ctx.fillStyle = '#f2ead8'; ctx.textBaseline = 'middle'; ctx.fillText(`${def.name}  ${id}`, 14, hd / 2);
+  ctx.font = `15px ${FONT}`; ctx.fillStyle = '#b9bfd6'; ctx.fillText(`${def.desc || ''}    voice: ${JSON.stringify(def.voice || null)}  gait: ${def.gaitStyle || '-'}  scale: ${b.scale}`, 230, hd / 2);
+  let y = hd;
+  // A 转面
+  rows.push({ name: 'turn', y, h: hA });
+  const turns = [[0, '正面 0°'], [-40, '3/4 左 -40°'], [40, '3/4 右 +40°'], [90, '正侧 90°（头不借位）'], [-90, '正侧 -90°'], [140, '背 3/4 140°'], [180, '背面 180°']];
+  grid(y, hA, turns.length, W).forEach((c, i) => plain(c, [pose(id, { face: turns[i][0], trueHead: true })], full, { label: turns[i][1] }));
+  y += hA;
+  // B 走 / 坐 / 拿
+  rows.push({ name: 'pose', y, h: hB });
+  const dark = { bg: '#2b3359', dark: true, floorCol: 'rgba(255,255,255,0.06)', benchCol: 'rgba(15,18,40,0.6)' };
+  const B = grid(y, hB, 7, W);
+  { const p = pose(id, { face: 90, walk: [3, 0], t: 1.25 }); plain(B[0], [p], { ...full, cx: p.st.P.x }, { ...dark, label: '走（侧）' }); }
+  { const p = pose(id, { face: 90, walk: [3, 0], t: 1.62 }); plain(B[1], [p], { ...full, cx: p.st.P.x }, { ...dark, label: '走（侧，另一相位）' }); }
+  { const p = pose(id, { face: 0, z: -2, walk: [1.2, 3], t: 1.4 }); plain(B[2], [p], { ...full, cx: p.st.P.x }, { label: '走（迎面斜向）' }); }
+  { const p = pose(id, { face: -25, sit: true }); p.bench = true; plain(B[3], [p], full, { ...dark, label: '坐 -25°' }); }
+  { const p = pose(id, { face: 80, sit: true, trueHead: true }); p.bench = true; plain(B[4], [p], full, { label: '坐 侧 80°' }); }
+  plain(B[5], [pose(id, { face: -20, handR: 'hold', props: [{ type: 'cup', hand: 'R', state: { steam: 1 } }], handL: 'carry', })], full, { ...dark, label: '拿杯子（右手 hold）' });
+  plain(B[6], [pose(id, { face: 25, handL: 'umbrella', props: [{ type: 'umbrella', hand: 'L' }, { type: 'bag', hand: 'R' }], handR: 'carry' })], { ...full, cy: full.cy + 0.12, ppm: full.ppm * 0.82 }, { label: '撑伞 + 提包' });
+  y += hB;
+  // C 表情
+  rows.push({ name: 'face', y, h: hC });
+  const emos = [['neutral', 0], ['happy', 0], ['sad', -18], ['angry', 14], ['surprise', 0], ['fear', -14], ['shy', 20], ['guilty', -22]];
+  grid(y, hC, emos.length, W).forEach((c, i) => plain(c, [pose(id, { face: emos[i][1], emo: emos[i][0] })], fz, { floor: false, bg: i % 2 ? '#cfcabf' : '#c4c0b8', label: `${emos[i][0]} ${emos[i][1]}°` }));
+  y += hC;
+  // D 头部转动 / 手势（检查头发、眼镜、手在衣服上的可见度）
+  rows.push({ name: 'gest', y, h: hD });
+  const mid = { cx: 0, cy: hY - b.headR * 1.3, ppm: 72 / b.headR };
+  const G = [
+    [{ face: 0, headYaw: 50, emo: 'curious' }, '头右转 50°'], [{ face: 0, headYaw: -50, emo: 'warm' }, '头左转 -50°'], [{ face: 0, headPitch: 22, emo: 'tired' }, '低头'], [{ face: 0, headPitch: -20, headRoll: 10, emo: 'proud' }, '抬头+歪头'],
+    [{ face: 15, handR: 'chin', emo: 'suspicious' }, '手托下巴'], [{ face: -10, handR: 'wave', shapeR: 'open', emo: 'happy' }, '挥手'], [{ face: 10, handL: 'fold', handR: 'fold', emo: 'stern' }, '抱臂'], [{ face: -15, handL: 'hip', handR: 'hip', emo: 'smug' }, '叉腰'],
+  ];
+  grid(y, hD, G.length, W).forEach((c, i) => plain(c, [pose(id, G[i][0])], mid, { floor: false, ...(i % 2 ? dark : {}), label: G[i][1] }));
+  y += hD;
+  // E 真实灯光
+  rows.push({ name: 'lit', y, h: hE });
+  const Ecells = grid(y, hE, 5, W); const hy = hY - 0.12;
+  lit(Ecells[0], night, { x: 0.9, y: hy, z: -0.2, w: 2.3 }, [pose(id, { x: 0.9, z: -0.2, face: -20, emo: 'warm' })], { label: '夜景·灯下 中景' });
+  lit(Ecells[1], night, { x: -2.0, y: hy, z: -0.2, w: 2.3 }, [pose(id, { x: -2.0, z: -0.2, face: 25, emo: 'worry' })], { label: '夜景·暗处 中景' });
+  lit(Ecells[2], night, { x: 0.45, y: 0.8, z: 0, w: 5.3 }, [pose(id, { x: -1.2, z: -0.2, face: 60, walk: [2.5, 0], t: 1.3 }), pose(id, { x: 0.72, z: -0.44, face: -20, sit: true })], { label: '夜景·全景（走 + 坐）' });
+  lit(Ecells[3], warm, { x: 0, y: hy, z: 0, w: 2.3 }, [pose(id, { x: 0, z: 0, face: 20, emo: 'happy', handR: 'hold', props: [{ type: 'cup', hand: 'R' }] })], { label: '暖色室内 中景' });
+  lit(Ecells[4], warm, { x: 0, y: 0.8, z: 0, w: 5.3 }, [pose(id, { x: -1.3, z: 0, face: 70, walk: [2.5, 0], t: 1.3 }), pose(id, { x: 0.9, z: -0.2, face: -30, handL: 'hip' }), pose(id, { x: 1.9, z: -0.4, face: 170 })], { label: '暖色室内 全景' });
+}
+
+function lineup() {
+  const ids = (q.get('ids') || Object.keys(CAST).join(',')).split(','); const n = ids.length; const W = 2040;
+  const per = Math.ceil(n / 2); const hRow = Math.round((W * 720) / 1280 * 0.62); const hSmall = 250; const H = hRow * 4 + hSmall * 2;
+  canvas.width = W; canvas.height = H; ctx = canvas.getContext('2d'); ctx.fillStyle = '#15161c'; ctx.fillRect(0, 0, W, H);
+  let y = 0; const sp = 0.95;
+  const row = (set, list, x0, name, o = {}) => {
+    const cell = { x: 0, y, w: W, h: o.h || hRow }; const xs = list.map((_, i) => x0 + (i - (list.length - 1) / 2) * (o.sp || sp));
+    const ps = list.map((id, i) => pose(id, { x: xs[i], z: o.z ?? -0.1, face: o.faces ? o.faces[i % o.faces.length] : 0, emo: o.emo, ...(o.extra ? o.extra(i) : {}) }));
+    lit(cell, set, o.cam || { x: x0, y: 0.86, z: 0, w: (list.length + 0.6) * sp }, ps, {});
+    rows.push({ name, y, h: cell.h }); y += cell.h;
+  };
+  const a = ids.slice(0, per), b = ids.slice(per);
+  row(night, a, 0.9, 'night1', { faces: [15, -15] }); row(night, b, 0.9, 'night2', { faces: [15, -15] });
+  row(warm, a, 0, 'warm1', { faces: [-20, 20], emo: 'warm' }); row(warm, b, 0, 'warm2', { faces: [-20, 20], emo: 'warm' });
+  // 小尺寸：全体站一排，约 150px 高（原始 1280 画幅里）
+  row(night, ids, 0.3, 'small_night', { h: hSmall, sp: 0.8, faces: [30, -30, 0], cam: { x: 0.3, y: 0.75, z: 0, w: 11 } });
+  row(warm, ids, 0, 'small_warm', { h: hSmall, sp: 0.8, faces: [30, -30, 0, 180], cam: { x: 0, y: 0.75, z: 0, w: 11 } });
+}
+
+async function regress() {
+  const base = q.get('base'); const [, B_actor, B_draw] = await imp(base);
+  const ids = (q.get('ids') || 'xiaoman,laozhou').split(',');
+  const specs = [{ face: 0 }, { face: -40, emo: 'happy' }, { face: 40, emo: 'sad' }, { face: 90, trueHead: true }, { face: 140, trueHead: true }, { face: 180 }, { face: 90, walk: [3, 0], t: 1.25 }, { face: -25, sit: true, emo: 'angry' }, { face: -20, handR: 'hold', emo: 'surprise', props: [{ type: 'cup', hand: 'R' }] }, { face: 10, handL: 'fold', handR: 'fold', emo: 'shy', headYaw: 40 }];
+  const cw = 260, chh = 400; const W = cw * specs.length; const H = chh * ids.length;
+  const mk = (dP) => { const c = new OffscreenCanvas(W, H); const save = ctx; ctx = c.getContext('2d'); ids.forEach((id, r) => specs.forEach((s, i) => { const p = pose(id, s, { Actor: B_actor.Actor }); if (s.sit) p.bench = true; const bd = CAST[id].body; const top = bd.hipH + bd.spine1 + bd.spine2 + bd.neck + bd.headR * 1.95; plain({ x: i * cw, y: r * chh, w: cw, h: chh }, [p], { cx: p.st.P.x, cy: top * 0.5, ppm: 230 }, { draw: dP }); })); ctx = save; return c; };
+  const c0 = mk(B_draw.drawPuppet), c1 = mk(drawPuppet);
+  const d0 = c0.getContext('2d').getImageData(0, 0, W, H).data, d1 = c1.getContext('2d').getImageData(0, 0, W, H).data;
+  canvas.width = W; canvas.height = H * 3; ctx = canvas.getContext('2d'); ctx.drawImage(c0, 0, 0); ctx.drawImage(c1, 0, H);
+  const out = ctx.createImageData(W, H); let n = 0, maxd = 0;
+  for (let i = 0; i < d0.length; i += 4) { const d = Math.max(Math.abs(d0[i] - d1[i]), Math.abs(d0[i + 1] - d1[i + 1]), Math.abs(d0[i + 2] - d1[i + 2])); if (d > 0) { n++; if (d > maxd) maxd = d; } out.data[i] = d ? 255 : 30; out.data[i + 1] = d ? 40 : 30; out.data[i + 2] = d ? 40 : 30; out.data[i + 3] = 255; }
+  ctx.putImageData(out, 0, H * 2);
+  window.REGRESS = { diffPixels: n, maxDelta: maxd, total: W * H };
+}
+
+window.grab = (x, y, w, h, scale = 1, quality = 0.88) => { const c = document.createElement('canvas'); c.width = Math.round(w * scale); c.height = Math.round(h * scale); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(canvas, x, y, w, h, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', quality); };
+try {
+  await document.fonts.load(`16px ${FONT}`).catch(() => {});
+  if (mode === 'lineup') lineup(); else if (mode === 'regress') await regress(); else sheet(q.get('id') || 'xiaoman');
+  window.ROWS = rows; window.SIZE = [canvas.width, canvas.height]; window.IDS = Object.keys(CAST);
+} catch (e) { window.ERR = String(e && e.stack || e); console.error(e); }
+document.title = 'ready';
+</script>

@@ -5,9 +5,9 @@ import { GAITS } from './actor.js';
 export function drawPuffs(ctx, P, t, A) {
   for (const pf of A.puffs) {
     const age = t - pf.t; if (age < 0 || age > 1.9) continue; if (A.tr.on.at(pf.t) < 0.5) continue;
-    const h = A.approxHead(pf.t); const f = A.tr.face.at(pf.t); const k = age / 1.9; const e = 1 - (1 - k) * (1 - k);
-    const R = A.body.headR; const sx = Math.sin(f), sz = Math.cos(f);
-    const w = [h[0] + sx * (R * 0.95 + 0.22 * e) - 0.05 * k, h[1] - R * 0.5 + 0.17 * k, h[2] + sz * (R * 0.9 + 0.15 * e) + 0.06];
+    const st = A.pose(pf.t); const h = st.sk.head; const F = st.sk.headFr; const k = age / 1.9; const e = 1 - (1 - k) * (1 - k); // 从真实的嘴的位置、顺着头的朝向呼出
+    const R = A.body.headR; const fw = R * 0.95 + 0.22 * e, dn = R * 0.5;
+    const w = [h[0] + F.f[0] * fw - F.u[0] * dn - 0.05 * k, h[1] + F.f[1] * fw * 0.5 - F.u[1] * dn + 0.17 * k, h[2] + F.f[2] * fw - F.u[2] * dn + 0.06];
     const q = P(w); const r = (0.045 + 0.15 * e) * Math.sqrt(pf.k) * q[2]; const al = 0.26 * Math.min(1.3, pf.k) * Math.pow(1 - k, 1.4) * Math.min(1, age / 0.1);
     for (let i = 0; i < 3; i++) { const ox = (hash(pf.t * 7.1 + i) - 0.5) * r * 0.9, oy = (hash(pf.t * 3.3 + i * 5) - 0.5) * r * 0.6; const g = ctx.createRadialGradient(q[0] + ox, q[1] + oy, 0, q[0] + ox, q[1] + oy, r); g.addColorStop(0, rgba('#e6ecff', al)); g.addColorStop(1, rgba('#e6ecff', 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(q[0] + ox, q[1] + oy, r, 0, TAU); ctx.fill(); }
   }

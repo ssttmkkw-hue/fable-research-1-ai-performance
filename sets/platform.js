@@ -45,9 +45,13 @@ function pine(ctx, P, x, z, h, col, snow, seed) {
 // —— 列车（背景轨道，自右向左进站，减速停稳，开门）——
 function trainState(env) {
   const tau = env.cue ? env.cue('train') : -1; if (tau < 0) return null;
-  const u = clamp(tau / TRAIN.arrive); const x = lerp(46, 0, ease.out3(u));
-  const speed = tau < TRAIN.arrive ? (46 * 3 * (1 - u) * (1 - u)) / TRAIN.arrive : 0;
-  return { tau, x, speed, door: clamp((tau - TRAIN.arrive - 0.7) / 1.1), stopped: tau >= TRAIN.arrive };
+  const u = clamp(tau / TRAIN.arrive); let x = lerp(46, 0, ease.out3(u));
+  let speed = tau < TRAIN.arrive ? (46 * 3 * (1 - u) * (1 - u)) / TRAIN.arrive : 0;
+  let door = clamp((tau - TRAIN.arrive - 0.7) / 1.1);
+  // 开车（cue: train_leave）：先关门，约 1.3 秒后起步，向左加速驶离
+  const tl = env.cue('train_leave'); let leaving = 0;
+  if (tl >= 0 && tau >= TRAIN.arrive) { door *= 1 - clamp(tl / 0.9); const g = Math.max(0, tl - 1.3); x = -1.0 * g * g; speed = 2.0 * g; leaving = clamp(g / 2); }
+  return { tau, x, speed, door, stopped: tau >= TRAIN.arrive && !leaving, leaving };
 }
 const DOOR_X = -1.25; // 停稳后某节车厢的车门正对的位置
 function carLayout(tr) { // 返回各节车厢左端 x
@@ -213,7 +217,9 @@ export default {
   seats: { bench: { spots: { bench: [0.72, -0.44], bench_left: [0.2, -0.44], bench_right: [1.05, -0.44] }, face: 0, h: 0.365, depth: 0.25 } },
   surfaces: { bench: { y: 0.3, pos: [1.15, -0.62] }, ground: { y: 0 } },
   looks: { sky: [0.5, 6, -6], tracks: [0, -0.7, 3.2], far_left: [-12, 1.0, 0.2], far_right: [12, 1.0, 0.2], clock: [-5.8, 2.0, -2.2], train: [0.5, 1.2, -3.6] },
-  cues: { train: '背景轨道上一列火车自右向左进站，约 9 秒停稳，之后车门打开，暖光洒在站台上' },
+  cues: { train: '背景轨道上一列火车自右向左进站，约 9 秒停稳，之后车门打开，暖光洒在站台上', train_leave: '（列车停稳后）车门关闭，列车向左驶离，约 9 秒出画' },
+  // 门洞：演员可以 exit 到这里——走进去并淡出
+  portals: { train_door: { pos: [DOOR_X, -3.05], fade: 0.7, needs: 'train', desc: '停稳的列车车门（上车）' } },
   dof: 1, vignette: 0.62, wide: { x: 0.45, y: 0.8, w: 5.3 },
   obstacles: [{ x0: -0.3, x1: 1.4, z0: -0.95, z1: -0.5 }],
   lighting(t, env) {

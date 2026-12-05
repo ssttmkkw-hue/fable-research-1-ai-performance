@@ -243,7 +243,12 @@ function listenPass(C, dur) {
     for (const id of ids) {
       const a = C.actors[id]; if (a.tr.on.at(s.t0) < 0.5) continue; const px = a.path.at(s.t0).x; if (Math.abs(px) > 5.5) continue;
       const busy = C.lookedRecently(id, s.t0 - 0.4, s.t0 + 0.9);
-      if (!busy) { a.gazeAt(s.t0 + 0.2 + 0.1 * hash(s.t0 * 3.1), (t) => sp.approxHead(t), { headW: 0.7, headDur: 0.5 }); C.looks[id].push({ t0: s.t0, t1: s.t1, auto: true }); }
+      if (!busy) {
+        // 说话人在听者背后（超过约 100°）：不会自动把头拧过去——只是微微侧一下头"竖起耳朵"。真要回头，得剧本里写 look/turn。
+        const me = a.path.at(s.t0), so = sp.path.at(s.t0); const rel = Math.abs(wrapPi(Math.atan2(so.x - me.x, so.z - me.z) - a.tr.face.at(s.t0)));
+        if (rel > 100 * DEG && !C.st[id].sit) { const sd = Math.sign(wrapPi(Math.atan2(so.x - me.x, so.z - me.z) - a.tr.face.at(s.t0))) || 1; const b = a.tr.headYaw.last().v || 0; a.pulse('headYaw', s.t0 + 0.25, s.t0 + 0.6, s.t1 + 1.4, b + 0.2 * sd, b); a.blinks.push(s.t0 + 0.3); }
+        else { a.gazeAt(s.t0 + 0.2 + 0.1 * hash(s.t0 * 3.1), (t) => sp.approxHead(t), { headW: 0.7, headDur: 0.5 }); C.looks[id].push({ t0: s.t0, t1: s.t1, auto: true }); }
+      }
       const avoiding = C.looks[id].some((iv) => iv.avoid && iv.t0 <= s.t0 && iv.t1 >= s.t0);
       // 句读处的小反应：按听者当时的情绪选
       const emo = emoAt(C, id, s.t0); const pos = (emo.happy || 0) + (emo.warm || 0) + (emo.moved || 0) + (emo.curious || 0) + (emo.calm || 0) + (emo.relief || 0), neg = (emo.suspicious || 0) + (emo.angry || 0) + (emo.stern || 0) + (emo.hurt || 0);

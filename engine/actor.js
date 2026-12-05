@@ -258,7 +258,7 @@ export class Actor {
     const hw = tr.headW.at(t);
     let headYaw = clamp(yawH * hw, -1.25, 1.25) + tr.headYaw.at(t);
     let headPitch = clamp(-pitH * hw * 0.7, -0.4, 0.4) + tr.headPitch.at(t) + (emo.headPitch || 0);
-    headPitch = clamp(headPitch, -0.45, 0.5);
+    headPitch = clamp(headPitch, -0.45, this.def.look && this.def.look.cap ? 0.3 : 0.4); // 低头有上限：再低就只剩头顶（戴帽子的更早被帽檐挡住）
     // 借位：头的世界朝向尽量不背离观众超过 maxCam（剩余角度交给眼睛）
     { const maxCam = this.maxHeadCam ?? 54 * DEG; const base = P.face + P.twist; const wy = wrapPi(base + headYaw);
       const want = clamp(wy, -maxCam, maxCam); const ny = wrapPi(want - base);

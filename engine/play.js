@@ -18,7 +18,8 @@ export function drawShow(ctx, show, t, opt = {}) {
   const items = [];
   for (const pid in show.props) {
     const inst = show.props[pid]; const r = inst.at(t); if (r.vis < 0.02) continue; const D = PROPS[inst.type]; const o = r.owner;
-    if (o && o.kind === 'hand' && poses[o.actor].on > 0.01) {
+    if (o && o.kind === 'hand' && poses[o.actor].on <= 0.01) continue; // 拿着它的人已经不在场
+    if (o && o.kind === 'hand') {
       const side = o.side; const sgn = side === 'R' ? 1 : -1;
       extras[o.actor].props.push({ hand: side, under: D.grip.under, top: !!D.top, draw: (c, P, arm) => { const a = P(arm.el), b = P(arm.wr); const ang = Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.PI / 2; const fs = Math.sin(show.actors[o.actor].tr.face.at(t)) >= 0 ? 1 : -1; drawProp(c, P, inst.type, r.p, D.upright ? 0 : ang * D.grip.follow + D.grip.rot * fs, r.state, r.vis); } });
       if (D.big) extras[o.actor].pad = Math.max(extras[o.actor].pad, D.big);

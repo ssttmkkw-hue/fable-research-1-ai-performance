@@ -111,6 +111,7 @@ function drawActorLit(ctx, P, a, t, L) {
   const F = L.fill; if (F) rim((F.dir ? F.dir[0] : 0.8) * off, (F.dir ? F.dir[1] : 0.5) * off, F.color, F.alpha ?? 0.35);
 
   // —— 地面投影：把剪影压扁、朝背光方向倒在地上 ——
+  const al = clamp(a.st.on ?? 1); // 演员的在场度：走进门洞/车厢时淡出
   const sh = L.shadow || { color: '#0a0e2c', alpha: 0.36 };
   if (!a.extra || !a.extra.noShadow) {
     let vx = 0.2, vy = 0, far = 1;
@@ -119,12 +120,13 @@ function drawActorLit(ctx, P, a, t, L) {
     sx.save(); sx.setTransform(1, 0, 0, 1, 0, 0); sx.clearRect(dr[0], dr[1], dr[2], dr[3]); sx.drawImage(cc, dr[0], dr[1], dr[2], dr[3], dr[0], dr[1], dr[2], dr[3]);
     sx.globalCompositeOperation = 'source-in'; sx.fillStyle = sh.color; sx.fillRect(dr[0], dr[1], dr[2], dr[3]); sx.restore();
     const k = 0.5 + 0.25 * far; const sxk = vx * k * 1.2, syk = Math.max(0.12, vy * k * 0.5 + 0.16);
-    ctx.save(); ctx.globalAlpha = sh.alpha * lerp(0.45, 1, lit); ctx.filter = 'blur(2.4px)';
+    ctx.save(); ctx.globalAlpha = sh.alpha * lerp(0.45, 1, lit) * al; ctx.filter = 'blur(2.4px)';
     ctx.transform(1, 0, -sxk, -syk, sxk * feet[1], feet[1] + syk * feet[1]);
     ctx.drawImage(sc, dr[0], dr[1], dr[2], dr[3], R.x, R.y, R.w, R.h); ctx.restore();
-    ctx.save(); ctx.fillStyle = rgba(sh.color, 0.35); ctx.beginPath(); ctx.ellipse(feet[0], feet[1] + 2, 0.2 * feet[2], 0.045 * feet[2], 0, 0, TAU); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.fillStyle = rgba(sh.color, 0.35 * al); ctx.beginPath(); ctx.ellipse(feet[0], feet[1] + 2, 0.2 * feet[2], 0.045 * feet[2], 0, 0, TAU); ctx.fill(); ctx.restore();
   }
-  ctx.drawImage(cc, dr[0], dr[1], dr[2], dr[3], R.x, R.y, R.w, R.h);
+  if (al < 1) { ctx.save(); ctx.globalAlpha = al; ctx.drawImage(cc, dr[0], dr[1], dr[2], dr[3], R.x, R.y, R.w, R.h); ctx.restore(); }
+  else ctx.drawImage(cc, dr[0], dr[1], dr[2], dr[3], R.x, R.y, R.w, R.h);
 }
 
 // ---------- 一帧 ----------

@@ -15,14 +15,14 @@ const camSide = (face) => (wrapPi(face) >= 0 ? 'R' : 'L'); // 靠观众一侧的
 // ---------- 说话的节奏 ----------
 const PAUSE = { '，': 0.2, ',': 0.2, '、': 0.14, '。': 0.34, '.': 0.3, '！': 0.3, '!': 0.3, '？': 0.34, '?': 0.34, '…': 0.3, '—': 0.22, '；': 0.26, ';': 0.26, '：': 0.2, ':': 0.2, ' ': 0.06, '～': 0.2, '~': 0.2 };
 export function speechPlan(text, pace = 1) {
-  const syl = [], phrases = []; let t = 0, ph0 = null; const sd = 0.205 / pace;
+  const syl = [], phrases = []; let t = 0, ph0 = null, phTxt = ''; const sd = 0.205 / pace;
   let asciiRun = 0;
   for (const ch of text) {
-    if (ch in PAUSE) { if (ph0 != null) { phrases.push({ t0: ph0, t1: t, end: ch }); ph0 = null; } t += PAUSE[ch] / Math.sqrt(pace); asciiRun = 0; continue; }
-    if (/[㐀-鿿]/.test(ch)) { if (ph0 == null) ph0 = t; syl.push({ t, d: sd, ch }); t += sd; asciiRun = 0; }
-    else if (/[A-Za-z0-9]/.test(ch)) { if (ph0 == null) ph0 = t; if (asciiRun % 3 === 0) { syl.push({ t, d: sd * 0.8, ch }); t += sd * 0.8; } asciiRun++; }
+    if (ch in PAUSE) { if (ph0 != null) { phrases.push({ t0: ph0, t1: t, end: ch, text: phTxt }); ph0 = null; phTxt = ''; } t += PAUSE[ch] / Math.sqrt(pace); asciiRun = 0; continue; }
+    if (/[㐀-鿿]/.test(ch)) { if (ph0 == null) ph0 = t; phTxt += ch; syl.push({ t, d: sd, ch }); t += sd; asciiRun = 0; }
+    else if (/[A-Za-z0-9]/.test(ch)) { if (ph0 == null) ph0 = t; phTxt += ch; if (asciiRun % 3 === 0) { syl.push({ t, d: sd * 0.8, ch }); t += sd * 0.8; } asciiRun++; }
   }
-  if (ph0 != null) phrases.push({ t0: ph0, t1: t, end: '' });
+  if (ph0 != null) phrases.push({ t0: ph0, t1: t, end: '', text: phTxt });
   return { dur: Math.max(0.3, t), syl, phrases };
 }
 const VISEME = [{ open: 0.75, mouthW: 0.25, pucker: 0 }, { open: 0.5, mouthW: -0.1, pucker: 0.55 }, { open: 0.38, mouthW: 0.3, pucker: 0 }, { open: 0.2, mouthW: 0.45, pucker: 0 }, { open: 0.26, mouthW: -0.2, pucker: 0.8 }, { open: 0.6, mouthW: 0.05, pucker: 0.2 }];
@@ -264,7 +264,11 @@ export const CLIPS = {
   } },
   enter: { chan: 'loco', block: true, fn(C, a, st, t, p) { a.tr.on.set(t - 0.01, 1); return CLIPS.walk.fn(C, a, st, t, p); } },
   exit: { chan: 'loco', block: true, fn(C, a, st, t, p) {
-    const me = a.path.posEnd(); const spec = p.to ?? (me[0] < 0 ? 'off_left' : 'off_right'); const to = C.pos(spec, a, t, true) || [me[0] < 0 ? -7 : 7, me[1]];
+    const me = a.path.posEnd(); const spec = p.to ?? p.via ?? (me[0] < 0 ? 'off_left' : 'off_right');
+    // 布景里的门洞（portals）：走进去并淡出（上车、进屋、进里间）
+    const portal = typeof spec === 'string' && C.set.portals && C.set.portals[spec];
+    if (portal) { const te = doWalk(C, a, st, t, portal.pos, { pace: p.pace ?? p.manner, free: true }); const f = portal.fade ?? 0.6; a.tr.on.to(Math.max(t, te - f), te, 0, 'inOut'); st.off = true; return te; }
+    const to = C.pos(spec, a, t, true) || [me[0] < 0 ? -7 : 7, me[1]];
     const te = doWalk(C, a, st, t, to, { pace: p.pace ?? p.manner }); a.tr.on.set(te + 0.1, 0); st.off = true; return te;
   } },
   step: { chan: 'loco', block: true, fn(C, a, st, t, p) {
