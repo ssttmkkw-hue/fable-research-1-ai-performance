@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>路线 A · VRM 演员试镜《两张票》</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/build/three.module.js",
+  "three/addons/": "./vendor/three/examples/jsm/",
+  "@pixiv/three-vrm": "./vendor/three-vrm/three-vrm.module.min.js"
+} }
+</script>
+<style>
+  html, body { margin: 0; height: 100%; background: #05070d; overflow: hidden; font-family: "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "WenQuanYi Zen Hei", "PingFang SC", "Microsoft YaHei", serif; }
+  #stage { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(100vw, 177.78vh); aspect-ratio: 16 / 9; }
+  #view { width: 100%; height: 100%; display: block; }
+  #vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 52%, rgba(2,4,12,0.55) 100%); }
+  #subtitle { position: absolute; left: 0; right: 0; bottom: 9%; text-align: center; color: #f6f1e6; font-size: calc(min(100vw, 177.78vh) * 0.036); letter-spacing: 0.12em; text-shadow: 0 0 6px #000, 0 2px 3px #000, 0 0 18px rgba(0,0,0,0.9); opacity: 0; pointer-events: none; }
+  #status { position: absolute; left: 0; right: 0; top: 46%; text-align: center; color: #9fb0d0; font-size: 18px; }
+  #ui { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 12px; align-items: center; padding: 8px 14px; background: linear-gradient(transparent, rgba(0,0,0,0.6)); color: #cfd8ea; font: 13px/1 system-ui, "WenQuanYi Zen Hei", sans-serif; }
+  #ui button { background: #1c2a4a; color: #e8eefc; border: 1px solid #3a4f7d; border-radius: 4px; padding: 6px 12px; cursor: pointer; font: inherit; }
+  #scrub { flex: 1; }
+  .noui #ui { display: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="view" width="1280" height="720"></canvas>
+  <div id="vignette"></div>
+  <div id="subtitle">爸？</div>
+  <div id="status"></div>
+  <div id="ui">
+    <button id="play">▶ 播放</button>
+    <input id="scrub" type="range" min="0" max="15" step="0.01" value="0">
+    <span id="time">0.00 / 15s</span>
+  </div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+{
+  "title": "两张票",
+  "subtitle": "雾溪站 · 冬夜",
+  "logline": "女儿要坐夜车离开小镇。父亲藏起了她的车票，想留住她；她的口袋里，却还藏着另一张。",
+  "set": "platform_night",
+  "cast": [
+    { "id": "xiaoman", "look": "xiaoman", "name": "小满", "at": "bench", "sit": true, "facing": -24, "mood": "wait", "attention": "far_left" },
+    { "id": "laozhou", "look": "laozhou", "name": "老周", "at": "off_left", "mood": { "guilty": 0.6, "tense": 0.4 } }
+  ],
+  "props": [
+    { "id": "envelope", "type": "envelope", "holder": "laozhou", "hand": "R", "hidden": "behind" },
+    { "id": "ticket2", "type": "ticket", "holder": "xiaoman", "hidden": "pocket" },
+    { "id": "suitcase", "type": "suitcase", "at": [1.62, -0.3] }
+  ],
+  "beats": [
+    { "id": "wait", "note": "她一个人等车，不时望向来路", "shot": "wide:push", "do": [
+      { "wait": 3.2 },
+      { "who": "xiaoman", "act": "gesture", "name": "breathe_on_hands" },
+      { "who": "xiaoman", "act": "look", "at": "far_left", "manner": "slow" },
+      { "wait": 1.2 }
+    ] },
+    { "id": "plant", "note": "她掏出一张车票看了看，又收回口袋", "shot": "medium:xiaoman:push", "do": [
+      { "who": "xiaoman", "act": "take_out", "prop": "ticket2" },
+      { "who": "xiaoman", "act": "inspect", "prop": "ticket2", "dur": 1.6, "both": false },
+      { "shot": "insert:ticket2", "sync": "with", "delay": 0.7 },
+      { "who": "xiaoman", "act": "feel", "emo": { "sad": 0.5, "worry": 0.4 }, "sync": "with", "delay": 0.5 },
+      { "shot": "medium:xiaoman" },
+      { "who": "xiaoman", "act": "look", "at": "far_left", "manner": "glance", "hold": 0.8 },
+      { "who": "xiaoman", "act": "pocket", "prop": "ticket2", "delay": 0.9 },
+      { "who": "xiaoman", "act": "look", "at": "down", "sync": "with", "delay": 0.4 }
+    ] },
+    { "id": "arrive", "note": "父亲来了，一只手背在身后", "shot": "wide", "do": [
+      { "who": "laozhou", "act": "look", "at": "xiaoman" },
+      { "who": "laozhou", "act": "enter", "to": [-1.9, -0.2] },
+      { "who": "xiaoman", "act": "look", "at": "laozhou", "manner": "quick", "sync": "mid", "delay": 0.6 },
+      { "who": "xiaoman", "act": "feel", "emo": { "surprise": 0.5, "warm": 0.4 }, "speed": "quick", "sync": "with", "delay": 0.1 },
+      { "who": "xiaoman", "act": "stand", "sync": "with", "delay": 0.35 },
+      { "who": "xiaoman", "act": "turn", "to": "laozhou", "sync": "with", "delay": 0.6 },
+      { "who": "laozhou", "act": "walk", "to": [-0.95, -0.2], "pace": "slow", "sync": "with", "delay": -0.5 }
+    ] },
+    { "id": "greet", "note": "「爸？」他躲开她的目光", "shot": "two", "do": [
+      { "who": "xiaoman", "act": "say", "text": "爸？", "to": "laozhou" },
+      { "who": "laozhou", "act": "avoid", "from": "xiaoman", "delay": 0.2 },
+      { "who": "laozhou", "act": "say", "text": "……天冷。来送送你。", "to": "xiaoman", "tone": "hesitant" },
+      { "who": "xiaoman", "act": "feel", "emo": { "warm": 0.6, "curious": 0.3 } },
+      { "who": "xiaoman", "act": "step", "dir": "toward", "of": "laozhou", "dist": 0.45 },
+      { "who": "laozhou", "act": "gesture", "name": "scratch_head", "hand": "L", "sync": "with", "delay": 0.3 }
+    ] },
+    { "id": "notice", "note": "她发现他背着手，探身去看；他转身挡", "shot": "two:push", "do": [
+      { "who": "xiaoman", "act": "look", "at": "laozhou.handR", "manner": "sneak" },
+      { "who": "xiaoman", "act": "feel", "emo": { "suspicious": 0.8, "curious": 0.3 } },
+      { "who": "xiaoman", "act": "gesture", "name": "tilt", "hold": 0.6, "delay": 0.2 },
+      { "who": "xiaoman", "act": "say", "text": "手里拿的什么？", "to": "laozhou" },
+      { "who": "xiaoman", "act": "gesture", "name": "peek", "at": "laozhou.handR", "sync": "with", "delay": 0.5 },
+      { "who": "laozhou", "act": "feel", "emo": { "tense": 1, "surprise": 0.3, "guilty": 0.4 }, "speed": "quick", "sync": "with", "delay": 0.45 },
+      { "who": "laozhou", "act": "step", "dir": "away", "of": "xiaoman", "dist": 0.3, "sync": "with" },
+      { "who": "laozhou", "act": "turn", "to": "away", "from": "xiaoman", "sync": "with", "delay": 0.05 },
+      { "who": "laozhou", "act": "say", "text": "没、没什么。", "to": "xiaoman", "tone": "quick", "delay": 0.2 },
+      { "who": "xiaoman", "act": "look", "at": "laozhou", "delay": 0.2 },
+      { "who": "xiaoman", "act": "feel", "emo": { "suspicious": 0.4, "worry": 0.6 } }
+    ], "hold": 0.9 },
+    { "id": "confess", "note": "沉默。他叹了口气，把信封递过去", "shot": "close:laozhou", "do": [
+      { "who": "laozhou", "act": "feel", "emo": { "guilty": 1, "resigned": 0.5 }, "speed": "slow" },
+      { "who": "laozhou", "act": "gesture", "name": "sigh", "delay": 0.5 },
+      { "shot": "two:push" },
+      { "who": "laozhou", "act": "turn", "to": "xiaoman" },
+      { "who": "laozhou", "act": "offer", "prop": "envelope", "to": "xiaoman", "manner": "slow", "delay": 0.3 },
+      { "who": "xiaoman", "act": "look", "at": "envelope", "sync": "with", "delay": 0.6 },
+      { "who": "laozhou", "act": "say", "text": "你的票。", "to": "xiaoman", "tone": "soft" },
+      { "who": "laozhou", "act": "say", "text": "……是我藏的。", "tone": "soft", "delay": 0.5 },
+      { "who": "xiaoman", "act": "feel", "emo": { "realize": 0.8, "hurt": 0.4 }, "sync": "with", "delay": 0.5 },
+      { "who": "xiaoman", "act": "take", "prop": "envelope", "hesitate": 0.5, "manner": "slow", "delay": 0.4 },
+      { "who": "laozhou", "act": "avoid", "from": "xiaoman", "sync": "with", "delay": 1.9 }
+    ] },
+    { "id": "silence", "note": "她打开信封，是那张票。两人都不说话", "shot": "close:xiaoman:push", "do": [
+      { "who": "xiaoman", "act": "inspect", "prop": "envelope", "dur": 0.6 },
+      { "who": "xiaoman", "act": "open", "prop": "envelope" },
+      { "who": "xiaoman", "act": "feel", "emo": { "hurt": 0.7, "sad": 0.3 }, "speed": "slow", "sync": "with" },
+      { "wait": 1.3 },
+      { "who": "xiaoman", "act": "look", "at": "laozhou", "manner": "slow" },
+      { "who": "xiaoman", "act": "feel", "emo": { "hurt": 0.3, "warm": 0.5, "sad": 0.3 }, "speed": "slow", "sync": "with", "delay": 0.4 },
+      { "wait": 1.4 }
+    ] },
+    { "id": "giveup", "note": "「我就是舍不得。」他转身要走", "shot": "two", "do": [
+      { "who": "laozhou", "act": "say", "text": "我就是……舍不得。", "tone": "shaky" },
+      { "sfx": "whistle", "delay": 0.5 },
+      { "who": "laozhou", "act": "look", "at": "train", "manner": "glance", "delay": 0.9 },
+      { "who": "laozhou", "act": "say", "text": "走吧，车要来了。", "to": "xiaoman", "tone": "soft", "delay": 0.5 },
+      { "who": "laozhou", "act": "feel", "emo": { "resigned": 1, "sad": 0.4 }, "sync": "with" },
+      { "who": "laozhou", "act": "turn", "to": "left", "delay": 0.2 },
+      { "who": "laozhou", "act": "step", "dir": "left", "dist": 0.55, "pace": "heavy" }
+    ] },
+    { "id": "stop", "note": "她拉住他的袖子", "shot": "two:push", "do": [
+      { "who": "xiaoman", "act": "say", "text": "爸。", "to": "laozhou", "delay": -0.5 },
+      { "who": "xiaoman", "act": "touch", "who2": "laozhou", "part": "sleeve", "hold": 1.6, "sync": "with", "delay": 0.1 },
+      { "who": "laozhou", "act": "look", "at": "xiaoman", "manner": "slow", "delay": 0.2 },
+      { "who": "laozhou", "act": "turn", "to": "xiaoman", "sync": "with", "delay": 0.3 }
+    ] },
+    { "id": "twist", "note": "她从口袋里掏出另一张票", "shot": "medium:xiaoman", "do": [
+      { "who": "xiaoman", "act": "take_out", "prop": "ticket2", "hesitate": 0.4 },
+      { "cue": "train", "sync": "with", "delay": 0.3 },
+      { "shot": "two", "delay": 0.2 },
+      { "who": "xiaoman", "act": "offer", "prop": "ticket2", "to": "laozhou" },
+      { "who": "laozhou", "act": "look", "at": "ticket2", "sync": "with", "delay": 0.4 },
+      { "who": "xiaoman", "act": "say", "text": "我买了两张。", "to": "laozhou", "tone": "soft" },
+      { "who": "xiaoman", "act": "feel", "emo": { "warm": 0.8, "shy": 0.3 }, "sync": "with" },
+      { "shot": "close:laozhou:push", "delay": -0.2 },
+      { "who": "laozhou", "act": "feel", "emo": { "surprise": 0.8, "realize": 0.5 }, "speed": "quick", "delay": 0.1 },
+      { "who": "laozhou", "act": "look", "at": "xiaoman", "delay": 0.8 },
+      { "who": "laozhou", "act": "gesture", "name": "point_self", "hand": "L", "hold": 0.9, "delay": 0.3 },
+      { "who": "laozhou", "act": "say", "text": "……我？", "to": "xiaoman", "tone": "soft", "sync": "with", "delay": 0.3 }
+    ] },
+    { "id": "together", "note": "「一起走。」列车进站", "shot": "two", "do": [
+      { "who": "xiaoman", "act": "gesture", "name": "nod", "times": 2 },
+      { "who": "xiaoman", "act": "say", "text": "一起走。", "to": "laozhou", "emo": { "happy": 0.5, "moved": 0.6 } },
+      { "who": "laozhou", "act": "feel", "emo": { "moved": 1 }, "speed": "slow", "delay": 0.2 },
+      { "who": "laozhou", "act": "take", "prop": "ticket2", "manner": "slow", "hesitate": 0.4, "delay": 0.5 },
+      { "shot": "close:laozhou", "sync": "with", "delay": 1.9 },
+      { "who": "laozhou", "act": "inspect", "prop": "ticket2", "dur": 1.0, "both": false },
+      { "who": "laozhou", "act": "gesture", "name": "wipe_eye", "hand": "L" },
+      { "who": "laozhou", "act": "look", "at": "xiaoman" },
+      { "who": "laozhou", "act": "feel", "emo": { "moved": 0.7, "warm": 0.7 }, "sync": "with" },
+      { "who": "laozhou", "act": "gesture", "name": "nod", "delay": 0.4 }
+    ], "hold": 0.6 },
+    { "id": "leave", "note": "他拎起她的箱子，两人一起走向车门", "shot": "wide", "do": [
+      { "who": "laozhou", "act": "pocket", "prop": "ticket2" },
+      { "who": "xiaoman", "act": "pocket", "prop": "envelope", "sync": "with" },
+      { "who": "laozhou", "act": "pick_up", "prop": "suitcase" },
+      { "who": "xiaoman", "act": "look", "at": "laozhou", "sync": "with" },
+      { "who": "xiaoman", "act": "feel", "emo": { "happy": 0.7, "warm": 0.5 }, "sync": "with" },
+      { "who": "laozhou", "act": "walk", "to": [-0.95, -1.6], "pace": "slow", "facing": "back" },
+      { "who": "xiaoman", "act": "walk", "to": [-1.5, -1.55], "pace": "slow", "facing": "back", "sync": "with", "delay": 0.4 },
+      { "who": "xiaoman", "act": "look", "at": "laozhou", "delay": 0.3 },
+      { "who": "laozhou", "act": "look", "at": "xiaoman", "delay": 0.4 },
+      { "wait": 1.6 }
+    ] }
+  ],
+  "tail": 2.2
+}

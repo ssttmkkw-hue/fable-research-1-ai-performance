@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>路线 C · 玩偶剧场 ·《两张票》试镜</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html,body{margin:0;height:100%;background:#05070d;color:#dfe6f5;font-family:"WenQuanYi Zen Hei","Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
+  #wrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+  #frame{position:relative;width:min(100vw,177.78vh);aspect-ratio:16/9}
+  #stage{width:100%;height:100%;display:block}
+  #sub{position:absolute;left:0;right:0;bottom:8.5%;text-align:center;font-size:clamp(18px,4.2vw,54px);font-weight:700;letter-spacing:.08em;color:#fff6e6;opacity:0;
+       text-shadow:0 0 .12em rgba(10,14,30,.95),0 .06em .18em rgba(10,14,30,.9),0 0 .5em rgba(10,14,30,.7);pointer-events:none}
+  #ui{position:absolute;left:0;right:0;bottom:0;display:flex;gap:10px;align-items:center;padding:6px 12px;background:linear-gradient(transparent,rgba(5,7,13,.85));font-size:13px}
+  #ui button{background:#1b2440;color:#fff;border:1px solid #3a4a7a;border-radius:6px;width:38px;height:28px;cursor:pointer}
+  #bar{flex:1}
+  #shot{min-width:9em;opacity:.75}
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body>
+<div id="wrap"><div id="frame">
+  <canvas id="stage" width="1280" height="720"></canvas>
+  <div id="sub">爸？</div>
+  <div id="ui"><button id="play">▶</button><input id="bar" type="range" min="0" max="15" step="0.01" value="0"><span id="time"></span><span id="shot"></span></div>
+</div></div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
