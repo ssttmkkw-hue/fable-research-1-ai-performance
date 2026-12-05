@@ -4,7 +4,7 @@
  "dur": 86.584,
  "set": "study_night",
  "sample_rate": 48000,
- "generated_at": "2026-12-05 15:20:29",
+ "generated_at": "2026-12-05 15:30:34",
  "events_hash": "4732fb0ec58729cc",
  "stems": {
   "ambience": {
@@ -29,10 +29,10 @@
    "dc": 0.0
   },
   "voice": {
-   "lufs": -15.64,
-   "peak_db": -1.95,
-   "rms_db": -24.8,
-   "dc": 0.0
+   "lufs": -15.74,
+   "peak_db": -2.01,
+   "rms_db": -25.03,
+   "dc": 1e-06
   }
  },
  "score": "auto（没有 audio/scores/casket.json，按节拍说明自动编配）",
@@ -282,11 +282,11 @@
       "slot": 2.0,
       "natural": 1.67,
       "strategy": "solo",
-      "tts_speed": 0.85,
-      "stretch": 0.985,
-      "final": 2.0,
-      "overrun": 0.0,
-      "speedup_total": 0.83,
+      "tts_speed": 0.95,
+      "stretch": 0.937,
+      "final": 1.81,
+      "overrun": -0.19,
+      "speedup_total": 0.92,
       "heard": {
        "sensevoice": "你就来拿他的东西",
        "paraformer": "你就来拿他的东西"
@@ -403,11 +403,11 @@
       "t0": 33.984,
       "slot": 0.721,
       "natural": 0.79,
-      "strategy": "carrier",
+      "strategy": "solo",
       "tts_speed": 1.1,
-      "stretch": 1.096,
-      "final": 0.725,
-      "overrun": 0.004,
+      "stretch": 1.054,
+      "final": 0.73,
+      "overrun": 0.009,
       "speedup_total": 1.1,
       "heard": {
        "sensevoice": "别过来",
@@ -416,7 +416,7 @@
       "cer": 0.0,
       "pcer": 0.0,
       "fit": "ok",
-      "onset_err": 0.0025
+      "onset_err": 0.005
      }
     ],
     "line_heard": {
@@ -473,10 +473,10 @@
       "natural": 0.855,
       "strategy": "solo",
       "tts_speed": 1.05,
-      "stretch": 0.881,
-      "final": 0.825,
-      "overrun": 0.041,
-      "speedup_total": 1.04,
+      "stretch": 0.92,
+      "final": 0.79,
+      "overrun": 0.006,
+      "speedup_total": 1.08,
       "heard": {
        "sensevoice": "是什么",
        "paraformer": "是什么"
@@ -484,7 +484,7 @@
       "cer": 0.0,
       "pcer": 0.0,
       "fit": "ok",
-      "onset_err": 0.0075
+      "onset_err": 0.005
      }
     ],
     "line_heard": {
@@ -506,11 +506,11 @@
       "slot": 1.63,
       "natural": 1.35,
       "strategy": "solo",
-      "tts_speed": 0.85,
-      "stretch": 0.982,
-      "final": 1.68,
-      "overrun": 0.05,
-      "speedup_total": 0.8,
+      "tts_speed": 0.95,
+      "stretch": 0.981,
+      "final": 1.46,
+      "overrun": -0.17,
+      "speedup_total": 0.92,
       "heard": {
        "sensevoice": "他就锁了这格",
        "paraformer": "他就锁了这个"
@@ -518,7 +518,7 @@
       "cer": 0.0,
       "pcer": 0.0,
       "fit": "ok",
-      "onset_err": 0.005
+      "onset_err": 0.0025
      }
     ],
     "line_heard": {
@@ -540,10 +540,10 @@
       "slot": 1.092,
       "natural": 1.055,
       "strategy": "line",
-      "tts_speed": 0.85,
-      "stretch": 1.073,
-      "final": 1.135,
-      "overrun": 0.043,
+      "tts_speed": 0.95,
+      "stretch": 0.946,
+      "final": 1.145,
+      "overrun": 0.053,
       "speedup_total": 0.92,
       "heard": {
        "sensevoice": "我只是想",
@@ -552,7 +552,7 @@
       "cer": 0.0,
       "pcer": 0.0,
       "fit": "ok",
-      "onset_err": 0.0025
+      "onset_err": 0.005
      },
      {
       "text": "再看他一眼",
@@ -560,11 +560,11 @@
       "slot": 1.365,
       "natural": 1.255,
       "strategy": "line",
-      "tts_speed": 0.85,
-      "stretch": 1.106,
-      "final": 1.425,
-      "overrun": 0.06,
-      "speedup_total": 0.89,
+      "tts_speed": 0.95,
+      "stretch": 0.993,
+      "final": 1.365,
+      "overrun": 0.0,
+      "speedup_total": 0.92,
       "heard": {
        "sensevoice": "再看他一眼",
        "paraformer": "再看他一眼"
@@ -593,20 +593,20 @@
       "t0": 75.899,
       "slot": 0.391,
       "natural": 0.355,
-      "strategy": "line-comma",
-      "tts_speed": 0.85,
-      "stretch": 0.962,
-      "final": 0.41,
-      "overrun": 0.019,
-      "speedup_total": 0.86,
+      "strategy": "solo",
+      "tts_speed": 0.95,
+      "stretch": 0.933,
+      "final": 0.395,
+      "overrun": 0.004,
+      "speedup_total": 0.92,
       "heard": {
-       "sensevoice": "一解",
-       "paraformer": "也"
+       "sensevoice": "一记",
+       "paraformer": "笔记"
       },
-      "cer": 1.0,
-      "pcer": 1.0,
+      "cer": 2.0,
+      "pcer": 2.0,
       "fit": "ok",
-      "onset_err": 0.0075
+      "onset_err": 0.005
      },
      {
       "text": "对不起",
@@ -614,11 +614,11 @@
       "slot": 0.815,
       "natural": 0.715,
       "strategy": "solo",
-      "tts_speed": 0.85,
-      "stretch": 1.034,
-      "final": 0.86,
-      "overrun": 0.045,
-      "speedup_total": 0.84,
+      "tts_speed": 0.95,
+      "stretch": 0.991,
+      "final": 0.775,
+      "overrun": -0.04,
+      "speedup_total": 0.92,
       "heard": {
        "sensevoice": "对不起",
        "paraformer": "对不起"
@@ -626,38 +626,38 @@
       "cer": 0.0,
       "pcer": 0.0,
       "fit": "ok",
-      "onset_err": 0.0025
+      "onset_err": 0.005
      }
     ],
     "line_heard": {
-     "sensevoice": "也对不起",
-     "paraformer": "也对不齐"
+     "sensevoice": "一句对不起",
+     "paraformer": "笔记对不起"
     },
-    "line_cer": 0.25,
-    "line_pcer": 0.25
+    "line_cer": 0.5,
+    "line_pcer": 0.5
    }
   ],
-  "tts_calls": 19,
-  "cache_hits": 25,
+  "tts_calls": 10,
+  "cache_hits": 34,
   "asr_models": [
    "sensevoice",
    "paraformer"
   ],
   "rubberband": true,
-  "bus_limiter_db": -6.16,
+  "bus_limiter_db": -5.72,
   "onsets": {
    "checked": 14,
    "overlapped_not_measured": 0,
    "missing": 0,
-   "max_abs_ms": 7.5,
+   "max_abs_ms": 5.0,
    "within_tol": 14,
    "tol_ms": 60.0
   },
   "summary": {
    "lines": 11,
    "phrases": 14,
-   "line_cer_mean": 0.059,
-   "line_pcer_mean": 0.023,
+   "line_cer_mean": 0.082,
+   "line_pcer_mean": 0.045,
    "lines_failed": [
     "姐。对不起。"
    ],
@@ -677,58 +677,58 @@
   }
  },
  "loudness": {
-  "premaster_lufs": -21.14,
+  "premaster_lufs": -21.28,
   "target_lufs": -16.0,
   "master_gain_db": 1.5,
-  "limiter_max_reduction_db": -0.33,
+  "limiter_max_reduction_db": 0.0,
   "m4a": {
-   "integrated_lufs": -19.7,
-   "lra": 16.5,
+   "integrated_lufs": -19.8,
+   "lra": 16.0,
    "true_peak_dbfs": -2.1
   },
   "wav": {
-   "integrated_lufs": -19.6,
-   "true_peak_dbfs": -2.0,
-   "python_lufs": -19.64
+   "integrated_lufs": -19.8,
+   "true_peak_dbfs": -2.1,
+   "python_lufs": -19.78
   },
-  "dialogue_lufs": -15.64,
+  "dialogue_lufs": -15.74,
   "clipped_samples": 0,
   "dc_offset": 0.0,
   "dead_silence_gaps": [],
   "short_term": {
-   "max": -14.7,
+   "max": -14.8,
    "at": 26.5,
    "curve_every_5s": [
     -39.6,
     -28.6,
     -27.9,
-    -19.5,
-    -24.7,
-    -14.7,
-    -17.6,
+    -19.6,
+    -24.8,
+    -14.8,
+    -17.7,
     -30.7,
     -26.2,
     -25.1,
     -34.6,
-    -21.4,
+    -22.3,
     -28.4,
     -25.8,
-    -17.8,
-    -19.7,
+    -19.0,
+    -20.6,
     -20.5
    ]
   }
  },
  "file": {
   "path": "audio/out/casket.m4a",
-  "bytes": 1759415,
+  "bytes": 1759499,
   "duration": 86.584,
-  "bit_rate": 162562,
+  "bit_rate": 162570,
   "codec": "aac",
   "sample_rate": 48000,
   "channels": 2
  },
- "spectrograms": "/tmp/claude-0/s/144916958495/scratchpad/audio-work/work/casket",
+ "spectrograms": "$AUDIO_CACHE/work/casket",
  "warnings": [],
- "build_seconds": 82.6
+ "build_seconds": 57.0
 }

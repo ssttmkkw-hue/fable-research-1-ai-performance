@@ -4,7 +4,7 @@
  "dur": 63.645,
  "set": "platform_night",
  "sample_rate": 48000,
- "generated_at": "2026-12-05 15:26:23",
+ "generated_at": "2026-12-05 15:36:03",
  "events_hash": "3fdddf68014e3914",
  "stems": {
   "ambience": {
@@ -32,9 +32,9 @@
    "dc": 0.0
   },
   "voice": {
-   "lufs": -15.95,
-   "peak_db": -2.08,
-   "rms_db": -27.03,
+   "lufs": -15.98,
+   "peak_db": -2.39,
+   "rms_db": -27.17,
    "dc": 3e-06
   }
  },
@@ -174,13 +174,13 @@
       "natural": 0.35,
       "strategy": "solo",
       "tts_speed": 1.1,
-      "stretch": 0.896,
-      "final": 0.36,
-      "overrun": 0.007,
-      "speedup_total": 1.01,
+      "stretch": 0.92,
+      "final": 0.34,
+      "overrun": -0.013,
+      "speedup_total": 1.04,
       "heard": {
        "sensevoice": "喂",
-       "paraformer": "喂"
+       "paraformer": "因为"
       },
       "cer": 0.0,
       "pcer": 0.0,
@@ -314,12 +314,12 @@
       "t0": 30.322,
       "slot": 0.401,
       "natural": 0.305,
-      "strategy": "line",
-      "tts_speed": 0.85,
-      "stretch": 1.01,
-      "final": 0.375,
-      "overrun": -0.026,
-      "speedup_total": 0.8,
+      "strategy": "solo",
+      "tts_speed": 0.95,
+      "stretch": 1.131,
+      "final": 0.33,
+      "overrun": -0.071,
+      "speedup_total": 0.92,
       "heard": {
        "sensevoice": "对",
        "paraformer": "对"
@@ -327,18 +327,18 @@
       "cer": 0.0,
       "pcer": 0.0,
       "fit": "ok",
-      "onset_err": 0.005
+      "onset_err": 0.01
      },
      {
       "text": "对不起",
       "t0": 30.87,
       "slot": 0.836,
       "natural": 0.83,
-      "strategy": "solo",
-      "tts_speed": 0.85,
-      "stretch": 1.208,
-      "final": 0.885,
-      "overrun": 0.049,
+      "strategy": "line",
+      "tts_speed": 0.95,
+      "stretch": 0.976,
+      "final": 0.89,
+      "overrun": 0.054,
       "speedup_total": 0.94,
       "heard": {
        "sensevoice": "对不起",
@@ -347,7 +347,7 @@
       "cer": 0.0,
       "pcer": 0.0,
       "fit": "ok",
-      "onset_err": 0.0025
+      "onset_err": 0.0075
      }
     ],
     "line_heard": {
@@ -369,42 +369,42 @@
       "slot": 1.182,
       "natural": 1.015,
       "strategy": "solo",
-      "tts_speed": 0.85,
-      "stretch": 1.011,
-      "final": 1.235,
-      "overrun": 0.053,
-      "speedup_total": 0.82,
+      "tts_speed": 0.95,
+      "stretch": 0.961,
+      "final": 1.1,
+      "overrun": -0.082,
+      "speedup_total": 0.92,
       "heard": {
        "sensevoice": "没事没事",
-       "paraformer": "没事没事哦"
+       "paraformer": "没事没事"
       },
       "cer": 0.0,
       "pcer": 0.0,
       "fit": "ok",
-      "onset_err": 0.0025
+      "onset_err": 0.0075
      }
     ],
     "line_heard": {
      "sensevoice": "没事没事",
-     "paraformer": "没事没事哦"
+     "paraformer": "没事没事"
     },
     "line_cer": 0.0,
     "line_pcer": 0.0
    }
   ],
-  "tts_calls": 11,
-  "cache_hits": 18,
+  "tts_calls": 6,
+  "cache_hits": 23,
   "asr_models": [
    "sensevoice",
    "paraformer"
   ],
   "rubberband": true,
-  "bus_limiter_db": -7.57,
+  "bus_limiter_db": -7.63,
   "onsets": {
    "checked": 8,
    "overlapped_not_measured": 0,
    "missing": 0,
-   "max_abs_ms": 5.0,
+   "max_abs_ms": 10.0,
    "within_tol": 8,
    "tol_ms": 60.0
   },
@@ -434,36 +434,36 @@
   }
  },
  "loudness": {
-  "premaster_lufs": -23.04,
+  "premaster_lufs": -23.12,
   "target_lufs": -16.0,
   "master_gain_db": 1.5,
-  "limiter_max_reduction_db": 0.0,
+  "limiter_max_reduction_db": -0.12,
   "m4a": {
-   "integrated_lufs": -21.6,
-   "lra": 11.5,
-   "true_peak_dbfs": -2.1
+   "integrated_lufs": -21.7,
+   "lra": 11.4,
+   "true_peak_dbfs": -2.0
   },
   "wav": {
-   "integrated_lufs": -21.5,
+   "integrated_lufs": -21.6,
    "true_peak_dbfs": -2.0,
-   "python_lufs": -21.54
+   "python_lufs": -21.62
   },
-  "dialogue_lufs": -15.95,
+  "dialogue_lufs": -15.98,
   "clipped_samples": 0,
   "dc_offset": 0.0,
   "dead_silence_gaps": [],
   "short_term": {
-   "max": -14.8,
+   "max": -14.9,
    "at": 19.5,
    "curve_every_5s": [
     -29.5,
     -23.3,
     -26.2,
     -23.9,
-    -19.3,
     -19.5,
+    -19.7,
     -19.5,
-    -22.5,
+    -22.4,
     -20.9,
     -29.3,
     -29.6,
@@ -474,14 +474,14 @@
  },
  "file": {
   "path": "audio/out/gen-suitcase-h.m4a",
-  "bytes": 1290439,
+  "bytes": 1290148,
   "duration": 63.645,
-  "bit_rate": 162204,
+  "bit_rate": 162168,
   "codec": "aac",
   "sample_rate": 48000,
   "channels": 2
  },
- "spectrograms": "/tmp/claude-0/s/144916958495/scratchpad/audio-work/work/gen-suitcase-h",
+ "spectrograms": "$AUDIO_CACHE/work/gen-suitcase-h",
  "warnings": [],
- "build_seconds": 44.1
+ "build_seconds": 37.5
 }

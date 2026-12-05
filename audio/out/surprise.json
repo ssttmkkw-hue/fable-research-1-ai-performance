@@ -4,7 +4,7 @@
  "dur": 95.134,
  "set": "living_room",
  "sample_rate": 48000,
- "generated_at": "2026-12-05 15:19:42",
+ "generated_at": "2026-12-05 15:29:57",
  "events_hash": "9a5a5d1b9a626280",
  "stems": {
   "ambience": {
@@ -29,9 +29,9 @@
    "dc": 0.0
   },
   "voice": {
-   "lufs": -15.61,
-   "peak_db": -1.97,
-   "rms_db": -27.64,
+   "lufs": -15.62,
+   "peak_db": -2.0,
+   "rms_db": -27.69,
    "dc": 0.0
   }
  },
@@ -294,7 +294,7 @@
       "slot": 0.624,
       "natural": 0.54,
       "strategy": "vowel-synth",
-      "tts_speed": 0.9,
+      "tts_speed": 0.95,
       "stretch": 1.0,
       "final": 0.54,
       "overrun": -0.084,
@@ -329,7 +329,7 @@
       "slot": 0.65,
       "natural": 0.515,
       "strategy": "vowel-synth",
-      "tts_speed": 0.85,
+      "tts_speed": 0.95,
       "stretch": 1.0,
       "final": 0.515,
       "overrun": -0.135,
@@ -472,10 +472,10 @@
       "natural": 0.52,
       "strategy": "line",
       "tts_speed": 0.95,
-      "stretch": 0.928,
-      "final": 0.57,
-      "overrun": 0.026,
-      "speedup_total": 0.91,
+      "stretch": 0.938,
+      "final": 0.565,
+      "overrun": 0.021,
+      "speedup_total": 0.92,
       "heard": {
        "sensevoice": "快乐",
        "paraformer": "快乐"
@@ -483,7 +483,7 @@
       "cer": 0.0,
       "pcer": 0.0,
       "fit": "ok",
-      "onset_err": 0.0075
+      "onset_err": 0.0125
      }
     ],
     "line_heard": {
@@ -602,14 +602,14 @@
     "line_pcer": 0.0
    }
   ],
-  "tts_calls": 24,
-  "cache_hits": 34,
+  "tts_calls": 4,
+  "cache_hits": 54,
   "asr_models": [
    "sensevoice",
    "paraformer"
   ],
   "rubberband": true,
-  "bus_limiter_db": -5.76,
+  "bus_limiter_db": -5.77,
   "onsets": {
    "checked": 12,
    "overlapped_not_measured": 1,
@@ -646,26 +646,26 @@
   }
  },
  "loudness": {
-  "premaster_lufs": -22.61,
+  "premaster_lufs": -22.66,
   "target_lufs": -16.0,
   "master_gain_db": 1.5,
-  "limiter_max_reduction_db": -0.19,
+  "limiter_max_reduction_db": -0.16,
   "m4a": {
-   "integrated_lufs": -21.1,
-   "lra": 20.4,
-   "true_peak_dbfs": -2.0
+   "integrated_lufs": -21.2,
+   "lra": 20.3,
+   "true_peak_dbfs": -2.1
   },
   "wav": {
-   "integrated_lufs": -21.1,
+   "integrated_lufs": -21.2,
    "true_peak_dbfs": -2.0,
-   "python_lufs": -21.12
+   "python_lufs": -21.18
   },
-  "dialogue_lufs": -15.61,
+  "dialogue_lufs": -15.62,
   "clipped_samples": 0,
   "dc_offset": 0.0,
   "dead_silence_gaps": [],
   "short_term": {
-   "max": -15.2,
+   "max": -15.3,
    "at": 48.5,
    "curve_every_5s": [
     -34.6,
@@ -677,8 +677,8 @@
     -38.3,
     -23.7,
     -40.7,
-    -15.4,
-    -26.1,
+    -15.5,
+    -26.2,
     -21.7,
     -27.4,
     -44.7,
@@ -692,14 +692,14 @@
  },
  "file": {
   "path": "audio/out/surprise.m4a",
-  "bytes": 1964574,
+  "bytes": 1964556,
   "duration": 95.134,
-  "bit_rate": 165204,
+  "bit_rate": 165203,
   "codec": "aac",
   "sample_rate": 48000,
   "channels": 2
  },
- "spectrograms": "/tmp/claude-0/s/144916958495/scratchpad/audio-work/work/surprise",
+ "spectrograms": "$AUDIO_CACHE/work/surprise",
  "warnings": [],
- "build_seconds": 46.7
+ "build_seconds": 35.4
 }

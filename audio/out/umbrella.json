@@ -4,7 +4,7 @@
  "dur": 86.279,
  "set": "bus_stop_rain",
  "sample_rate": 48000,
- "generated_at": "2026-12-05 15:18:30",
+ "generated_at": "2026-12-05 15:29:02",
  "events_hash": "6ae671b46578af7e",
  "stems": {
   "ambience": {
@@ -32,9 +32,9 @@
    "dc": 0.0
   },
   "voice": {
-   "lufs": -15.88,
-   "peak_db": -2.39,
-   "rms_db": -27.0,
+   "lufs": -15.87,
+   "peak_db": -2.41,
+   "rms_db": -27.15,
    "dc": 0.0
   }
  },
@@ -353,27 +353,27 @@
       "slot": 1.424,
       "natural": 0.98,
       "strategy": "solo",
-      "tts_speed": 0.85,
-      "stretch": 1.037,
-      "final": 1.215,
-      "overrun": -0.209,
-      "speedup_total": 0.8,
+      "tts_speed": 0.95,
+      "stretch": 1.023,
+      "final": 1.065,
+      "overrun": -0.359,
+      "speedup_total": 0.92,
       "heard": {
-       "sensevoice": "我不怕淋你",
-       "paraformer": "我不怕理你"
+       "sensevoice": "我不怕零",
+       "paraformer": "我不怕林"
       },
       "cer": 0.25,
-      "pcer": 0.25,
+      "pcer": 0.0,
       "fit": "ok",
       "onset_err": 0.005
      }
     ],
     "line_heard": {
-     "sensevoice": "我不怕淋你",
-     "paraformer": "我不怕理你"
+     "sensevoice": "我不怕零",
+     "paraformer": "我不怕林"
     },
     "line_cer": 0.25,
-    "line_pcer": 0.25
+    "line_pcer": 0.0
    },
    {
     "who": "xiaohe",
@@ -488,20 +488,20 @@
       "t0": 50.676,
       "slot": 0.6,
       "natural": 0.475,
-      "strategy": "line",
-      "tts_speed": 0.85,
-      "stretch": 1.443,
-      "final": 0.655,
-      "overrun": 0.055,
-      "speedup_total": 1.08,
+      "strategy": "solo",
+      "tts_speed": 1.0,
+      "stretch": 0.92,
+      "final": 0.52,
+      "overrun": -0.08,
+      "speedup_total": 0.92,
       "heard": {
-       "sensevoice": "我家很",
-       "paraformer": "我家很"
+       "sensevoice": "吴伟佳",
+       "paraformer": "吴伟健"
       },
-      "cer": 0.5,
-      "pcer": 0.5,
+      "cer": 1.5,
+      "pcer": 1.0,
       "fit": "ok",
-      "onset_err": -0.0025
+      "onset_err": 0.005
      },
      {
       "text": "很近",
@@ -509,27 +509,27 @@
       "slot": 0.6,
       "natural": 0.55,
       "strategy": "solo",
-      "tts_speed": 0.85,
-      "stretch": 1.073,
-      "final": 0.66,
-      "overrun": 0.06,
-      "speedup_total": 0.85,
+      "tts_speed": 1.0,
+      "stretch": 0.92,
+      "final": 0.605,
+      "overrun": 0.005,
+      "speedup_total": 0.92,
       "heard": {
-       "sensevoice": "我很近",
-       "paraformer": "都很近"
+       "sensevoice": "很近",
+       "paraformer": "很近"
       },
-      "cer": 0.5,
-      "pcer": 0.5,
+      "cer": 0.0,
+      "pcer": 0.0,
       "fit": "ok",
-      "onset_err": 0.0025
+      "onset_err": 0.0075
      }
     ],
     "line_heard": {
-     "sensevoice": "我家很我很近",
-     "paraformer": "我家很不很近"
+     "sensevoice": "我家很近",
+     "paraformer": "我家很近"
     },
-    "line_cer": 0.5,
-    "line_pcer": 0.5
+    "line_cer": 0.0,
+    "line_pcer": 0.0
    },
    {
     "who": "ashu",
@@ -543,14 +543,14 @@
       "slot": 0.832,
       "natural": 0.69,
       "strategy": "solo",
-      "tts_speed": 0.85,
-      "stretch": 0.951,
-      "final": 0.865,
-      "overrun": 0.033,
-      "speedup_total": 0.8,
+      "tts_speed": 0.95,
+      "stretch": 0.947,
+      "final": 0.755,
+      "overrun": -0.077,
+      "speedup_total": 0.92,
       "heard": {
-       "sensevoice": "你的撤",
-       "paraformer": "你的车"
+       "sensevoice": "你的车",
+       "paraformer": "逆列车"
       },
       "cer": 0.0,
       "pcer": 0.0,
@@ -559,8 +559,8 @@
      }
     ],
     "line_heard": {
-     "sensevoice": "你的撤",
-     "paraformer": "你的车"
+     "sensevoice": "你的车",
+     "paraformer": "逆列车"
     },
     "line_cer": 0.0,
     "line_pcer": 0.0
@@ -600,14 +600,14 @@
     "line_pcer": 0.0
    }
   ],
-  "tts_calls": 22,
-  "cache_hits": 27,
+  "tts_calls": 1,
+  "cache_hits": 49,
   "asr_models": [
    "sensevoice",
    "paraformer"
   ],
   "rubberband": true,
-  "bus_limiter_db": -7.8,
+  "bus_limiter_db": -8.19,
   "onsets": {
    "checked": 12,
    "overlapped_not_measured": 0,
@@ -619,17 +619,12 @@
   "summary": {
    "lines": 10,
    "phrases": 12,
-   "line_cer_mean": 0.175,
-   "line_pcer_mean": 0.075,
-   "lines_failed": [
-    "我不怕淋——",
-    "我家……很近。"
-   ],
+   "line_cer_mean": 0.125,
+   "line_pcer_mean": 0.0,
+   "lines_failed": [],
    "lines_unverified": [],
    "phrases_failed": [
-    "我不怕淋",
-    "我家",
-    "很近"
+    "我家"
    ],
    "phrases_at_speed_limit": [
     {
@@ -651,26 +646,26 @@
   }
  },
  "loudness": {
-  "premaster_lufs": -21.27,
+  "premaster_lufs": -21.33,
   "target_lufs": -16.0,
   "master_gain_db": 1.5,
-  "limiter_max_reduction_db": -0.33,
+  "limiter_max_reduction_db": 0.0,
   "m4a": {
    "integrated_lufs": -19.9,
-   "lra": 5.9,
-   "true_peak_dbfs": -2.0
+   "lra": 5.8,
+   "true_peak_dbfs": -2.4
   },
   "wav": {
    "integrated_lufs": -19.8,
-   "true_peak_dbfs": -2.0,
-   "python_lufs": -19.77
+   "true_peak_dbfs": -2.1,
+   "python_lufs": -19.83
   },
-  "dialogue_lufs": -15.88,
+  "dialogue_lufs": -15.87,
   "clipped_samples": 0,
   "dc_offset": 0.0,
   "dead_silence_gaps": [],
   "short_term": {
-   "max": -15.1,
+   "max": -15.3,
    "at": 33.5,
    "curve_every_5s": [
     -23.8,
@@ -683,26 +678,26 @@
     -21.9,
     -22.1,
     -19.8,
-    -18.2,
+    -18.7,
     -22.4,
     -19.5,
     -19.7,
     -18.7,
-    -17.7,
+    -17.9,
     -19.9
    ]
   }
  },
  "file": {
   "path": "audio/out/umbrella.m4a",
-  "bytes": 1746230,
+  "bytes": 1746188,
   "duration": 86.279,
-  "bit_rate": 161914,
+  "bit_rate": 161910,
   "codec": "aac",
   "sample_rate": 48000,
   "channels": 2
  },
- "spectrograms": "/tmp/claude-0/s/144916958495/scratchpad/audio-work/work/umbrella",
+ "spectrograms": "$AUDIO_CACHE/work/umbrella",
  "warnings": [],
- "build_seconds": 70.4
+ "build_seconds": 53.7
 }

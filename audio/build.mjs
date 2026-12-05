@@ -9,13 +9,14 @@
 // 环境变量：AUDIO_CACHE = 模型/缓存/分轨所在目录（默认见下）；AUDIO_PYTHON = 指定 python。
 import fs from 'fs';
 import path from 'path';
+import os from 'os';
 import { spawnSync } from 'child_process';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
-const CACHE = process.env.AUDIO_CACHE || '/tmp/claude-0/s/144916958495/scratchpad/audio-work';
+const CACHE = process.env.AUDIO_CACHE || path.join(os.homedir(), '.cache/ai-theatre-audio');
 
 const args = process.argv.slice(2);
 const VALUE_FLAGS = new Set(['--voice', '--tag', '--target']);

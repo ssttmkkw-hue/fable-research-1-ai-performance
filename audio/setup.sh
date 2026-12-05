@@ -8,7 +8,7 @@
 # 重复运行是安全的：已经有的东西会跳过。
 set -euo pipefail
 
-CACHE="${AUDIO_CACHE:-/tmp/claude-0/s/144916958495/scratchpad/audio-work}"
+CACHE="${AUDIO_CACHE:-$HOME/.cache/ai-theatre-audio}"
 REL="https://github.com/k2-fsa/sherpa-onnx/releases/download"
 NOVOICE=0
 [ "${1:-}" = "--novoice" ] && NOVOICE=1

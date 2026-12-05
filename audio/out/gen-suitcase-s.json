@@ -4,7 +4,7 @@
  "dur": 75.582,
  "set": "platform_night",
  "sample_rate": 48000,
- "generated_at": "2026-12-05 15:25:41",
+ "generated_at": "2026-12-05 15:35:23",
  "events_hash": "82a794f164fbe83e",
  "stems": {
   "ambience": {
@@ -32,9 +32,9 @@
    "dc": 0.0
   },
   "voice": {
-   "lufs": -15.83,
-   "peak_db": -3.56,
-   "rms_db": -28.56,
+   "lufs": -15.84,
+   "peak_db": -3.03,
+   "rms_db": -28.66,
    "dc": 0.0
   }
  },
@@ -210,10 +210,10 @@
       "natural": 0.35,
       "strategy": "solo",
       "tts_speed": 1.15,
-      "stretch": 0.882,
-      "final": 0.355,
-      "overrun": 0.002,
-      "speedup_total": 1.01,
+      "stretch": 0.92,
+      "final": 0.325,
+      "overrun": -0.028,
+      "speedup_total": 1.06,
       "heard": {
        "sensevoice": "喂",
        "paraformer": "喂"
@@ -264,16 +264,16 @@
       "natural": 0.3,
       "strategy": "solo",
       "tts_speed": 1.0,
-      "stretch": 0.8,
-      "final": 0.375,
-      "overrun": -0.016,
-      "speedup_total": 0.8,
+      "stretch": 0.92,
+      "final": 0.33,
+      "overrun": -0.061,
+      "speedup_total": 0.92,
       "heard": {
-       "sensevoice": "对",
-       "paraformer": "对"
+       "sensevoice": "爱",
+       "paraformer": "喂"
       },
       "cer": 1.0,
-      "pcer": 1.0,
+      "pcer": 0.0,
       "fit": "ok",
       "onset_err": 0.005
      },
@@ -284,10 +284,10 @@
       "natural": 0.65,
       "strategy": "solo",
       "tts_speed": 1.0,
-      "stretch": 0.8,
-      "final": 0.81,
-      "overrun": -0.005,
-      "speedup_total": 0.8,
+      "stretch": 0.92,
+      "final": 0.7,
+      "overrun": -0.115,
+      "speedup_total": 0.92,
       "heard": {
        "sensevoice": "你干嘛",
        "paraformer": "你干嘛"
@@ -351,11 +351,11 @@
       "slot": 0.59,
       "natural": 0.5,
       "strategy": "solo",
-      "tts_speed": 0.85,
-      "stretch": 0.904,
-      "final": 0.62,
-      "overrun": 0.03,
-      "speedup_total": 0.81,
+      "tts_speed": 0.95,
+      "stretch": 0.938,
+      "final": 0.535,
+      "overrun": -0.055,
+      "speedup_total": 0.92,
       "heard": {
        "sensevoice": "你看",
        "paraformer": "你看"
@@ -363,7 +363,7 @@
       "cer": 0.0,
       "pcer": 0.0,
       "fit": "ok",
-      "onset_err": 0.005
+      "onset_err": 0.0075
      }
     ],
     "line_heard": {
@@ -408,19 +408,19 @@
     "line_pcer": 0.0
    }
   ],
-  "tts_calls": 15,
-  "cache_hits": 17,
+  "tts_calls": 9,
+  "cache_hits": 23,
   "asr_models": [
    "sensevoice",
    "paraformer"
   ],
   "rubberband": true,
-  "bus_limiter_db": -4.94,
+  "bus_limiter_db": -4.84,
   "onsets": {
    "checked": 7,
    "overlapped_not_measured": 0,
    "missing": 0,
-   "max_abs_ms": 5.0,
+   "max_abs_ms": 7.5,
    "within_tol": 7,
    "tol_ms": 60.0
   },
@@ -433,9 +433,7 @@
     "哎？你干嘛！"
    ],
    "lines_unverified": [],
-   "phrases_failed": [
-    "哎"
-   ],
+   "phrases_failed": [],
    "phrases_at_speed_limit": [
     {
      "text": "对不起对不起",
@@ -456,21 +454,21 @@
   }
  },
  "loudness": {
-  "premaster_lufs": -23.31,
+  "premaster_lufs": -23.33,
   "target_lufs": -16.0,
   "master_gain_db": 1.5,
   "limiter_max_reduction_db": 0.0,
   "m4a": {
    "integrated_lufs": -21.9,
    "lra": 13.7,
-   "true_peak_dbfs": -3.4
+   "true_peak_dbfs": -3.1
   },
   "wav": {
    "integrated_lufs": -21.8,
-   "true_peak_dbfs": -3.3,
-   "python_lufs": -21.81
+   "true_peak_dbfs": -3.0,
+   "python_lufs": -21.83
   },
-  "dialogue_lufs": -15.83,
+  "dialogue_lufs": -15.84,
   "clipped_samples": 0,
   "dc_offset": 0.0,
   "dead_silence_gaps": [],
@@ -481,10 +479,10 @@
     -26.9,
     -23.5,
     -31.0,
-    -17.4,
-    -21.8,
+    -17.3,
+    -21.7,
     -25.0,
-    -20.1,
+    -19.9,
     -26.9,
     -23.7,
     -20.5,
@@ -498,14 +496,14 @@
  },
  "file": {
   "path": "audio/out/gen-suitcase-s.m4a",
-  "bytes": 1534025,
+  "bytes": 1534164,
   "duration": 75.582,
-  "bit_rate": 162369,
+  "bit_rate": 162384,
   "codec": "aac",
   "sample_rate": 48000,
   "channels": 2
  },
- "spectrograms": "/tmp/claude-0/s/144916958495/scratchpad/audio-work/work/gen-suitcase-s",
+ "spectrograms": "$AUDIO_CACHE/work/gen-suitcase-s",
  "warnings": [],
- "build_seconds": 41.1
+ "build_seconds": 38.9
 }

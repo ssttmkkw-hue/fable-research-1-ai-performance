@@ -23,7 +23,7 @@ from audiolib import dsp, ambience, sfx, train, music  # noqa: E402
 from audiolib.dsp import SR  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DEFAULT_CACHE = '/tmp/claude-0/s/144916958495/scratchpad/audio-work'
+DEFAULT_CACHE = os.path.expanduser('~/.cache/ai-theatre-audio')
 
 
 def load_json(path, default=None):
@@ -388,7 +388,7 @@ def main():
         for name in stems:
             spectrogram(os.path.join(work, f'{sid}{a.tag}.{name}.wav'), os.path.join(work, f'{sid}{a.tag}.{name}.png'), '1600x360',
                         top=4000 if name == 'music' else 8000)
-        manifest['spectrograms'] = work
+        manifest['spectrograms'] = '$AUDIO_CACHE/work/' + os.path.basename(work)
     manifest['warnings'] = warnings
     manifest['build_seconds'] = round(time.time() - t_start, 1)
     with open(os.path.join(a.out, f'{sid}{a.tag}.json'), 'w', encoding='utf8') as f:
