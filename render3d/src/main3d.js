@@ -86,6 +86,7 @@ window.renderAt = async (t, opt) => { render(t, opt); ctx.getImageData(0, 0, 1, 
 window.loadShow = load; window.THREE = THREE;
 
 $('play').onclick = () => { if (!show) return; playing = !playing; if (T >= show.dur - 0.05) T = 0; last = performance.now(); if (audio) { if (playing && $('snd').checked) { audio.currentTime = T; audio.play().catch(() => {}); } else audio.pause(); } };
+addEventListener('keydown', (e) => { if (e.code === 'Space' && e.target.tagName !== 'SELECT') { e.preventDefault(); $('play').onclick(); } });
 $('seek').oninput = () => { T = +$('seek').value; playing = false; if (audio) audio.pause(); render(T); };
 $('pick').onchange = async () => { playing = false; await load($('pick').value); };
 $('subs').onchange = () => render(T);
