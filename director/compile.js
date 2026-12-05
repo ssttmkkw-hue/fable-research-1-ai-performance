@@ -148,7 +148,8 @@ export function compile(S, env) {
     if (Math.hypot(w[0] - me[0], w[2] - me[1]) < 0.35) return;
     if (st.sit) { a.tr.twist.to(t, t + 0.6, clamp(rel, -1, 1) * 0.22); return; }
     if (a.path.timeEnd() > t) return; // 正在走路：不抢朝向
-    if (Math.abs(rel) > (force ? 0.45 : 1.75)) a.turn(t + 0.05, face + wrapPi(openYaw(yaw) - face), 0.4 + Math.abs(rel) * 0.22);
+    const away = Math.abs(wrapPi(face)) > 1.9; // 背对着观众去看人/看东西：身体也转过来（否则这一段戏观众只看得到后脑勺）
+    if (Math.abs(rel) > (force ? 0.45 : away ? 0.7 : 1.75)) a.turn(t + 0.05, face + wrapPi(openYaw(yaw) - face), 0.4 + Math.abs(rel) * 0.22);
   };
 
   // —— 演员与初始状态 ——

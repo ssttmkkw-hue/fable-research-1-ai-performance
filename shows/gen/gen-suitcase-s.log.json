@@ -1,0 +1,26 @@
+[
+ {
+  "round": 1,
+  "at": "2026-12-05T13:47:39.790Z",
+  "sha": "7376767385",
+  "ok": true,
+  "errors": 0,
+  "warnings": 0,
+  "issues": 2,
+  "advice": 0,
+  "dur": 68.3,
+  "feedback": "检查结果：\n编译通过：全长 68.3s，62 个动作，15 个镜头，5 句台词。\n各拍时间：wait 0.6–4.8s · uncle_in 4.8–8.8s · pickup 8.8–11.7s · notice 11.7–14.2s · chase 14.2–17.4s · tug 17.4–21.1s · point 21.1–24.8s · freeze 24.8–28.5s · apology 28.5–33.9s · whistle 33.9–37.9s · pickup2 37.9–41.4s · hug_case 41.4–45.9s · board 45.9–57.0s · depart 57.0–66.8s\n【画面质检｜演出来会穿帮，应当修】\n- 48.80s xiaoman 走进了家具里（0.10, -0.59）\n- 50.53s laozhou 走进了家具里（1.07, -0.68）"
+ },
+ {
+  "round": 2,
+  "at": "2026-12-05T13:47:43.762Z",
+  "sha": "9b12005ad8",
+  "ok": true,
+  "errors": 0,
+  "warnings": 0,
+  "issues": 0,
+  "advice": 0,
+  "dur": 72.1,
+  "feedback": "检查结果：\n编译通过：全长 72.1s，64 个动作，15 个镜头，5 句台词。\n各拍时间：wait 0.6–4.8s · uncle_in 4.8–8.8s · pickup 8.8–11.7s · notice 11.7–14.2s · chase 14.2–17.4s · tug 17.4–21.1s · point 21.1–24.8s · freeze 24.8–28.5s · apology 28.5–33.9s · whistle 33.9–37.9s · pickup2 37.9–41.4s · hug_case 41.4–45.9s · board 45.9–60.7s · depart 60.7–70.6s\n没有发现问题。"
+ }
+]

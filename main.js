@@ -1,4 +1,4 @@
-// 播放器：载入演出脚本 → 编译 → 回放（可拖动；?t= 指定时刻；?noui=1 供逐帧导出）
+// 播放器：载入演出脚本 → 编译 → 回放（可拖动；?show= 指定剧目；?t= 指定时刻；?noui=1 供逐帧导出）
 import { compile } from './director/compile.js';
 import { drawShow } from './engine/play.js';
 import { W, H, setResolution } from './engine/render.js';
@@ -11,33 +11,46 @@ const canvas = document.getElementById('c'); canvas.width = W * scale; canvas.he
 const ctx = canvas.getContext('2d'); setResolution(scale);
 if (q.get('noui')) document.body.classList.add('noui');
 const $ = (id) => document.getElementById(id);
-let show = null, T = 0, playing = false, last = 0, audio = null;
+let show = null, T = 0, playing = false, last = 0, audio = null, meta = null;
 
+// 节目单：origin 说明这份剧本是谁写的（见 README "三类数据的区分"）
+const ORIGIN = { human: ['人工编写', ''], 'model-dev': ['模型生成 · 开发期离线', 'model'], 'model-api': ['模型生成 · API 调用', 'model'] };
 const list = await (await fetch('./shows/index.json')).json();
-for (const s of list) { const o = document.createElement('option'); o.value = s.id; o.textContent = s.title; $('pick').appendChild(o); }
+const groups = {};
+for (const s of list) { const g = (ORIGIN[s.origin || 'human'] || ORIGIN.human)[0]; (groups[g] = groups[g] || []).push(s); }
+for (const g in groups) { const og = document.createElement('optgroup'); og.label = g; for (const s of groups[g]) { const o = document.createElement('option'); o.value = s.id; o.textContent = s.title + (s.genre ? ` · ${s.genre}` : ''); og.appendChild(o); } $('pick').appendChild(og); }
 
 async function load(id) {
   const script = await (await fetch(`./shows/${id}.json`)).json();
   const r = compile(script, { sets: SETS, cast: CAST });
   if (!r.ok) { $('log').textContent = '脚本错误：\n' + r.log.errors.join('\n'); show = null; return; }
   show = r; window.show = show; $('seek').max = show.dur; $('log').textContent = '';
+  meta = list.find((s) => s.id === id) || { id, title: script.title };
+  const og = ORIGIN[meta.origin || 'human'] || ORIGIN.human; $('origin').textContent = og[0]; $('origin').className = og[1]; $('origin').title = meta.note || '';
+  $('st').textContent = script.title || id; $('ss').textContent = script.logline || ''; $('start').style.display = '';
   if (audio) { audio.pause(); audio = null; }
   const a = new Audio(`./audio/out/${id}.m4a`); a.preload = 'auto'; a.addEventListener('canplaythrough', () => { audio = a; }, { once: true }); a.addEventListener('error', () => {}, { once: true });
-  window.DUR = show.dur; T = +(q.get('t') || 0); render(T);
+  window.DUR = show.dur; T = +(q.get('t') || 0); playing = false; render(T);
 }
 function render(t) { if (!show) return; ctx.setTransform(scale, 0, 0, scale, 0, 0); drawShow(ctx, show, t, { nosub: !$('subs').checked || q.get('nosub'), notitle: q.get('notitle') }); $('seek').value = t; $('tt').textContent = t.toFixed(1) + ' / ' + show.dur.toFixed(1); }
 window.renderAt = async (t) => { render(t); return true; };
 window.loadShow = load;
 
-$('play').onclick = () => { if (!show) return; playing = !playing; if (T >= show.dur - 0.05) T = 0; last = performance.now(); if (audio) { if (playing && $('snd').checked) { audio.currentTime = T; audio.play().catch(() => {}); } else audio.pause(); } };
-$('seek').oninput = () => { T = +$('seek').value; playing = false; if (audio) audio.pause(); render(T); };
+function toggle() { if (!show) return; playing = !playing; $('start').style.display = 'none'; if (T >= show.dur - 0.05) T = 0; last = performance.now(); if (audio) { if (playing && $('snd').checked) { audio.currentTime = T; audio.play().catch(() => {}); } else audio.pause(); } }
+function seekTo(t) { T = Math.max(0, Math.min(show ? show.dur : 0, t)); if (audio && !audio.paused) audio.currentTime = T; render(T); }
+$('play').onclick = toggle; $('start').onclick = toggle; canvas.onclick = toggle;
+$('seek').oninput = () => { playing = false; if (audio) audio.pause(); $('start').style.display = 'none'; seekTo(+$('seek').value); };
 $('pick').onchange = async () => { playing = false; await load($('pick').value); };
 $('subs').onchange = () => render(T);
-$('snd').onchange = () => { if (audio && !$('snd').checked) audio.pause(); };
+$('snd').onchange = () => { if (!audio) return; if (!$('snd').checked) audio.pause(); else if (playing) { audio.currentTime = T; audio.play().catch(() => {}); } };
+$('full').onclick = () => { const el = $('stage'); if (document.fullscreenElement) document.exitFullscreen(); else el.requestFullscreen && el.requestFullscreen(); };
+addEventListener('keydown', (e) => { if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return; if (e.code === 'Space') { e.preventDefault(); toggle(); } else if (e.code === 'ArrowRight') seekTo(T + 3); else if (e.code === 'ArrowLeft') seekTo(T - 3); else if (e.key === 'f') $('full').onclick(); });
+const stat = { n: 0, ms: 0 }; window.perf = stat;
 function loop(now) {
   if (playing && show) {
-    if (audio && !audio.paused && $('snd').checked) T = audio.currentTime; else T += (now - last) / 1000;
-    if (T >= show.dur) { T = show.dur; playing = false; if (audio) audio.pause(); } render(T);
+    if (audio && !audio.paused && $('snd').checked) T = audio.currentTime; else T += Math.min(0.1, (now - last) / 1000);
+    if (T >= show.dur) { T = show.dur; playing = false; if (audio) audio.pause(); }
+    const a = performance.now(); render(T); stat.n++; stat.ms += performance.now() - a;
   }
   $('play').textContent = playing ? '❚❚' : '▶'; last = now; requestAnimationFrame(loop);
 }

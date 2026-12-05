@@ -1,0 +1,138 @@
+{
+  "title": "拎错的箱子",
+  "subtitle": "雾溪站 · 冬夜",
+  "logline": "冬夜小站，小满抬头看见有人拎走了一只箱子，冲上去抢下，回头才发现自己的箱子还好好放在原地。",
+  "set": "platform_night",
+  "cast": [
+    {
+      "id": "xiaoman",
+      "look": "xiaoman",
+      "name": "小满",
+      "at": "bench",
+      "sit": true,
+      "facing": -20,
+      "mood": { "wait": 0.6, "tired": 0.3 },
+      "attention": "down"
+    },
+    {
+      "id": "uncle",
+      "look": "laozhou",
+      "name": "大叔",
+      "at": "off_right",
+      "mood": { "calm": 0.8 }
+    }
+  ],
+  "props": [
+    { "id": "phone", "type": "phone", "holder": "xiaoman", "hand": "R" },
+    { "id": "suitcase", "type": "suitcase", "at": "bench_left" },
+    { "id": "suitcase2", "type": "suitcase", "at": "bench_right" }
+  ],
+  "beats": [
+    {
+      "id": "wait",
+      "note": "小满坐在长椅上低头看手机，脚边放着她的箱子",
+      "shot": "wide:push",
+      "do": [
+        { "wait": 1.5 },
+        { "who": "xiaoman", "act": "inspect", "prop": "phone", "dur": 2.0, "both": false },
+        { "who": "xiaoman", "act": "feel", "emo": { "calm": 0.5, "tired": 0.4 }, "speed": "slow" },
+        { "wait": 1.0 }
+      ]
+    },
+    {
+      "id": "stranger",
+      "note": "大叔从右边走来，没看她，径直走向长椅另一头那只一模一样的箱子",
+      "shot": "wide",
+      "do": [
+        { "who": "uncle", "act": "enter", "to": "far_right", "pace": "normal" },
+        { "who": "uncle", "act": "walk", "to": "bench_right", "pace": "normal" },
+        { "who": "uncle", "act": "feel", "emo": { "happy": 0.3, "calm": 0.6 }, "speed": "slow" },
+        { "who": "uncle", "act": "look", "at": "suitcase2", "manner": "glance" },
+        { "who": "uncle", "act": "pick_up", "prop": "suitcase2", "sync": "with", "delay": 0.2 },
+        { "who": "uncle", "act": "walk", "to": "far_right", "pace": "brisk" }
+      ]
+    },
+    {
+      "id": "notice",
+      "note": "她抬起头，看见一个人拎着箱子往远处走，以为自己的箱子被偷了",
+      "shot": "close:xiaoman:push",
+      "do": [
+        { "who": "xiaoman", "act": "pocket", "prop": "phone" },
+        { "who": "xiaoman", "act": "look", "at": "uncle", "manner": "quick" },
+        { "who": "xiaoman", "act": "feel", "emo": { "surprise": 0.6, "suspicious": 0.5 }, "speed": "quick", "sync": "with", "delay": 0.1 },
+        { "who": "xiaoman", "act": "gesture", "name": "startle", "delay": 0.1 },
+        { "who": "xiaoman", "act": "stand", "sync": "with", "delay": 0.3 }
+      ]
+    },
+    {
+      "id": "chase",
+      "note": "她冲上去拦住他，一把抢过箱子，两人拉扯起来",
+      "shot": "two:push",
+      "do": [
+        { "who": "xiaoman", "act": "walk", "to": "near:uncle", "pace": "run" },
+        { "who": "xiaoman", "act": "say", "text": "喂！那是我的箱子！", "to": "uncle", "tone": "shout" },
+        { "who": "xiaoman", "act": "take", "prop": "suitcase2", "manner": "snatch" },
+        { "who": "uncle", "act": "feel", "emo": { "confused": 0.8, "surprise": 0.6 }, "speed": "quick", "sync": "with" },
+        { "who": "uncle", "act": "gesture", "name": "startle", "sync": "with", "delay": 0.1 },
+        { "who": "uncle", "act": "look", "at": "xiaoman", "manner": "stare", "delay": 0.2 },
+        { "who": "uncle", "act": "say", "text": "哎？你干嘛！", "to": "xiaoman", "tone": "quick" }
+      ],
+      "hold": 0.6
+    },
+    {
+      "id": "point",
+      "note": "大叔莫名其妙，指了指长椅：她自己的箱子明明还好好地放在那儿",
+      "shot": "two",
+      "do": [
+        { "who": "uncle", "act": "gesture", "name": "point", "at": "suitcase", "hand": "R", "hold": 0.8 },
+        { "who": "uncle", "act": "say", "text": "……你的在那边。", "to": "xiaoman", "tone": "quick" },
+        { "who": "xiaoman", "act": "look", "at": "suitcase", "manner": "slow", "delay": 0.2 },
+        { "who": "xiaoman", "act": "gesture", "name": "freeze", "sync": "with", "delay": 0.2 },
+        { "who": "xiaoman", "act": "feel", "emo": { "embarrassed": 1, "shy": 0.5 }, "speed": "quick", "sync": "with" },
+        { "wait": 1.0 }
+      ]
+    },
+    {
+      "id": "apology",
+      "note": "「对、对不起！」她连连鞠躬；大叔摆摆手，没计较",
+      "shot": "two:push",
+      "do": [
+        { "who": "xiaoman", "act": "say", "text": "对、对不起！", "to": "uncle", "tone": "shaky" },
+        { "who": "xiaoman", "act": "give", "prop": "suitcase2", "to": "uncle" },
+        { "who": "xiaoman", "act": "look", "at": "uncle", "manner": "glance", "sync": "with" },
+        { "who": "xiaoman", "act": "gesture", "name": "bow", "delay": 0.8 },
+        { "who": "uncle", "act": "look", "at": "xiaoman", "manner": "slow", "sync": "with", "delay": 0.2 },
+        { "who": "uncle", "act": "gesture", "name": "stop_hand", "hand": "R", "sync": "with", "delay": 0.3 },
+        { "who": "uncle", "act": "say", "text": "没事没事。", "to": "xiaoman", "tone": "soft" },
+        { "who": "uncle", "act": "feel", "emo": { "happy": 0.4, "calm": 0.6 }, "speed": "slow" }
+      ]
+    },
+    {
+      "id": "train",
+      "note": "远处车进站。她拎起自己的箱子；大叔回头，学着她刚才的样子，夸张地把箱子抱紧",
+      "shot": "wide",
+      "do": [
+        { "cue": "train" },
+        { "who": "xiaoman", "act": "pick_up", "prop": "suitcase" },
+        { "who": "uncle", "act": "turn", "to": "xiaoman" },
+        { "who": "uncle", "act": "gesture", "name": "hug_self", "hold": 0.8 },
+        { "who": "xiaoman", "act": "gesture", "name": "laugh", "hold": 0.8, "sync": "with" },
+        { "who": "uncle", "act": "gesture", "name": "laugh", "sync": "with", "delay": 0.1 },
+        { "who": "xiaoman", "act": "feel", "emo": { "happy": 0.7, "warm": 0.5 }, "speed": "slow" },
+        { "wait": 3.0 }
+      ]
+    },
+    {
+      "id": "board",
+      "note": "两人各自拎着箱子，走向车门",
+      "shot": "wide:pull",
+      "do": [
+        { "who": "xiaoman", "act": "exit", "to": "train_door", "pace": "slow" },
+        { "who": "uncle", "act": "exit", "to": "train_door", "pace": "slow", "sync": "with", "delay": 0.9 }
+      ],
+      "hold": 0.4
+    }
+  ],
+  "tail": 1.5,
+  "origin": {"by": "model-dev", "tier": "小", "rounds": 5, "draft": "第 5 稿（用完 5 次检查时仍有一处转身过快，后由引擎规则修掉，脚本未改）", "story": "冬夜的小站站台。小满坐在长椅上等车，脚边放着她的行李箱。她低头看手机的时候，一个戴帽子的大叔走过来，拎起长椅另一头的一只一模一样的行李箱就要走。小满一抬头，以为他偷了自己的箱子，冲上去拦住他、抢箱子，两个人拉扯起来。大叔一脸莫名其妙，指了指长椅——她自己的箱子明明还好好地放在原地。小满僵住了，尴尬到极点，连连鞠躬道歉。大叔摆摆手，没计较。火车进站，两人各自拎起箱子；大叔回头，学着她刚才的样子夸张地把自己的箱子抱紧，两个人都笑了。", "edited": false, "note": "开发期由独立的模型实例生成：它只读到脚本格式文档、资源目录和一个示例，并根据检查器的文字反馈修改；看不到画面，也看不到引擎代码。脚本原样收录，未经人工修改。不是浏览器内的实时调用。"}
+}

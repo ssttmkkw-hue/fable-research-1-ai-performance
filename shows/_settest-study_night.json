@@ -8,7 +8,8 @@
   ],
   "props": [
     { "id": "casket", "type": "casket", "on": "desk" },
-    { "id": "book", "type": "book", "holder": "laozhou", "hand": "L" }
+    { "id": "book", "type": "book", "holder": "laozhou", "hand": "L" },
+    { "id": "cup", "type": "cup", "holder": "xiaoman", "in": "pocket" }
   ],
   "beats": [
     { "id": "wide_alone", "note": "全景：她一个人在书桌后", "shot": "wide", "do": [
@@ -67,6 +68,8 @@
     { "id": "walkabout", "note": "走位：桌前、书架、左、中", "shot": "wide", "do": [
       { "who": "laozhou", "act": "walk", "to": "desk_front" },
       { "who": "xiaoman", "act": "walk", "to": "shelf", "sync": "with" },
+      { "who": "xiaoman", "act": "take_out", "prop": "cup" },
+      { "who": "xiaoman", "act": "put_down", "prop": "cup", "on": "shelf" },
       { "who": "xiaoman", "act": "look", "at": "shelf" },
       { "wait": 1.0 },
       { "who": "laozhou", "act": "walk", "to": "center" },

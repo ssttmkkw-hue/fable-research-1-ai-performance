@@ -26,6 +26,7 @@
 - 台面 surfaces（put_down 的 on / 道具初始 on）：`bench`、`ground`
 - 可注视的景物 looks：`sky`、`road_left`、`road_right`、`shop`、`cafe`、`sign`、`bus`、`lamp`、`puddle`、`far_left`、`far_right`
 - 舞台提示 cues：`bus`——一辆公交车从右侧沿背景马路驶来，车头灯扫过雨丝，约 6 秒停稳，随后前门正对 door 标记打开，车内暖光洒到人行道上；`bus_leave`——公交车关门，向左驶离，约 5 秒出画（需先触发 bus，否则无效）；`rain_stop`——雨在约 6 秒内渐停，云开见月；地面仍然湿亮，檐口还在滴水
+- 门洞 portals（exit 的 to：走进去并淡出）：`bus_door`——停稳的公交车前门（上车）
 
 ### `living_room` 夜里的小客厅
 
@@ -45,7 +46,7 @@
 父亲留下的旧书房，雨夜。后墙左半是顶天立地的书架（壁龛里挂着父亲的画像），右半是一扇高窗（雨痕、树影、冷光把窗格投在地板上），最右是通往走廊的房门。舞台中左是一张老书桌，桌上的绿罩黄铜台灯是唯一的室内光源，桌后一把高背椅（chair），右前角一把扶手椅（armchair）。房门平时关着：有人从门进来，先触发 cue door_open（走廊冷光洒进来），再让他从 off_right enter 到 door——站在 door 的人是逆光剪影；从门离开用 exit 到 door。cue lightning 是一次闪电。light 0..1 调台灯亮度（0 = 熄灯，只剩窗光）。翻书桌上的东西站在 desk（桌后、面向观众），和他对峙的人站 desk_side。
 
 - 活动范围：x -3.2..3.15，z -1.75..1（x 向右，z 朝观众；单位米）
-- 站位标记 marks：`center`[0.4,-0.2]、`left`[-1.5,0.42]、`right`[1.3,-0.3]、`far_left`[-2.7,-0.25]、`far_right`[2.45,-0.45]、`off_left`[-5.4,0.3]、`off_right`[3,-3.3]、`front`[0.2,0.8]、`back`[0.35,-1.5]、`desk`[-1.1,-1]、`desk_front`[-0.95,0.3]、`desk_side`[0.12,-0.62]、`chair`[-1.6,-0.99]、`door`[2.72,-1.72]、`window`[1.2,-1.55]、`shelf`[-2.75,-1.55]、`armchair`[2.79,1.24]、`rug`[0.6,0.35]
+- 站位标记 marks：`center`[0.4,-0.2]、`left`[-1.5,0.42]、`right`[1.3,-0.3]、`far_left`[-2.7,-0.25]、`far_right`[2.45,-0.45]、`off_left`[-5.4,0.3]、`off_right`[3,-3.3]、`front`[0.2,0.8]、`back`[0.35,-1.5]、`desk`[-1.1,-1]、`desk_front`[-0.95,0.3]、`desk_side`[0.12,-0.62]、`chair`[-1.6,-0.99]、`door`[2.72,-1.72]、`window`[1.2,-1.55]、`shelf`[-2.75,-1.55]、`armchair`[2.99,1.34]、`rug`[0.6,0.35]
 - 可坐 seats：`chair`（座位点：`chair`）；`armchair`（座位点：`armchair`）
 - 台面 surfaces（put_down 的 on / 道具初始 on）：`desk`、`shelf`、`ground`
 - 可注视的景物 looks：`window`、`door`、`lamp`、`shelf`、`desk`、`ceiling`、`portrait`、`chair`、`armchair`、`floor`、`hall`
@@ -75,7 +76,7 @@
 
 ## 手势 gesture.name
 
-`nod`、`shake`、`tilt`、`sigh`、`deep_breath`、`shrug`、`bow`、`wave`、`point`、`point_self`、`rub_hands`、`breathe_on_hands`、`scratch_head`、`hand_on_chest`、`cover_mouth`、`wipe_eye`、`facepalm`、`think`、`clench`、`shiver`、`laugh`、`chuckle`、`startle`、`lean_in`、`lean_back`、`peek`、`look_around`、`check_watch`、`cross_arms`、`hands_on_hips`、`hands_behind`、`hands_in_pockets`、`relax`、`hang_head`、`straighten`、`slump`、`puff_chest`、`clap`、`jump`、`cheer`、`stomp`、`beckon`、`stop_hand`、`hide_face`、`hug_self`、`fidget`、`crouch`、`rise`、`yawn`、`stretch`、`drink`、`eat`、`sneeze`、`raise`、`lower`、`swing`、`cover_head`、`duck`、`peek_over`、`pop_up`、`demand`、`listen`、`freeze`、`tremble`
+`nod`、`shake`、`tilt`、`sigh`、`deep_breath`、`shrug`、`bow`、`wave`、`point`、`point_self`、`rub_hands`、`breathe_on_hands`、`scratch_head`、`hand_on_chest`、`cover_mouth`、`wipe_eye`、`facepalm`、`think`、`clench`、`shiver`、`laugh`、`chuckle`、`startle`、`lean_in`、`lean_back`、`peek`、`look_around`、`check_watch`、`cross_arms`、`hands_on_hips`、`hands_behind`、`hands_in_pockets`、`relax`、`hang_head`、`straighten`、`slump`、`puff_chest`、`clap`、`jump`、`cheer`、`stomp`、`beckon`、`stop_hand`、`hide_face`、`clutch`、`hug_self`、`fidget`、`crouch`、`rise`、`yawn`、`stretch`、`drink`、`eat`、`sneeze`、`raise`、`lower`、`swing`、`cover_head`、`duck`、`peek_over`、`pop_up`、`demand`、`listen`、`freeze`、`tremble`
 
 ## 情绪 emo
 

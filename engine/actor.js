@@ -158,8 +158,10 @@ export class Actor {
     const walking = pa.moving ? clamp(pa.speed / 0.45) : 0;
     const D = seg ? pa.dist - seg.c0 : 0, Dseg = seg ? seg.cd : 0; // 相位按整条折线（chain）算，拐弯不重起
     const footAt = (phi, sign) => {
-      const sx = pa.x + fr.r[0] * sign * b.stance, sz = pa.z + fr.r[2] * sign * b.stance;
-      if (!seg) return { p: [sx, 0, sz], heel: 0 };
+      if (!seg) return { p: [pa.x + fr.r[0] * sign * b.stance, 0, pa.z + fr.r[2] * sign * b.stance], heel: 0 };
+      // "站定"的脚位钉在这趟路的起点 / 终点（世界坐标），而不是跟着身体滑：起步时脚留在原地，收步时脚先到位
+      const A0 = this.path.pointAt(seg.c0), A1 = this.path.pointAt(seg.c0 + Dseg), aw = smooth(clamp((D / (Dseg || 1) - 0.35) / 0.3));
+      const sx = lerp(A0.x, A1.x, aw) + fr.r[0] * sign * b.stance, sz = lerp(A0.z, A1.z, aw) + fr.r[2] * sign * b.stance;
       const c = D / Lc + phi; const n = Math.floor(c), u = c - n;
       const plant = (k) => clamp((k - phi + 0.7) * Lc, 0, Dseg);
       const swingEnd = gm.run ? 0.55 : 0.4;
@@ -169,10 +171,12 @@ export class Actor {
       const q = this.path.pointAt(seg.c0 + d);
       const dirx = q.dir[0], dirz = q.dir[1]; const nx = -dirz, nz = dirx; // 用落脚点所在那一段的方向（拐弯时已落地的脚不跟着身体转）
       let rx = fr.r[0], rz = fr.r[2];
-      { const sgn = !q.kf || (nx * fr.r[0] + nz * fr.r[2]) >= 0 ? 1 : -1; /* 面朝行进方向时左右脚固定在路线两侧：急拐弯身体转过 90° 也不换边 */ rx = lerp(fr.r[0], nx * sgn, walking); rz = lerp(fr.r[2], nz * sgn, walking); const l = Math.hypot(rx, rz) || 1; rx /= l; rz /= l; }
+      // 面朝行进方向走：左右脚固定在路线两侧（急拐弯身体转过 90° 也不换边）。保持朝向的小步（侧移、后退、边走边转身）：脚跟着身体的左右，不看路线
+      if (!q.kf) { rx = lerp(fr.r[0], nx, walking); rz = lerp(fr.r[2], nz, walking); const l = Math.hypot(rx, rz) || 1; rx /= l; rz /= l; }
       // 起步/收步：速度低时双脚收回到"站定"位置（身体正下方），带一点点抬脚
       const gx = q.x + rx * sign * b.stance, gz = q.z + rz * sign * b.stance;
-      const k = smooth(walking); const off = Math.hypot(gx - sx, gz - sz);
+      const kd = gm.run ? clamp(Math.min(D, Dseg - D) / (0.22 * Lc)) : 1; // 跑：起步太猛，光看速度会让脚一帧之内跳到步态位置，再按已跑出的路程限一道
+      const k = smooth(Math.min(walking, kd)); const off = Math.hypot(gx - sx, gz - sz);
       const settleLift = Math.sin(Math.PI * k) * Math.min(0.035, off * 0.25);
       return { p: [lerp(sx, gx, k), lift * k + settleLift, lerp(sz, gz, k)], heel: heel * k };
     };
@@ -230,7 +234,12 @@ export class Actor {
     if (this._cacheOn) { if (this._cache.size > 64) this._cache.clear(); this._cache.set(t, r); }
     return r;
   }
-  handPos(side, t) { const { sk } = this._reach(t); return side === 'R' ? sk.armR.wr : sk.armL.wr; }
+  // 手的世界坐标。别人的手可以以它为目标（接东西、牵手），所以可能互相引用：嵌套太深就退回"胸前"这个近似点，不让求值打转
+  handPos(side, t) {
+    if ((this._hpDepth || 0) >= 3) { const c = this.approxChest(t); return [c[0], c[1] - 0.05, c[2] + 0.12]; }
+    this._hpDepth = (this._hpDepth || 0) + 1;
+    try { const { sk } = this._reach(t); return side === 'R' ? sk.armR.wr : sk.armL.wr; } finally { this._hpDepth--; }
+  }
   // 只解一只手（自己的另一只手要去够它时用，避免两只手互相依赖）
   handSolo(side, t) {
     const b = this.body; const P = this._bodyPose(t); const sk0 = solve(b, P);
@@ -318,18 +327,18 @@ export class Actor {
     const speed = o.speed ?? 0.95;
     if (o.via && o.via.length) { // 绕行：经过拐点连续走，每到一个拐点身体转向下一段
       const r = this.path.walkVia(t, [...o.via, to], speed, o);
-      r.segs.forEach((sg, i) => { const yaw = Math.atan2(sg.dx, sg.dz); const cur = this.tr.face.last().v; const tgt = cur + wrapPi(yaw - cur); const lead = i ? 0.28 : 0.05; this.tr.face.to(sg.t0 - lead, sg.t0 + (i ? 0.3 : Math.min(0.5, 0.25 + Math.abs(wrapPi(yaw - cur)) * 0.25)), tgt, 'inOut'); });
+      r.segs.forEach((sg, i) => { const yaw = Math.atan2(sg.dx, sg.dz); const cur = this.tr.face.last().v; const tgt = cur + wrapPi(yaw - cur); const lead = i ? 0.28 : 0.05; this.tr.face.to(sg.t0 - lead, sg.t0 + (i ? 0.3 : Math.min(0.78, 0.25 + Math.abs(tgt - this.tr.face.at(sg.t0)) * 0.22)), tgt, 'inOut'); });
       if (o.endFace != null) { const cur = this.tr.face.last().v; const tgt = cur + wrapPi(o.endFace - cur); this.tr.face.to(r.t1 - 0.45, r.t1 + 0.15, tgt, 'inOut'); }
       return r.t1;
     }
     const t1 = this.path.walk(t, to, speed, o);
     if (d < 1e-4) return t;
     const yaw = Math.atan2(dx, dz);
-    if (!o.keepFace && d > 0.25) { const cur = this.tr.face.last().v; const tgt = cur + wrapPi(yaw - cur); this.tr.face.to(t - 0.05, t + Math.min(0.5, 0.25 + Math.abs(wrapPi(yaw - cur)) * 0.25), tgt, 'inOut'); }
+    if (!o.keepFace && d > 0.25) { const cur = this.tr.face.last().v; const tgt = cur + wrapPi(yaw - cur); this.tr.face.to(t - 0.05, t + Math.min(0.78, 0.25 + Math.abs(tgt - this.tr.face.at(t)) * 0.22), tgt, 'inOut'); /* 用此刻真实的朝向算转身用时：前一个转身可能还没转完 */ }
     if (o.endFace != null) { const cur = this.tr.face.last().v; const tgt = cur + wrapPi(o.endFace - cur); this.tr.face.to(t1 - 0.45, t1 + 0.15, tgt, 'inOut'); }
     return t1;
   }
-  turn(t, face, dur = 0.5) { const cur = this.tr.face.last().v; this.tr.face.to(t, t + dur, cur + wrapPi(face - cur), 'inOut'); return t + dur; }
+  turn(t, face, dur = 0.5) { const cur = this.tr.face.last().v; dur = Math.max(dur, Math.abs(cur + wrapPi(face - cur) - this.tr.face.at(t)) / 3.6); /* 转得越多用时越长：半圈至少 0.85 秒，否则脚会在地上拧 */ this.tr.face.to(t, t + dur, cur + wrapPi(face - cur), 'inOut'); return t + dur; }
   // 起立：前倾蓄力 → 起身 → 站直落定
   standUp(t, o = {}) {
     const d = o.dur ?? 1.0; const tr = this.tr;

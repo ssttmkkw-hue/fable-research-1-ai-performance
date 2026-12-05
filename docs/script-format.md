@@ -75,8 +75,9 @@
 - `"delay": 0.5`：在以上基础上再晚 0.5 秒（可以是负数：抢在前一条结束前）。
 - `"t": 2.0`：直接指定从这一拍开始后的第几秒（尽量少用）。
 - `look` / `feel` / `avoid` / `turn` / `drop` / `release` 不"阻塞"：它们发起后，下一条动作马上可以开始。
+  所以紧跟在它们后面的 `{"wait": 1.5}` 是从它们**开始**时起算的；想让人"看完再停一会儿"，把 wait 写长一点。
 - 没有 `who` 的条目是舞台指令：`{"wait": 1.2}` 所有人停顿（沉默是表演的一部分）、`{"cue": "train"}` 触发布景提示、
-  `{"shot": "two:push"}` 在这一刻切镜头、`{"light": 1, "dur": 0.15}` 调灯、`{"sfx": "whistle"}` 音效、`{"music": "warm"}` 配乐标记。
+  `{"shot": "two:push"}` 在这一刻切镜头、`{"light": 1, "dur": 0.15}` 调灯、`{"sfx": "whistle"}` 音效（可加 `who` 表示声音从谁那儿来；脚步、放下、递接、开伞、布景提示自带声音，一般不用写）、`{"music": "warm"}` 配乐标记（配乐按每一拍的 note 和情绪自动生成，这只是额外提示）。
 
 ## 3. 动作（`"act"`）
 
@@ -86,7 +87,7 @@
 
 | act | 参数 | 说明 |
 |---|---|---|
-| `look` | `at`: 演员id / `演员id.handR`·`.handL`·`.feet`·`.chest` / 道具id / 布景 looks 名 / 标记名 / `"down"` `"up"` `"left"` `"right"` `"far"` `"away"` `"audience"` `"hands"`；`manner`: `normal`·`glance`（瞥一眼就回来）·`sneak`（只动眼睛偷看）·`slow`·`quick`·`stare`；`turn`: true 时连身体一起转 | 眼睛先到，头随后，必要时身体跟。之后一直看着，直到下一次 look/avoid |
+| `look` | `at`: 演员id / `演员id.handR`·`.handL`·`.feet`·`.chest` / 道具id / 布景 looks 名 / 标记名 / `"down"` `"up"` `"left"` `"right"` `"far"` `"away"` `"audience"` `"hands"`；`manner`: `normal`·`glance`（瞥一眼就回来）·`sneak`（只动眼睛偷看）·`slow`·`quick`·`stare`；`turn`: true 时连身体一起转；`hold`: glance 停留的秒数 | 眼睛先到，头随后，必要时身体跟。之后一直看着，直到下一次 look/avoid。看自己手里的东西写 `"hands"` 或那件道具的 id 都可以 |
 | `avoid` | `from`: 演员id | 躲开对方的目光（看地面、偏开头） |
 | `feel` | `emo`: `{ "guilty": 1, "resigned": 0.5 }` 或 `"sad"`；`level`；`speed`: `slow`·`quick` | 情绪改变脸**和**身体姿态（肩、背、头）；是渐变的，会一直保持到下一次 feel |
 | `say` | `text`；`to`: 对谁说；`tone`: `normal`·`soft`·`whisper`·`loud`·`shout`·`hesitant`·`shaky`·`quick`·`cold`；`emo`: 说这句时顺带换的情绪 | 台词要短、口语。`……` 和标点会变成停顿。对方会自动看着说话的人并在句读处给小反应 |
@@ -97,38 +98,38 @@
 |---|---|---|
 | `enter` | `to`: 标记 / `[x,z]` / `"near:演员id"` / `"left_of:id"` `"right_of:id"` `"behind:id"`；`pace`；`facing` | 从画外走进来（cast 的 at 须是 off_left/off_right） |
 | `walk` | 同上 | `pace`: `slow`·`normal`·`brisk`·`run`·`hesitant`（走到一半犹豫一下）·`sneak`·`heavy`·`light`·`old` |
-| `step` | `dir`: `toward`·`away`·`left`·`right`·`back`；`of`: 相对谁；`dist`: 米（默认 0.3） | 小步的靠近/后退——关系变化最常用的写法 |
+| `step` | `dir`: `toward`·`away`·`left`·`right`·`back`；`of`: 相对谁；`dist`: 米（默认 0.3）；`pace` | 小步的靠近/后退——关系变化最常用的写法 |
 | `turn` | `to`: 演员id / `"left"` `"right"` `"front"` `"back"` / `"away"`（配 `from`: 背对某人） | 转身 |
 | `sit` / `stand` | `on`: 座位名或座位点 | |
-| `exit` | `to`: `"off_left"`·`"off_right"` 或布景的门洞名（如 `"train_door"`：走进去并淡出）；`pace` | |
+| `exit` | `to`: `"off_left"`·`"off_right"` 或布景的门洞名（如 `"train_door"`：走进去并淡出）；`pace` | 门洞只有一人宽：两个人先后 `exit` 同一个门，后一个会自动等前一个先进。车/门要先用 `cue` 叫来并等它停稳（它会一直等到你触发离开的 cue） |
 
 ### 手与道具
 
 | act | 参数 | 说明 |
 |---|---|---|
-| `take_out` | `prop`；`hesitate`: 秒；`high` | 从自己口袋掏出，或从容器（盒子等）里取出 |
+| `take_out` | `prop`；`hesitate`: 秒（手已经伸进口袋、停住这么久才掏出来——悬念用）；`high` | 从自己口袋掏出，或从容器（盒子等）里取出 |
 | `pocket` / `hide` | `prop`；hide 的 `where`: `"behind"` | 揣进口袋 / 藏到身后 |
-| `show` | `prop` | 举起来给对方看 |
-| `inspect` | `prop`；`dur` | 拿到眼前细看/读 |
+| `show` | `prop` | 举起来给对方看（保持举着，直到下一个用这只手的动作） |
+| `inspect` | `prop`；`dur`；`both`: false 只用一只手（默认双手捧着） | 拿到眼前细看/读。藏在身后的东西会先拿到身前 |
 | `offer` | `prop`；`to`；`manner`: `slow`·`quick` | 递出去并**保持**，等对方来拿 |
-| `take` | `prop`；`hesitate`；`manner`: `slow`·`snatch` | 从对方手里/递出的手上/桌上/地上拿。够不着会自动上前 |
+| `take` | `prop`；`hesitate`: 手伸到一半停住的秒数；`manner`: `slow`·`snatch` | 从对方手里/递出的手上/桌上/地上拿。够不着会自动上前。对方没递、你直接 `snatch` = 抢；对方再 `take` 回去 = 拉扯 |
 | `give` | `prop`；`to` | 递+对方接，一步到位 |
-| `put_down` | `prop`；`on`: 台面名（默认地上） | |
+| `put_down` | `prop`；`on`: 台面名（默认地上）；`toward`: 演员id（放在台面上靠近那个人的一侧） | 矮的台面会自动弯腰 |
 | `pick_up` | `prop` | 走过去拿起（大件如行李箱会拎着） |
 | `open` / `close` | `prop` | 信封、伞、木盒；放在台面上的盒子可以直接伸手打开 |
 | `hold_over` | `prop`；`who2` | 把伞举到对方头顶 |
 | `drop` | `prop` | 失手掉落 |
-| `touch` | `who2`；`part`: `shoulder`·`arm`·`sleeve`·`hand`·`head`；`hold`: 秒；`keep`: true 一直不放 | 拍肩、拉袖子、牵手 |
+| `touch` | `who2`；`part`: `shoulder`·`arm`·`sleeve`·`hand`·`head`；`hold`: 秒；`keep`: true 一直不放 | 拍肩、拉袖子、牵手。够不着会自动上前；`keep` 时手会一直跟着对方，但两人走开超过一臂就该先 `release` |
 | `release` | | 松开 touch/hug |
 | `hug` | `who2`；`hold` | |
-| `gesture` | `name`（见目录）；`hold`；`amount`；`hand`: `L`·`R`；部分手势有 `at` | 见下 |
+| `gesture` | `name`（见目录）；`hold`；`amount`；`times`（点头、摇头、鞠躬等可重复的次数）；`hand`: `L`·`R`；部分手势有 `at` | 见下。单手手势自动用空着的那只手；两只手都占着时会被跳过 |
 
 常用手势：点头 `nod`、摇头 `shake`、歪头 `tilt`、叹气 `sigh`、耸肩 `shrug`、挠头 `scratch_head`、搓手 `rub_hands`、
 哈气暖手 `breathe_on_hands`、探身看 `peek`（配 `at`）、指 `point`（配 `at`）、指自己 `point_self`、捂嘴 `cover_mouth`、抹泪 `wipe_eye`、
 吓一跳 `startle`、僵住 `freeze`、发抖 `tremble`/`shiver`、抱臂 `cross_arms`、叉腰 `hands_on_hips`、背手 `hands_behind`、
 垂头 `hang_head`、挺直 `straighten`、泄气 `slump`、笑 `laugh`/`chuckle`、鼓掌 `clap`、跳 `jump`、跺脚 `stomp`、招手 `wave`/`beckon`、
-"停" `stop_hand`、"给我" `demand`、侧耳听 `listen`、打喷嚏 `sneeze`、蹲下躲藏 `duck`（保持到 `rise` 或 `pop_up`）、
-举起手里的东西 `raise`（保持到 `lower`）、抡下 `swing`、把东西顶在头上 `cover_head`（保持到 `lower`）。
+"停" `stop_hand`、"给我" `demand`、侧耳听 `listen`、打喷嚏 `sneeze`、蹲下躲藏 `duck`（`depth`: 0.4 露出头、0.7 整个人缩到沙发/桌子后面；保持到 `rise` 或 `pop_up`）、蹲着时探出半个头看一眼 `peek_over`、
+把手里的东西抱紧在胸前 `clutch`（`hold` 秒，或 `keep`: true）、举起手里的东西 `raise`（保持到 `lower`）、抡下 `swing`、把东西顶在头上 `cover_head`（保持到 `lower`）。
 保持类手势（cross_arms、hands_behind、hands_in_pockets、hands_on_hips、raise、cover_head）用 `relax` 或 `lower` 结束。
 
 ## 4. 镜头（`shot`）
@@ -148,6 +149,17 @@
 7. **距离就是关系。** 用 `step toward/away`、`turn away`、`touch` 表达靠近与疏远；不要让两个人从头到尾站在原地。
 8. **不要重复通用动作。** 同一个手势全剧不超过两次；不要连续点头、不停挥手。
 9. **结构：** 起因 → 冲突/隐瞒 → 被行为（而不是台词）揭穿 → 沉默与情绪变化 → 明确的反转 → 一个用画面收束的结尾。
+
+## 5.5 导演会替你做的事（不用写，也别对着干）
+
+- **绕行**：走位会自动绕开家具和别的演员；隔着家具去碰/递东西时，会自动绕到对方身边。
+- **不挡人**：不会让一个人停在另一个人的正前方或正后方（观众看会叠在一起）；肩并肩至少隔 0.68 米。
+  想要"躲在某人/某物后面"，用 `"behind:演员id"` 或布景里的专用标记（如 `behind_sofa`）。
+- **借位**：演员的脸不会完全背对观众；注视目标在身后时会侧身回头。**所以不要把人安排在"看的东西在自己正后方"的位置**
+  （例如站在茶几和观众之间去看茶几上的东西）——站到它的侧面。
+- **倾听**：对方说话时会自动看过去、在句读处给小反应。你写的 `look`/`avoid` 优先。
+- **镜头**：不写就自动选；人在走动的长段落用 `wide` 或 `two`，不要用 `close`。
+- **举着的东西**（撑开的伞）递交时会保持举着。
 
 ## 6. 检查与报错
 

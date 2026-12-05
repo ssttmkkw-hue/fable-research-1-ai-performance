@@ -37,7 +37,7 @@
    "id": "ticket2",
    "type": "ticket",
    "holder": "xiaoman",
-   "hidden": "pocket"
+   "in": "pocket"
   },
   {
    "id": "suitcase",

@@ -1,15 +1,22 @@
-<!doctype html><html lang="zh"><meta charset="utf-8"><title>纸上剧场</title>
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>纸上剧场</title>
 <style>
 html,body{margin:0;background:#07091a;color:#cfd6f0;font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei","WenQuanYi Zen Hei",sans-serif;height:100%}
 #wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%}
-canvas{width:min(100vw,calc((100vh - 46px)*16/9));height:auto;aspect-ratio:16/9;display:block;background:#000}
-#ui{display:flex;gap:10px;align-items:center;padding:8px 12px;width:min(100vw,calc((100vh - 46px)*16/9));box-sizing:border-box;font-size:13px}
-#ui input[type=range]{flex:1} button,select{background:#1b2247;color:#dfe6ff;border:1px solid #39447a;border-radius:6px;padding:4px 10px;cursor:pointer;font:inherit}
-body.noui #ui{display:none} body.noui canvas{width:100vw;height:auto}
+#stage{position:relative;width:min(100vw,calc((100vh - 50px)*16/9))}
+canvas{width:100%;height:auto;aspect-ratio:16/9;display:block;background:#000}
+#ui{display:flex;gap:10px;align-items:center;padding:8px 12px;width:min(100vw,calc((100vh - 50px)*16/9));box-sizing:border-box;font-size:13px}
+#ui input[type=range]{flex:1;min-width:60px} button,select{background:#1b2247;color:#dfe6ff;border:1px solid #39447a;border-radius:6px;padding:4px 10px;cursor:pointer;font:inherit}
+#origin{font-size:11px;padding:2px 8px;border-radius:10px;border:1px solid #5b6aa8;color:#aab6e8;white-space:nowrap}
+#origin.model{border-color:#c9a45a;color:#f0d9a0}
+#start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(5,7,20,.55);cursor:pointer;text-align:center}
+#start .big{width:84px;height:84px;border-radius:50%;border:2px solid #e8ecff;display:flex;align-items:center;justify-content:center;font-size:34px;color:#fff;padding-left:6px;box-sizing:border-box}
+#start .t{font-size:26px;letter-spacing:.2em;color:#fff} #start .s{font-size:13px;color:#b9c3ee;max-width:70%}
+body.noui #ui,body.noui #start{display:none} body.noui #stage{width:100vw}
 #log{position:fixed;left:8px;top:8px;font:12px/1.4 monospace;color:#ffb0a0;white-space:pre-wrap;max-width:60vw;pointer-events:none}
 </style>
-<div id="wrap"><canvas id="c" width="1280" height="720"></canvas>
-<div id="ui"><button id="play">▶</button><select id="pick"></select><input id="seek" type="range" min="0" max="1" step="0.01" value="0"><span id="tt">0.0</span>
-<label><input id="subs" type="checkbox" checked>字幕</label><label><input id="snd" type="checkbox" checked>声音</label></div></div>
+<div id="wrap"><div id="stage"><canvas id="c" width="1280" height="720"></canvas>
+<div id="start"><div class="t" id="st"></div><div class="big">▶</div><div class="s" id="ss"></div></div></div>
+<div id="ui"><button id="play" title="空格">▶</button><select id="pick"></select><span id="origin"></span><input id="seek" type="range" min="0" max="1" step="0.01" value="0"><span id="tt">0.0</span>
+<label><input id="subs" type="checkbox" checked>字幕</label><label><input id="snd" type="checkbox" checked>声音</label><button id="full" title="全屏 (F)">⛶</button></div></div>
 <div id="log"></div>
 <script type="module" src="./main.js"></script>

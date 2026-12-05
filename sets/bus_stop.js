@@ -481,6 +481,7 @@ export default {
     sky: [0.5, 6, -6], road_left: [-12, 0.8, -4.6], road_right: [12, 0.8, -4.6], shop: [2.8, 1.6, FZ], cafe: [-4.9, 1.6, FZ],
     sign: [SIGN.x, 1.75, SIGN.z], bus: [DOOR_X, 1.25, BUS.z], lamp: [LAMP.x, LAMP.y, LAMP.z], puddle: [-2.5, 0, 0.74], far_left: [-12, 1.0, 0.2], far_right: [12, 1.0, 0.2],
   },
+  portals: { bus_door: { pos: [-1.05, -2.95], fade: 0.6, needs: 'bus', desc: '停稳的公交车前门（上车）' } },
   cues: {
     bus: '一辆公交车从右侧沿背景马路驶来，车头灯扫过雨丝，约 6 秒停稳，随后前门正对 door 标记打开，车内暖光洒到人行道上',
     bus_leave: '公交车关门，向左驶离，约 5 秒出画（需先触发 bus，否则无效）',

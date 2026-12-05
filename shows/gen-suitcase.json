@@ -1,0 +1,222 @@
+{
+ "title": "一模一样",
+ "subtitle": "雾溪站 · 冬夜",
+ "logline": "站台上有两只一模一样的行李箱。小满以为大叔拎走的是她的那只。",
+ "set": "platform_night",
+ "cast": [
+  {
+   "id": "xiaoman",
+   "look": "xiaoman",
+   "name": "小满",
+   "at": "bench_right",
+   "sit": true,
+   "facing": "front",
+   "mood": { "wait": 0.6, "bored": 0.3 },
+   "attention": "phone"
+  },
+  {
+   "id": "laozhou",
+   "look": "laozhou",
+   "name": "大叔",
+   "at": "off_left",
+   "mood": { "calm": 0.6, "tired": 0.3 }
+  }
+ ],
+ "props": [
+  { "id": "phone", "type": "phone", "holder": "xiaoman", "hand": "R" },
+  { "id": "suitcase1", "type": "suitcase", "at": [1.62, -0.3] },
+  { "id": "suitcase2", "type": "suitcase", "holder": "laozhou", "hand": "R" }
+ ],
+ "beats": [
+  {
+   "id": "wait",
+   "note": "冬夜站台。小满坐在长椅上低头看手机，她的箱子就在脚边",
+   "shot": "wide:push",
+   "do": [
+    { "wait": 1.8 },
+    { "who": "xiaoman", "act": "inspect", "prop": "phone", "dur": 2.2, "both": false },
+    { "who": "xiaoman", "act": "gesture", "name": "shiver" },
+    { "who": "xiaoman", "act": "look", "at": "suitcase1", "manner": "glance", "hold": 0.8 },
+    { "shot": "insert:suitcase1", "sync": "with", "delay": 0.3 },
+    { "wait": 1.3 }
+   ]
+  },
+  {
+   "id": "uncle",
+   "note": "戴帽子的大叔拎着一只一模一样的箱子走来，放在长椅另一头，走到站台尽头张望。她始终没抬头",
+   "shot": "wide",
+   "do": [
+    { "who": "xiaoman", "act": "inspect", "prop": "phone", "dur": 5, "both": false },
+    { "who": "laozhou", "act": "enter", "to": [-0.5, -0.3], "pace": "normal", "sync": "with" },
+    { "who": "laozhou", "act": "put_down", "prop": "suitcase2" },
+    { "shot": "insert:suitcase2", "sync": "with", "delay": 0.6 },
+    { "who": "laozhou", "act": "gesture", "name": "rub_hands", "delay": 0.3 },
+    { "shot": "wide" },
+    { "who": "laozhou", "act": "gesture", "name": "check_watch" },
+    { "who": "laozhou", "act": "look", "at": "far_left" },
+    { "who": "laozhou", "act": "walk", "to": "far_left", "pace": "slow" },
+    { "who": "xiaoman", "act": "gesture", "name": "chuckle", "sync": "mid" },
+    { "who": "laozhou", "act": "look", "at": "tracks", "manner": "slow" }
+   ],
+   "hold": 0.6
+  },
+  {
+   "id": "pickup",
+   "note": "远处一声汽笛。大叔回来拎起自己的箱子往前走；小满一抬头，只看见一个人拎着“她的”箱子走了",
+   "shot": "wide",
+   "do": [
+    { "sfx": "whistle" },
+    { "who": "xiaoman", "act": "inspect", "prop": "phone", "dur": 3.2, "both": false, "sync": "with" },
+    { "who": "laozhou", "act": "look", "at": "far_right", "manner": "quick", "sync": "with", "delay": 0.5 },
+    { "who": "laozhou", "act": "feel", "emo": { "calm": 0.5, "relief": 0.4 } },
+    { "who": "laozhou", "act": "pick_up", "prop": "suitcase2", "delay": 0.4 },
+    { "who": "laozhou", "act": "walk", "to": [-2.1, -0.3], "pace": "slow" },
+    { "who": "xiaoman", "act": "look", "at": "laozhou", "manner": "quick", "sync": "mid" },
+    { "shot": "close:xiaoman", "sync": "with" },
+    { "who": "xiaoman", "act": "look", "at": "suitcase2", "manner": "stare", "delay": 0.5 },
+    { "who": "xiaoman", "act": "feel", "emo": { "surprise": 0.9, "suspicious": 0.5 }, "speed": "quick", "sync": "with" },
+    { "who": "xiaoman", "act": "gesture", "name": "startle", "delay": 0.15 }
+   ],
+   "hold": 0.3
+  },
+  {
+   "id": "chase",
+   "note": "「站住！」她揣起手机冲过去拦他；大叔回头，一脸莫名其妙",
+   "shot": "wide",
+   "do": [
+    { "who": "xiaoman", "act": "say", "text": "站住！", "to": "laozhou", "tone": "shout", "emo": { "angry": 0.8, "determined": 0.4 } },
+    { "who": "xiaoman", "act": "pocket", "prop": "phone", "sync": "with" },
+    { "who": "xiaoman", "act": "stand", "sync": "with", "delay": 0.2 },
+    { "who": "laozhou", "act": "look", "at": "xiaoman", "manner": "quick", "turn": true, "delay": 0.1 },
+    { "who": "laozhou", "act": "feel", "emo": { "confused": 0.7, "surprise": 0.4 }, "speed": "quick" },
+    { "who": "xiaoman", "act": "walk", "to": "right_of:laozhou", "pace": "run" },
+    { "who": "laozhou", "act": "gesture", "name": "point_self", "hand": "L", "hold": 0.7, "sync": "with", "delay": 0.4 }
+   ]
+  },
+  {
+   "id": "tug",
+   "note": "她一把夺过箱子；他抢回来；她又夺过去，死死抱在怀里",
+   "shot": "two",
+   "do": [
+    { "who": "xiaoman", "act": "take", "prop": "suitcase2", "manner": "snatch" },
+    { "who": "laozhou", "act": "feel", "emo": { "surprise": 0.8, "confused": 0.6 }, "speed": "quick", "sync": "with", "delay": 0.4 },
+    { "who": "xiaoman", "act": "say", "text": "还我箱子！", "to": "laozhou", "tone": "loud" },
+    { "who": "laozhou", "act": "say", "text": "哎，这是我的！", "to": "xiaoman", "tone": "quick" },
+    { "who": "laozhou", "act": "take", "prop": "suitcase2", "sync": "with", "delay": 0.3 },
+    { "who": "xiaoman", "act": "feel", "emo": { "angry": 1, "determined": 0.5 }, "speed": "quick" },
+    { "who": "xiaoman", "act": "take", "prop": "suitcase2", "manner": "snatch", "delay": 0.1 },
+    { "who": "xiaoman", "act": "step", "dir": "away", "of": "laozhou", "dist": 0.4, "pace": "brisk" },
+    { "who": "xiaoman", "act": "gesture", "name": "hug_self", "hold": 1.8, "sync": "with", "delay": 0.2 },
+    { "who": "xiaoman", "act": "look", "at": "laozhou", "manner": "stare", "sync": "with" },
+    { "who": "laozhou", "act": "feel", "emo": { "confused": 1 }, "sync": "with", "delay": 0.3 },
+    { "who": "laozhou", "act": "gesture", "name": "tilt", "hold": 0.6, "delay": 0.2 }
+   ],
+   "hold": 0.5
+  },
+  {
+   "id": "point",
+   "note": "大叔挠挠头，往长椅那边一看，抬手一指——她自己的箱子好好地放在原地",
+   "shot": "two:push",
+   "do": [
+    { "who": "laozhou", "act": "gesture", "name": "scratch_head", "hand": "L" },
+    { "who": "laozhou", "act": "look", "at": "suitcase1", "manner": "slow" },
+    { "who": "laozhou", "act": "feel", "emo": { "realize": 0.7, "playful": 0.3 }, "delay": 0.5 },
+    { "who": "laozhou", "act": "gesture", "name": "point", "at": "suitcase1", "hand": "L", "hold": 1.8, "delay": 0.3 },
+    { "who": "laozhou", "act": "say", "text": "你的……在那儿呢。", "to": "xiaoman", "tone": "soft", "sync": "with", "delay": 0.3 },
+    { "who": "xiaoman", "act": "look", "at": "suitcase1", "manner": "slow", "turn": true, "sync": "with", "delay": 0.6 },
+    { "shot": "insert:suitcase1", "delay": 0.7 },
+    { "wait": 1.2 }
+   ],
+   "hold": 0.3
+  },
+  {
+   "id": "freeze",
+   "note": "她僵住了。看看怀里的箱子，看看长椅边的箱子，再偷偷看他一眼",
+   "shot": "close:xiaoman:push",
+   "do": [
+    { "who": "xiaoman", "act": "gesture", "name": "freeze" },
+    { "who": "xiaoman", "act": "feel", "emo": { "realize": 0.9, "surprise": 0.4 }, "speed": "quick", "sync": "with" },
+    { "wait": 0.9 },
+    { "who": "xiaoman", "act": "look", "at": "suitcase2", "manner": "slow" },
+    { "who": "xiaoman", "act": "look", "at": "suitcase1", "manner": "quick", "delay": 0.9 },
+    { "who": "xiaoman", "act": "feel", "emo": { "embarrassed": 1, "guilty": 0.4 }, "speed": "slow", "delay": 0.4 },
+    { "who": "xiaoman", "act": "look", "at": "laozhou", "manner": "sneak", "delay": 0.7 },
+    { "wait": 1.1 }
+   ]
+  },
+  {
+   "id": "sorry",
+   "note": "她像被烫到一样把箱子放下，退开，连连鞠躬；大叔摆摆手，没计较",
+   "shot": "two",
+   "do": [
+    { "who": "xiaoman", "act": "put_down", "prop": "suitcase2" },
+    { "who": "xiaoman", "act": "step", "dir": "away", "of": "laozhou", "dist": 0.3 },
+    { "who": "xiaoman", "act": "gesture", "name": "bow", "times": 2 },
+    { "who": "xiaoman", "act": "say", "text": "对不起！对不起！", "to": "laozhou", "tone": "quick", "sync": "with", "delay": 0.2 },
+    { "who": "laozhou", "act": "feel", "emo": { "warm": 0.7, "playful": 0.4 } },
+    { "who": "laozhou", "act": "gesture", "name": "wave", "hand": "L", "delay": 0.2 },
+    { "who": "laozhou", "act": "say", "text": "没事，没事。", "to": "xiaoman", "tone": "soft", "sync": "with", "delay": 0.2 },
+    { "who": "xiaoman", "act": "gesture", "name": "hide_face", "hold": 1, "delay": 0.2 },
+    { "who": "xiaoman", "act": "avoid", "from": "laozhou" },
+    { "who": "xiaoman", "act": "feel", "emo": { "embarrassed": 0.8, "shy": 0.5 }, "sync": "with" },
+    { "who": "laozhou", "act": "gesture", "name": "chuckle", "delay": 0.3 }
+   ],
+   "hold": 0.6
+  },
+  {
+   "id": "train",
+   "note": "火车进站。大叔拎起自己的箱子；小满快步回到长椅边，拎起她自己的那只",
+   "shot": "wide",
+   "do": [
+    { "cue": "train" },
+    { "who": "laozhou", "act": "look", "at": "train", "delay": 0.8 },
+    { "who": "xiaoman", "act": "look", "at": "train", "delay": 0.3 },
+    { "wait": 1 },
+    { "who": "laozhou", "act": "pick_up", "prop": "suitcase2" },
+    { "who": "xiaoman", "act": "gesture", "name": "bow", "sync": "with" },
+    { "who": "xiaoman", "act": "walk", "to": [1.2, -0.05], "pace": "brisk" },
+    { "who": "laozhou", "act": "walk", "to": [-1.9, -0.8], "pace": "slow", "sync": "with" },
+    { "who": "xiaoman", "act": "pick_up", "prop": "suitcase1" },
+    { "who": "xiaoman", "act": "look", "at": "suitcase1", "sync": "with" },
+    { "who": "xiaoman", "act": "feel", "emo": { "embarrassed": 0.5, "relief": 0.4 }, "sync": "with" },
+    { "who": "xiaoman", "act": "walk", "to": [-0.7, -0.7], "pace": "normal" }
+   ]
+  },
+  {
+   "id": "mimic",
+   "note": "大叔回头，学着她刚才的样子，夸张地把自己的箱子抱紧、往后躲。两个人都笑了",
+   "shot": "two",
+   "do": [
+    { "who": "laozhou", "act": "look", "at": "xiaoman", "turn": true },
+    { "who": "laozhou", "act": "feel", "emo": { "playful": 0.9, "smug": 0.3 } },
+    { "who": "xiaoman", "act": "look", "at": "laozhou", "sync": "with" },
+    { "who": "laozhou", "act": "look", "at": "suitcase1", "manner": "sneak", "delay": 0.5 },
+    { "who": "laozhou", "act": "step", "dir": "away", "of": "xiaoman", "dist": 0.3, "delay": 0.6 },
+    { "who": "laozhou", "act": "gesture", "name": "hug_self", "hold": 2, "sync": "with" },
+    { "who": "laozhou", "act": "look", "at": "xiaoman", "manner": "stare", "sync": "with", "delay": 0.3 },
+    { "who": "laozhou", "act": "say", "text": "这只……是我的。", "to": "xiaoman", "tone": "soft", "sync": "with", "delay": 0.5 },
+    { "who": "xiaoman", "act": "feel", "emo": { "embarrassed": 0.6, "surprise": 0.3 }, "speed": "quick", "sync": "with" },
+    { "who": "xiaoman", "act": "gesture", "name": "cover_mouth", "hold": 0.7 },
+    { "who": "xiaoman", "act": "feel", "emo": { "happy": 0.8, "shy": 0.4 } },
+    { "who": "xiaoman", "act": "gesture", "name": "laugh" },
+    { "who": "laozhou", "act": "gesture", "name": "laugh", "sync": "with", "delay": 0.3 },
+    { "who": "laozhou", "act": "feel", "emo": { "happy": 0.7, "warm": 0.6 }, "sync": "with" }
+   ],
+   "hold": 0.8
+  },
+  {
+   "id": "board",
+   "note": "两人各自拎着自己的箱子，一前一后上车",
+   "shot": "wide",
+   "do": [
+    { "who": "laozhou", "act": "gesture", "name": "nod" },
+    { "who": "xiaoman", "act": "feel", "emo": { "warm": 0.6, "happy": 0.5 }, "sync": "with" },
+    { "who": "laozhou", "act": "exit", "to": "train_door", "pace": "slow" },
+    { "who": "xiaoman", "act": "exit", "to": "train_door", "pace": "slow", "sync": "with", "delay": 1 }
+   ],
+   "hold": 0.6
+  }
+ ],
+ "tail": 2,
+  "origin": {"by": "model-dev", "tier": "大", "rounds": 1, "draft": "第 1 稿（当时检查器因引擎缺陷崩溃；修复引擎后该稿原样通过）", "story": "冬夜的小站站台。小满坐在长椅上等车，脚边放着她的行李箱。她低头看手机的时候，一个戴帽子的大叔走过来，拎起长椅另一头的一只一模一样的行李箱就要走。小满一抬头，以为他偷了自己的箱子，冲上去拦住他、抢箱子，两个人拉扯起来。大叔一脸莫名其妙，指了指长椅——她自己的箱子明明还好好地放在原地。小满僵住了，尴尬到极点，连连鞠躬道歉。大叔摆摆手，没计较。火车进站，两人各自拎起箱子；大叔回头，学着她刚才的样子夸张地把自己的箱子抱紧，两个人都笑了。", "edited": false, "note": "开发期由独立的模型实例生成：它只读到脚本格式文档、资源目录和一个示例，并根据检查器的文字反馈修改；看不到画面，也看不到引擎代码。脚本原样收录，未经人工修改。不是浏览器内的实时调用。"}
+}

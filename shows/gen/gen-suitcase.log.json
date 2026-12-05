@@ -1,0 +1,50 @@
+[
+ {
+  "round": 1,
+  "at": "2026-12-05T13:50:44.607Z",
+  "sha": "6c1379d865",
+  "ok": false,
+  "errors": 1,
+  "warnings": 0,
+  "issues": 0,
+  "advice": 0,
+  "dur": null,
+  "feedback": "检查结果：\n【errors｜脚本无法演出，必须修】\n- 不是合法的 JSON：Maximum call stack size exceeded"
+ },
+ {
+  "round": 2,
+  "at": "2026-12-05T13:51:23.178Z",
+  "sha": "e186115f23",
+  "ok": false,
+  "errors": 1,
+  "warnings": 0,
+  "issues": 0,
+  "advice": 0,
+  "dur": null,
+  "feedback": "检查结果：\n【errors｜脚本无法演出，必须修】\n- 不是合法的 JSON：Maximum call stack size exceeded"
+ },
+ {
+  "round": 3,
+  "at": "2026-12-05T13:55:01.674Z",
+  "sha": "c9a1622cff",
+  "ok": false,
+  "errors": 1,
+  "warnings": 0,
+  "issues": 0,
+  "advice": 0,
+  "dur": null,
+  "feedback": "检查结果：\n【errors｜脚本无法演出，必须修】\n- 不是合法的 JSON：Maximum call stack size exceeded"
+ },
+ {
+  "round": 4,
+  "at": "2026-12-05T14:00:19.802Z",
+  "sha": "a7cbbd3466",
+  "ok": true,
+  "errors": 0,
+  "warnings": 0,
+  "issues": 0,
+  "advice": 0,
+  "dur": 91.1,
+  "feedback": "检查结果：\n编译通过：全长 91.1s，81 个动作，14 个镜头，7 句台词。\n各拍时间：wait 0.6–8.9s · uncle 8.9–19.5s · pickup 19.5–29.7s · chase 29.7–34.0s · grab 34.0–41.8s · reveal 41.8–49.1s · frozen 49.1–54.1s · sorry 54.1–60.8s · arrive 60.8–73.4s · mimic 73.4–82.3s · board 82.3–89.1s\n【notes｜编译器替你做的补救，供参考】\n- xiaoman 在 train_door 前等前一个人先进（+1.6s）\n没有发现问题。"
+ }
+]

@@ -1,0 +1,14 @@
+[
+ {
+  "round": 1,
+  "at": "2026-12-05T13:49:13.917Z",
+  "sha": "6bd153fd10",
+  "ok": true,
+  "errors": 0,
+  "warnings": 0,
+  "issues": 0,
+  "advice": 0,
+  "dur": 81.6,
+  "feedback": "检查结果：\n编译通过：全长 81.6s，75 个动作，14 个镜头，8 句台词。\n各拍时间：wait 0.6–7.9s · plant 7.9–10.4s · ask 10.4–21.4s · pretend 21.4–28.4s · peek 28.4–34.5s · discard 34.5–41.5s · caught 41.5–48.8s · receive 48.8–56.0s · best 56.0–63.8s · bus 63.8–70.1s · board 70.1–73.8s · depart 73.8–79.8s\n没有发现问题。"
+ }
+]

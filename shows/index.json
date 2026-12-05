@@ -1,3 +1,61 @@
 [
-  { "id": "two-tickets", "title": "两张票" }
+ {
+  "id": "two-tickets",
+  "title": "两张票",
+  "genre": "亲情 · 主剧",
+  "origin": "human"
+ },
+ {
+  "id": "umbrella",
+  "title": "一把伞",
+  "genre": "温馨",
+  "origin": "human"
+ },
+ {
+  "id": "surprise",
+  "title": "惊喜",
+  "genre": "喜剧 · 误会",
+  "origin": "human"
+ },
+ {
+  "id": "casket",
+  "title": "木盒",
+  "genre": "冲突 · 悬疑",
+  "origin": "human"
+ },
+ {
+  "id": "gen-flower",
+  "title": "最好看的花",
+  "genre": "温馨 · 祖孙",
+  "origin": "model-dev",
+  "note": "大档模型 · 第 1 稿（一次通过） · 脚本未经人工修改"
+ },
+ {
+  "id": "gen-stranger",
+  "title": "末班车",
+  "genre": "悬疑 · 反转",
+  "origin": "model-dev",
+  "note": "大档模型 · 第 2 稿 · 脚本未经人工修改"
+ },
+ {
+  "id": "gen-suitcase",
+  "title": "一模一样",
+  "genre": "喜剧 · 误会",
+  "origin": "model-dev",
+  "note": "大档模型 · 第 1 稿（当时检查器因引擎缺陷崩溃；修复引擎后该稿原样通过） · 脚本未经人工修改"
+ },
+ {
+  "id": "gen-suitcase-s",
+  "title": "一模一样",
+  "genre": "喜剧 · 误会（同一故事，中档模型）",
+  "origin": "model-dev",
+  "note": "中档模型 · 第 2 稿 · 脚本未经人工修改"
+ },
+ {
+  "id": "gen-suitcase-h",
+  "title": "拎错的箱子",
+  "genre": "喜剧 · 误会（同一故事，小档模型）",
+  "origin": "model-dev",
+  "note": "小档模型 · 第 5 稿（用完 5 次检查时仍有一处转身过快，后由引擎规则修掉，脚本未改） · 脚本未经人工修改"
+ }
 ]

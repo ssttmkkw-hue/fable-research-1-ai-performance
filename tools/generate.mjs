@@ -120,12 +120,19 @@ function fileProvider(opt) {
   return { name: 'file', model: opt.model || null, live: false, async next() { const f = path.join(dir, `draft-${++i}.json`); if (!fs.existsSync(f)) throw new Error(`没有下一稿了（${f}）`); return { text: '```json\n' + fs.readFileSync(f, 'utf8') + '\n```' }; } };
 }
 
+// 解析和检查分开兜底：JSON 写错是模型的问题，检查器自己抛异常不是 —— 两者不能混成一句"不是合法的 JSON"
+const failed = (msg) => ({ ok: false, clean: false, errors: [msg], warnings: [], issues: [], advice: [], notes: [], metrics: {} });
+export function safeReview(parse) {
+  let S; try { S = parse(); } catch (e) { return { S: null, r: failed('不是合法的 JSON：' + String(e.message || e)) }; }
+  try { return { S, r: review(S) }; } catch (e) { return { S, r: { ...failed('检查器内部出错（不是你的脚本格式问题）：' + String(e.message || e) + '。这是系统缺陷；可以先换一种写法绕开最近改动的那一段，并在回复里说明。'), internal: true } }; }
+}
+
 // ---------- 生成循环 ----------
 export async function generate({ story, provider, rounds = 4, onRound = () => {} }) {
   const log = []; let S = null, r = null, user = `故事：\n${story}\n\n请写出演出脚本。`;
   for (let i = 1; i <= rounds; i++) {
-    const out = await provider.next(user); let err = null;
-    try { S = extractJSON(out.text); r = review(S); } catch (e) { err = String(e.message || e); r = { ok: false, clean: false, errors: ['输出不是合法的 JSON：' + err], warnings: [], issues: [], advice: [], notes: [], metrics: {} }; }
+    const out = await provider.next(user);
+    { const sr = safeReview(() => extractJSON(out.text)); if (sr.S) S = sr.S; r = sr.r; }
     const fb = feedbackText(r); log.push({ round: i, model: out.model || provider.model, usage: out.usage || null, ok: r.ok, errors: r.errors.length, warnings: r.warnings.length, issues: r.issues.length, advice: r.advice.length, feedback: fb }); onRound(i, r, fb);
     // 第一稿即使干净也给一次"戏剧性建议"的机会；之后只要能演且没有硬伤就停。
     if (r.clean && (!r.advice.length || i > 1)) break;
@@ -142,7 +149,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (cmd === 'prompt') console.log(systemPrompt());
   else if (cmd === 'check') {
     const f = o._[1]; let r; const raw = fs.readFileSync(f, 'utf8');
-    try { r = review(JSON.parse(raw)); } catch (e) { r = { ok: false, clean: false, errors: ['不是合法的 JSON：' + e.message], warnings: [], issues: [], advice: [], notes: [], metrics: {} }; }
+    r = safeReview(() => JSON.parse(raw)).r;
     const fb = feedbackText(r); console.log(fb);
     if (o.log) { const L = fs.existsSync(o.log) ? JSON.parse(fs.readFileSync(o.log, 'utf8')) : []; L.push({ round: L.length + 1, at: new Date().toISOString(), sha: crypto.createHash('sha1').update(raw).digest('hex').slice(0, 10), ok: r.ok, errors: r.errors.length, warnings: r.warnings.length, issues: r.issues.length, advice: r.advice.length, dur: r.metrics.dur ?? null, feedback: fb }); fs.writeFileSync(o.log, JSON.stringify(L, null, 1)); }
     process.exit(r.clean ? 0 : 1);

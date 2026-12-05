@@ -1,0 +1,62 @@
+[
+ {
+  "round": 1,
+  "at": "2026-12-05T13:48:22.199Z",
+  "sha": "8ac66d3f7c",
+  "ok": true,
+  "errors": 0,
+  "warnings": 1,
+  "issues": 4,
+  "advice": 2,
+  "dur": 61.2,
+  "feedback": "检查结果：\n编译通过：全长 61.2s，39 个动作，8 个镜头，5 句台词。\n各拍时间：wait 0.6–6.1s · stranger 6.1–14.3s · notice 14.3–17.6s · chase 17.6–26.0s · point 26.0–30.8s · apology 30.8–38.2s · train 38.2–46.8s · board 46.8–59.7s\n【warnings｜能演但有问题，应当修】\n- xiaoman 手里没有 suitcase2，无法 offer\n【画面质检｜演出来会穿帮，应当修】\n- 12.87s uncle 头部跳动 5.5 m/s\n- 24.07s uncle 脚滑 2.3 cm/帧\n- 24.13s uncle 脚滑 2.6 cm/帧\n- 24.20s uncle 脚滑 2.3 cm/帧\n【戏剧性建议｜酌情采纳】\n- xiaoman 几乎没有主动的视线动作（2 次）：用\"看哪里\"来演关系\n- uncle 几乎没有主动的视线动作（0 次）：用\"看哪里\"来演关系"
+ },
+ {
+  "round": 2,
+  "at": "2026-12-05T13:48:32.284Z",
+  "sha": "70757e7f4b",
+  "ok": true,
+  "errors": 0,
+  "warnings": 0,
+  "issues": 2,
+  "advice": 2,
+  "dur": 62.1,
+  "feedback": "检查结果：\n编译通过：全长 62.1s，40 个动作，8 个镜头，5 句台词。\n各拍时间：wait 0.6–6.1s · stranger 6.1–14.5s · notice 14.5–17.8s · chase 17.8–24.6s · point 24.6–29.4s · apology 29.4–39.1s · train 39.1–47.7s · board 47.7–60.6s\n【画面质检｜演出来会穿帮，应当修】\n- 32.93s xiaoman 脚滑 2.4 cm/帧\n- 33.00s xiaoman 脚滑 2.3 cm/帧\n【戏剧性建议｜酌情采纳】\n- xiaoman 几乎没有主动的视线动作（2 次）：用\"看哪里\"来演关系\n- uncle 几乎没有主动的视线动作（2 次）：用\"看哪里\"来演关系"
+ },
+ {
+  "round": 3,
+  "at": "2026-12-05T13:48:38.922Z",
+  "sha": "d61614d09d",
+  "ok": true,
+  "errors": 0,
+  "warnings": 0,
+  "issues": 2,
+  "advice": 0,
+  "dur": 62.7,
+  "feedback": "检查结果：\n编译通过：全长 62.7s，42 个动作，8 个镜头，5 句台词。\n各拍时间：wait 0.6–6.1s · stranger 6.1–14.5s · notice 14.5–17.8s · chase 17.8–24.6s · point 24.6–29.4s · apology 29.4–39.7s · train 39.7–48.3s · board 48.3–61.2s\n【画面质检｜演出来会穿帮，应当修】\n- 32.93s xiaoman 脚滑 2.4 cm/帧\n- 33.00s xiaoman 脚滑 2.3 cm/帧"
+ },
+ {
+  "round": 4,
+  "at": "2026-12-05T13:48:45.333Z",
+  "sha": "d871150a47",
+  "ok": true,
+  "errors": 0,
+  "warnings": 0,
+  "issues": 2,
+  "advice": 0,
+  "dur": 63.2,
+  "feedback": "检查结果：\n编译通过：全长 63.2s，43 个动作，8 个镜头，5 句台词。\n各拍时间：wait 0.6–6.1s · stranger 6.1–14.5s · notice 14.5–17.8s · chase 17.8–24.6s · point 24.6–29.4s · apology 29.4–40.1s · train 40.1–48.8s · board 48.8–61.7s\n【画面质检｜演出来会穿帮，应当修】\n- 33.37s xiaoman 脚滑 2.4 cm/帧\n- 33.43s xiaoman 脚滑 2.4 cm/帧"
+ },
+ {
+  "round": 5,
+  "at": "2026-12-05T13:48:51.518Z",
+  "sha": "acdffaf3e1",
+  "ok": true,
+  "errors": 0,
+  "warnings": 0,
+  "issues": 2,
+  "advice": 0,
+  "dur": 60.9,
+  "feedback": "检查结果：\n编译通过：全长 60.9s，41 个动作，8 个镜头，5 句台词。\n各拍时间：wait 0.6–6.1s · stranger 6.1–14.5s · notice 14.5–17.8s · chase 17.8–24.6s · point 24.6–29.4s · apology 29.4–37.9s · train 37.9–46.5s · board 46.5–59.4s\n【画面质检｜演出来会穿帮，应当修】\n- 31.13s xiaoman 脚滑 2.4 cm/帧\n- 31.20s xiaoman 脚滑 2.3 cm/帧"
+ }
+]

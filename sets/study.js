@@ -10,11 +10,11 @@ const LAMP = { x: -0.64, z: -0.5, y: 0.58, s: 0.82 };
 const CHAIR = { x: -1.6, z: -1.24, w: 0.5, seat: 0.34, top: 1.02 };
 const WIN = { x0: 0.68, x1: 1.88, y0: 0.72, y1: 2.3 };
 const DOOR = { x0: 2.36, x1: 3.24, h: 1.86 };
-const ARM = { x: 2.95, z: 0.95, yaw: -0.5, s: 0.84 };
+const ARM = { x: 3.15, z: 1.05, yaw: -0.5, s: 0.84 };
 const SHELF = { x0: -5.4, x1: -0.34 };
 const NICHE = { x0: -2.04, x1: -0.96, y0: 0.84, y1: 2.34 };
 const PORTRAIT = { x: -1.5, y: 1.84, w: 0.44, h: 0.56 };
-const RUG = { x0: -2.5, x1: 1.4, z0: -1.3, z1: 0.9 };
+const RUG = { x0: -2.5, x1: 2.0, z0: -1.3, z1: 0.9 };
 const MOON = { dx: -0.4, dz: 1.0 };     // 窗外冷光的方向：窗上高 y 的一点落在地板 (x + dx·y, WALL_Z + dz·y)
 const HALL_SRC = [3.3, -4.3];             // 走廊灯在地面上的投影点（决定门口那片光的走向）
 
@@ -144,14 +144,14 @@ function drawPortrait(c) {
   c.strokeStyle = 'rgba(200,190,160,0.28)'; c.lineWidth = 0.006; c.beginPath(); c.arc(x - 0.036 * u, y + 0.05 * u, 0.025 * u, 0, TAU); c.moveTo(x + 0.059 * u, y + 0.05 * u); c.arc(x + 0.034 * u, y + 0.05 * u, 0.025 * u, 0, TAU); c.stroke(); // 眼镜
   c.restore();
 }
-function drawShelf(c) {
+function drawShelf(c, xMin, xMax) {
   const { x0, x1 } = SHELF; const top = ROWS[ROWS.length - 1];
   c.fillStyle = '#0b1214'; c.fillRect(x0, 0, x1 - x0, ROOM_H + 0.3);
   // 壁龛：一块素净的深色镶板，挂着父亲的像
   const ng = c.createLinearGradient(0, NICHE.y0, 0, NICHE.y1); ng.addColorStop(0, '#182a2d'); ng.addColorStop(1, '#0f1c20'); c.fillStyle = ng; c.fillRect(NICHE.x0, NICHE.y0, NICHE.x1 - NICHE.x0, NICHE.y1 - NICHE.y0);
   c.fillStyle = 'rgba(0,0,0,0.3)'; c.fillRect(NICHE.x0, NICHE.y1 - 0.12, NICHE.x1 - NICHE.x0, 0.12); c.fillRect(NICHE.x0, NICHE.y0, 0.07, NICHE.y1 - NICHE.y0);
   drawPortrait(c);
-  for (const b of BOOKS) { c.fillStyle = b.c; c.fillRect(b.x, b.y, b.w, b.h); if (b.band) { c.fillStyle = b.band; c.fillRect(b.x, b.y + b.h * 0.74, b.w, 0.012); c.fillRect(b.x, b.y + b.h * 0.16, b.w, 0.007); } else if (!b.flat) { c.fillStyle = 'rgba(0,0,0,0.22)'; c.fillRect(b.x, b.y, 0.005, b.h); } }
+  for (const b of BOOKS) { if (b.x > xMax || b.x + b.w < xMin) continue; c.fillStyle = b.c; c.fillRect(b.x, b.y, b.w, b.h); if (b.band) { c.fillStyle = b.band; c.fillRect(b.x, b.y + b.h * 0.74, b.w, 0.012); c.fillRect(b.x, b.y + b.h * 0.16, b.w, 0.007); } else if (!b.flat) { c.fillStyle = 'rgba(0,0,0,0.22)'; c.fillRect(b.x, b.y, 0.005, b.h); } }
   // 每格顶上的阴影、层板、立柱
   for (let r = 0; r < ROWS.length - 1; r++) { c.fillStyle = 'rgba(0,0,0,0.42)'; c.fillRect(x0, ROWS[r + 1] - 0.1, NICHE.x0 - x0, 0.065); c.fillRect(NICHE.x1, ROWS[r + 1] - 0.1, x1 - NICHE.x1, 0.065); if (ROWS[r] >= NICHE.y1 - 0.01) c.fillRect(NICHE.x0, ROWS[r + 1] - 0.1, NICHE.x1 - NICHE.x0, 0.065); }
   c.fillStyle = '#241912';
@@ -175,6 +175,7 @@ function drawHall(ctx, P, s) {
   const top = P([0, 2.2, HALL_Z]), bot = P([0, 0, HALL_Z]);
   const g = lgrad(ctx, top, bot, [[0, mix('#0b1215', '#c3d6e4', d)], [0.3, mix('#0b1215', '#b2c9db', d)], [0.6, mix('#0b1215', '#88a4be', d)], [0.615, mix('#090e11', '#5f7c98', d)], [1, mix('#070b0d', '#456079', d)]]);
   vbox(ctx, P, x0 - 2, x1 + 2, 0, 3, HALL_Z, g);
+  vbox(ctx, P, x0 + 0.05, x0 + 0.13, 0, 1.8, HALL_Z, mix('#080c0f', '#56708a', d)); vbox(ctx, P, x0 - 2, x1 + 2, 0, 0.1, HALL_Z, mix('#070a0c', '#3b5068', d));
   if (d > 0.01) { const q = P([x0 + 0.5, 1.75, HALL_Z]); const r = 1.3 * q[2]; const rg = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], r); rg.addColorStop(0, rgba('#f4faff', 0.42 * d)); rg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = rg; ctx.fillRect(q[0] - r, q[1] - r, 2 * r, 2 * r); }
   poly(ctx, P, [[x0 - 2, 0, HALL_Z], [x1 + 2, 0, HALL_Z], [x1 + 2, 0, WALL_Z], [x0 - 2, 0, WALL_Z]], lgrad(ctx, bot, P([0, 0, WALL_Z]), [[0, mix('#06090b', '#6f8aa2', d)], [1, mix('#06090b', '#445668', d)]]));
   ctx.restore();
@@ -202,7 +203,7 @@ function drawDoorWall(ctx, P, s, piece) {
   for (const [y0, y1] of [[0.16, 0.8], [0.93, 1.7]]) { const p0 = at(0.14, y0), p1 = at(0.86, y0), p2 = at(0.86, y1), p3 = at(0.14, y1); ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.lineTo(p3[0], p3[1]); ctx.closePath(); ctx.stroke(); }
   const kn = at(0.09, 0.86); ell(ctx, kn[0], kn[1], 0.026 * kn[2] * Math.max(0.3, Math.cos(th)), 0.026 * kn[2], 'rgba(190,150,80,0.75)');
   // 作为布景件单独画时，闪电的那层冷光要自己补上（远景层里是整层一起罩的）
-  if (piece && s.flash > 0.01) onPlane(ctx, P, WALL_Z, (c) => { c.globalCompositeOperation = 'screen'; c.fillStyle = `rgba(150,182,255,${0.3 * s.flash})`; c.beginPath(); c.rect(xl, 0, xr - xl, ROOM_H + 2.5); if (d > 0.3) c.rect(x0, 0, x1 - x0, h); c.fill('evenodd'); });
+  if (piece && s.flash > 0.01) onPlane(ctx, P, WALL_Z, (c) => { c.globalCompositeOperation = 'screen'; c.fillStyle = `rgba(150,182,255,${0.22 * s.flash})`; c.beginPath(); c.rect(xl, 0, xr - xl, ROOM_H + 2.5); if (d > 0.3) c.rect(x0, 0, x1 - x0, h); c.fill('evenodd'); });
 }
 
 // —— 地板 ——
@@ -239,10 +240,10 @@ function drawFloor(ctx, P, t, s, br) {
   ctx.restore();
   // 门口洒进来的走廊冷光
   if (d > 0.01) {
-    const w = DOOR.x1 - DOOR.x0; const xf = DOOR.x1 - w * Math.cos(d * 80 * Math.PI / 180) * 0.999; const zE = 2.6; const u = (zE - WALL_Z) / (WALL_Z - HALL_SRC[1]); const ray = (x) => [x + (x - HALL_SRC[0]) * u, 0, zE];
+    const w = DOOR.x1 - DOOR.x0; const xf = DOOR.x1 - w * Math.cos(d * 80 * Math.PI / 180) * 0.999; const zE = 4.2; const u = (zE - WALL_Z) / (WALL_Z - HALL_SRC[1]); const ray = (x) => [x + (x - HALL_SRC[0]) * u, 0, zE];
     const A = [DOOR.x0, 0, WALL_Z], B = [xf, 0, WALL_Z];
     ctx.save(); ctx.globalCompositeOperation = 'screen';
-    poly(ctx, P, [A, B, ray(xf), ray(DOOR.x0)], lgrad(ctx, P(A), P([1.5, 0, zE]), [[0, rgba('#bcd8f2', 0.6 * d)], [0.3, rgba('#a6c6e6', 0.36 * d)], [1, rgba('#a6c6e6', 0.08 * d)]]));
+    poly(ctx, P, [A, B, ray(xf), ray(DOOR.x0)], lgrad(ctx, P(A), P([1.5, 0, 3.4]), [[0, rgba('#bcd8f2', 0.6 * d)], [0.25, rgba('#a6c6e6', 0.36 * d)], [0.6, rgba('#a6c6e6', 0.14 * d)], [1, 'rgba(166,198,230,0)']]));
     ctx.restore();
   }
 }
@@ -347,7 +348,6 @@ function drawBoxes(ctx, P, s) {
   vbox(ctx, P, x0, x1, 0, h, z, '#2b2119'); vbox(ctx, P, x0 + 0.2, x0 + 0.29, 0, h, z, 'rgba(190,170,130,0.13)');
   poly(ctx, P, [[x0 - 0.02, h, z - 0.4], [x0 + 0.24, h + 0.14, z - 0.48], [x0 + 0.26, h + 0.13, z - 0.44], [x0, h, z - 0.36]], '#241b15'); // 掀开的箱盖
   let y = h; for (const [xa, xb, hh, col] of [[-2.6, -2.3, 0.04, '#2a1c1b'], [-2.57, -2.28, 0.035, '#1c2a2a'], [-2.6, -2.34, 0.04, '#2a2a36']]) { vbox(ctx, P, xa, xb, y, y + hh, z - 0.1, col); y += hh; const a = P([xa, y, z - 0.1]), b = P([xb, y, z - 0.1]); ctx.fillStyle = rgba('#ffc890', 0.2 * k); ctx.fillRect(a[0], a[1] - 1, b[0] - a[0], 1.5); }
-  for (const [xa, hh, col] of [[-2.14, 0.22, '#2b1d1a'], [-2.095, 0.2, '#1d2b33'], [-2.05, 0.23, '#30281c']]) vbox(ctx, P, xa, xa + 0.04, 0, hh, z + 0.02, col);
 }
 
 // 需要和远景一起虚化的布景件：先画到半幅离屏层，再带模糊贴回去
@@ -388,21 +388,21 @@ export default {
     door_open: '房门（右后）向走廊里打开：约 0.4 秒内走廊的冷光洒进来并一直保持，地板上多一道斜长的光；未触发时门关着、门口很暗',
   },
   portals: { door: { pos: [3.0, -3.2], fade: 0.5, needs: 'door_open', desc: '房门（走出书房，进走廊）' } },
-  dof: 1, vignette: 0.66, vignetteColor: '#020507', wide: { x: 0.3, y: 0.9, w: 6.0 },
+  dof: 1, vignette: 0.66, vignetteColor: '#020507', wide: { x: 0.9, y: 0.9, w: 6.0 },
   // 高背椅、书桌、扶手椅（落座点都在障碍之外）
-  obstacles: [{ x0: -1.88, x1: -1.32, z0: -1.48, z1: -1.04 }, { x0: -1.96, x1: -0.34, z0: -0.82, z1: -0.16 }, { x0: 2.52, x1: 3.3, z0: 0.55, z1: 1.15 }],
+  obstacles: [{ x0: -1.88, x1: -1.32, z0: -1.48, z1: -1.04 }, { x0: -1.96, x1: -0.34, z0: -0.82, z1: -0.16 }, { x0: 2.72, x1: 3.5, z0: 0.65, z1: 1.19 }],
   lighting(t, env) {
     const s = state(t, env); const k = s.lampK, f = s.flash, d = s.door;
     const keys = [
       { pos: [LAMP.x, LAMP.y + 0.3, LAMP.z], color: '#ffbd76', rim: '#ffe4b6', radius: 1.75, strength: k },
       { pos: [1.3, 2.0, WALL_Z], color: '#86a9dc', rim: '#cfe0ff', radius: 2.3, strength: 0.42 },
     ];
-    if (d > 0.01) keys.push({ pos: [3.4, 2.3, -3.1], color: '#3a506c', rim: '#e6f1ff', radius: 2.3, strength: 0.85 * d });
+    if (d > 0.01) keys.push({ pos: [3.4, 2.3, -3.1], color: '#7b98bc', rim: '#e6f1ff', radius: 6, reach: 1.15, strength: 0.62 * d }); // 走廊的光：门口最强，斜着扫过半个屋子
     if (f > 0.01) keys.push({ pos: [1.3, 2.3, WALL_Z], color: '#d2e2ff', rim: '#ffffff', radius: 9, strength: 1.7 * f });
     const dim = (1 - clamp(k)) * 0.5;
     const lift = clamp(dim + 0.3 * d);   // 熄灯后眼睛适应了暗处 / 门开后走廊的光抬高了屋里的底子
-    const amb = [mix(mix('#9cb2c0', '#a9bedc', lift), '#eaf1ff', f * 0.9), mix(mix('#667e94', '#6f88b2', lift), '#b4c8ee', f * 0.9), mix(mix('#3f5269', '#465c88', lift), '#7890c0', f * 0.9)];
-    return { amb, ambA: [0.84 - 0.06 * lift, 0.45], keys, fill: { color: '#84a8d8', alpha: 0.3 + 0.12 * lift + 0.3 * f, dir: [-0.1, 1] }, shadow: { color: '#04070b', alpha: 0.42 } };
+    const amb = [mix(mix('#a4b8c6', '#adc1dc', lift), '#eaf1ff', f * 0.9), mix(mix('#6d859c', '#748cb4', lift), '#b4c8ee', f * 0.9), mix(mix('#44586f', '#4a608a', lift), '#7890c0', f * 0.9)];
+    return { amb, ambA: [0.82 - 0.06 * lift, 0.45], keys, fill: { color: '#82ace4', alpha: 0.42 + 0.1 * lift + 0.25 * f, dir: [-0.1, 1] }, shadow: { color: '#04070b', alpha: 0.42 } };
   },
   drawFar(ctx, P, t, env) {
     const { W, H } = env; const s = state(t, env); const br = branchLines(t);
@@ -415,11 +415,10 @@ export default {
     });
     drawHall(ctx, P, s);
     drawFloor(ctx, P, t, s, br);
-    drawDoorWall(ctx, P, s);
-    onPlane(ctx, P, SHELF_Z, drawShelf);
+    { const o = P([0, 0, SHELF_Z]), ex = P([1, 0, SHELF_Z]); const xMax = (W - o[0]) / (ex[0] - o[0]) + 0.1; if (xMax > SHELF.x0) onPlane(ctx, P, SHELF_Z, (c) => drawShelf(c, -o[0] / (ex[0] - o[0]) - 0.1, xMax)); } // 门那段墙由布景件来画（见 pieces）
     // 台灯映在书架和墙上的暖光
     if (s.lampK > 0.01) { const q = P([LAMP.x - 0.15, 1.0, SHELF_Z]); const r = 2.3 * q[2]; ctx.save(); ctx.globalCompositeOperation = 'screen'; const g = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], r); g.addColorStop(0, rgba('#ffb46c', 0.32 * s.lampK)); g.addColorStop(0.4, rgba('#e88a4c', 0.13 * s.lampK)); g.addColorStop(1, 'rgba(232,138,76,0)'); ctx.fillStyle = g; ctx.fillRect(q[0] - r, q[1] - r, 2 * r, 2 * r); ctx.restore(); }
-    if (s.flash > 0.01) { ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = `rgba(150,182,255,${0.3 * s.flash})`; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+    if (s.flash > 0.01) { ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = `rgba(150,182,255,${0.22 * s.flash})`; ctx.fillRect(0, 0, W, H); ctx.restore(); }
   },
   pieces(P, t, env) {
     const s = state(t, env);
@@ -447,7 +446,7 @@ export default {
       const g = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], r); g.addColorStop(0, rgba('#ffe6b8', 0.42 * k)); g.addColorStop(0.14, rgba('#ffc98a', 0.2 * k)); g.addColorStop(0.5, rgba('#f0a060', 0.06 * k)); g.addColorStop(1, 'rgba(240,160,96,0)');
       ctx.fillStyle = g; ctx.fillRect(q[0] - r, q[1] - r, 2 * r, 2 * r); ctx.restore();
     }
-    if (s.flash > 0.01) { ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = `rgba(165,195,255,${0.17 * s.flash})`; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+    if (s.flash > 0.01) { ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = `rgba(165,195,255,${0.1 * s.flash})`; ctx.fillRect(0, 0, W, H); ctx.restore(); }
     const fog = ctx.createLinearGradient(0, 0, 0, H); fog.addColorStop(0, 'rgba(3,6,9,0.42)'); fog.addColorStop(0.4, 'rgba(3,6,9,0)'); fog.addColorStop(0.72, 'rgba(3,6,9,0)'); fog.addColorStop(1, 'rgba(3,5,8,0.5)');
     ctx.fillStyle = fog; ctx.fillRect(0, 0, W, H);
   },

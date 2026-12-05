@@ -100,6 +100,7 @@ function capPoly(cx, cy, R, hf, lon, lat, alpha, rad = 1, n = 32) {
   // 部分可见：取可见弧，再沿头的边缘（limb）闭合
   let start = 0; for (let i = 0; i < n; i++) if (raw[i][2] >= 0 && raw[(i + n - 1) % n][2] < 0) { start = i; break; }
   const vis = []; for (let k = 0; k < n; k++) { const w = raw[(start + k) % n]; if (w[2] < 0) break; vis.push(w); }
+  if (vis.length < 2) return null; // 只有一个采样点露出边缘：算不出弧的方向（否则会沿整圈边缘闭合，把整个头刷成这一片的颜色）
   const pts = vis.map((w) => S(w[0], -w[1]));
   const aEnd = Math.atan2(-vis[vis.length - 1][1], vis[vis.length - 1][0]), aBeg = Math.atan2(-vis[0][1], vis[0][0]);
   // 中心可见：沿边缘走"包含球冠中心方向"的那一段；中心不可见：同样经过中心在屏幕上的方向（短弧）

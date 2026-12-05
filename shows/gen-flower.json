@@ -1,0 +1,218 @@
+{
+ "title": "最好看的花",
+ "subtitle": "雨夜 · 公交站",
+ "logline": "豆豆用零花钱给奶奶买了一朵花，却被雨打蔫了，他藏在身后不敢拿出来。奶奶假装没看见，其实一直用余光看着。",
+ "set": "bus_stop_rain",
+ "cast": [
+  {
+   "id": "nainai",
+   "look": "nainai",
+   "name": "奶奶",
+   "at": "shelter",
+   "facing": "right_front",
+   "mood": { "calm": 0.6, "wait": 0.4 },
+   "attention": "road_right"
+  },
+  {
+   "id": "dou",
+   "look": "dou",
+   "name": "豆豆",
+   "at": [0.15, -0.5],
+   "facing": "nainai",
+   "mood": { "nervous": 0.5, "shy": 0.4 },
+   "attention": "down"
+  }
+ ],
+ "props": [
+  { "id": "flower", "type": "flower", "holder": "dou", "hand": "R", "hidden": "behind" }
+ ],
+ "beats": [
+  {
+   "id": "wait",
+   "note": "雨夜，祖孙俩在候车亭下等车。奶奶望着来车的方向，豆豆一只手背在身后，偷瞄对面的花店",
+   "shot": "wide:push",
+   "do": [
+    { "wait": 2.4 },
+    { "who": "nainai", "act": "gesture", "name": "rub_hands" },
+    { "who": "nainai", "act": "look", "at": "road_right", "manner": "slow" },
+    { "who": "dou", "act": "look", "at": "nainai", "manner": "sneak", "sync": "with", "delay": 0.3 },
+    { "who": "dou", "act": "look", "at": "shop", "manner": "glance", "delay": 0.9 },
+    { "wait": 1.2 }
+   ]
+  },
+  {
+   "id": "plant",
+   "note": "趁奶奶没看他，豆豆低头瞄了一眼背在身后的那朵花——蔫了",
+   "shot": "medium:dou:push",
+   "do": [
+    { "who": "dou", "act": "look", "at": "flower", "manner": "sneak" },
+    { "shot": "insert:flower", "sync": "with", "delay": 0.5 },
+    { "who": "dou", "act": "feel", "emo": { "worry": 0.6, "embarrassed": 0.5 }, "speed": "slow", "sync": "with", "delay": 0.4 },
+    { "wait": 1.5 },
+    { "shot": "medium:dou" },
+    { "who": "dou", "act": "gesture", "name": "fidget" }
+   ],
+   "hold": 0.5
+  },
+  {
+   "id": "ask",
+   "note": "奶奶回过头，发现他背着手，探身去看；豆豆摇头后退",
+   "shot": "two",
+   "do": [
+    { "who": "nainai", "act": "look", "at": "dou", "turn": true },
+    { "who": "dou", "act": "look", "at": "down", "manner": "quick", "sync": "with", "delay": 0.3 },
+    { "who": "nainai", "act": "look", "at": "dou.handR", "delay": 0.7 },
+    { "who": "nainai", "act": "feel", "emo": { "curious": 0.7, "warm": 0.3 } },
+    { "who": "nainai", "act": "gesture", "name": "tilt", "hold": 0.6, "delay": 0.2 },
+    { "who": "nainai", "act": "say", "text": "豆豆，手里藏的什么？", "to": "dou" },
+    { "who": "dou", "act": "feel", "emo": { "nervous": 0.7, "embarrassed": 0.5 }, "speed": "quick" },
+    { "who": "dou", "act": "gesture", "name": "shake", "delay": 0.2 },
+    { "who": "nainai", "act": "step", "dir": "toward", "of": "dou", "dist": 0.3 },
+    { "who": "nainai", "act": "gesture", "name": "peek", "at": "dou.handR", "hold": 0.8, "sync": "with", "delay": 0.4 },
+    { "who": "dou", "act": "step", "dir": "away", "of": "nainai", "dist": 0.35, "pace": "brisk", "sync": "with", "delay": 0.3 },
+    { "who": "dou", "act": "say", "text": "……没什么。", "to": "nainai", "tone": "hesitant", "delay": 0.2 },
+    { "who": "dou", "act": "avoid", "from": "nainai", "sync": "with" }
+   ],
+   "hold": 0.8
+  },
+  {
+   "id": "pretend",
+   "note": "奶奶笑了笑，假装不在意，转过身去看车来没来",
+   "shot": "two",
+   "do": [
+    { "who": "nainai", "act": "look", "at": "dou" },
+    { "who": "nainai", "act": "feel", "emo": { "playful": 0.5, "warm": 0.5 } },
+    { "who": "nainai", "act": "gesture", "name": "chuckle", "delay": 0.3 },
+    { "who": "nainai", "act": "say", "text": "好，奶奶不看。", "to": "dou", "tone": "soft" },
+    { "who": "nainai", "act": "turn", "to": "right", "delay": 0.3 },
+    { "who": "nainai", "act": "look", "at": "road_right", "manner": "slow", "sync": "with" },
+    { "who": "nainai", "act": "step", "dir": "right", "dist": 0.35, "pace": "old", "delay": 0.3 },
+    { "wait": 0.9 }
+   ],
+   "hold": 0.5
+  },
+  {
+   "id": "peek",
+   "note": "豆豆确认奶奶背过身了，把花拿到眼前——花头耷拉着。他泄了气。奶奶只动眼睛，用余光看着",
+   "shot": "medium:dou:push",
+   "do": [
+    { "who": "dou", "act": "look", "at": "nainai", "manner": "sneak" },
+    { "wait": 0.7 },
+    { "who": "dou", "act": "inspect", "prop": "flower", "dur": 2.2, "both": false },
+    { "shot": "insert:flower", "sync": "with", "delay": 0.9 },
+    { "who": "dou", "act": "feel", "emo": { "sad": 0.7, "embarrassed": 0.5 }, "speed": "slow", "sync": "with", "delay": 0.3 },
+    { "shot": "two" },
+    { "who": "nainai", "act": "look", "at": "dou", "manner": "sneak" },
+    { "who": "dou", "act": "gesture", "name": "slump", "sync": "with", "delay": 0.2 },
+    { "who": "nainai", "act": "feel", "emo": { "realize": 0.5, "moved": 0.5 }, "speed": "slow", "sync": "with", "delay": 0.5 },
+    { "wait": 0.9 }
+   ],
+   "hold": 0.6
+  },
+  {
+   "id": "discard",
+   "note": "他背过身走开两步，举起花要扔进水洼——奶奶一把拉住他的胳膊",
+   "shot": "two",
+   "do": [
+    { "who": "dou", "act": "feel", "emo": { "resigned": 0.7, "sad": 0.5 } },
+    { "who": "dou", "act": "turn", "to": "away", "from": "nainai" },
+    { "who": "dou", "act": "step", "dir": "away", "of": "nainai", "dist": 0.4, "pace": "heavy" },
+    { "who": "dou", "act": "look", "at": "puddle", "sync": "with", "delay": 0.3 },
+    { "who": "dou", "act": "gesture", "name": "raise", "hand": "R", "delay": 0.3 },
+    { "who": "nainai", "act": "look", "at": "dou", "manner": "quick", "turn": true, "sync": "with", "delay": 0.1 },
+    { "who": "nainai", "act": "say", "text": "哎——别扔。", "to": "dou", "tone": "quick", "sync": "with", "delay": 0.2 },
+    { "who": "nainai", "act": "walk", "to": "right_of:dou", "pace": "brisk", "sync": "with", "delay": 0.1 },
+    { "who": "nainai", "act": "touch", "who2": "dou", "part": "arm", "hold": 2.2 },
+    { "who": "dou", "act": "gesture", "name": "freeze", "sync": "with", "delay": 0.4 }
+   ],
+   "hold": 0.7
+  },
+  {
+   "id": "caught",
+   "note": "豆豆慢慢放下手，转回来，不敢看奶奶：「给你买的……蔫了。」",
+   "shot": "two:push",
+   "do": [
+    { "who": "dou", "act": "gesture", "name": "lower" },
+    { "who": "dou", "act": "turn", "to": "nainai" },
+    { "who": "dou", "act": "look", "at": "nainai", "manner": "slow", "sync": "with" },
+    { "who": "dou", "act": "feel", "emo": { "embarrassed": 0.8, "guilty": 0.4 }, "sync": "with" },
+    { "who": "nainai", "act": "look", "at": "flower", "delay": 0.5 },
+    { "who": "nainai", "act": "feel", "emo": { "moved": 0.6, "warm": 0.6 }, "speed": "slow" },
+    { "who": "dou", "act": "say", "text": "给你买的……蔫了。", "to": "nainai", "tone": "hesitant", "delay": 0.4 },
+    { "who": "dou", "act": "gesture", "name": "hang_head", "delay": 0.2 },
+    { "wait": 1.1 }
+   ],
+   "hold": 0.6
+  },
+  {
+   "id": "receive",
+   "note": "奶奶不说话，慢慢把花接过来，双手捧到眼前，认认真真地看",
+   "shot": "two",
+   "do": [
+    { "who": "nainai", "act": "take", "prop": "flower", "hesitate": 0.5, "manner": "slow" },
+    { "who": "dou", "act": "look", "at": "flower", "manner": "slow", "sync": "with", "delay": 1.0 },
+    { "shot": "close:nainai:push" },
+    { "who": "nainai", "act": "inspect", "prop": "flower", "dur": 2.6 },
+    { "who": "nainai", "act": "feel", "emo": { "moved": 0.8, "love": 0.6 }, "speed": "slow", "sync": "with", "delay": 0.4 },
+    { "wait": 0.8 }
+   ],
+   "hold": 0.5
+  },
+  {
+   "id": "best",
+   "note": "「奶奶收到过最好看的花。」豆豆抬起头，不敢相信，然后笑了。远处车灯扫过雨丝",
+   "shot": "two",
+   "do": [
+    { "who": "nainai", "act": "look", "at": "dou", "manner": "slow" },
+    { "who": "nainai", "act": "say", "text": "奶奶收到过最好看的花。", "to": "dou", "tone": "soft", "emo": { "love": 0.7, "happy": 0.5 }, "delay": 0.3 },
+    { "cue": "bus", "sync": "with", "delay": 0.6 },
+    { "who": "dou", "act": "look", "at": "nainai", "manner": "slow", "sync": "with", "delay": 0.9 },
+    { "who": "dou", "act": "feel", "emo": { "surprise": 0.6, "shy": 0.4 }, "speed": "quick" },
+    { "who": "dou", "act": "say", "text": "……真的？", "to": "nainai", "tone": "soft", "delay": 0.3 },
+    { "who": "nainai", "act": "gesture", "name": "nod", "delay": 0.2 },
+    { "who": "dou", "act": "feel", "emo": { "happy": 0.8, "proud": 0.4, "shy": 0.3 } },
+    { "who": "dou", "act": "gesture", "name": "jump", "delay": 0.3 },
+    { "who": "dou", "act": "step", "dir": "toward", "of": "nainai", "dist": 0.25, "pace": "light" }
+   ],
+   "hold": 0.6
+  },
+  {
+   "id": "bus",
+   "note": "车到了。奶奶一手捧花，一手牵起豆豆，两人走向车门",
+   "shot": "wide",
+   "do": [
+    { "who": "nainai", "act": "look", "at": "bus", "manner": "glance" },
+    { "who": "dou", "act": "look", "at": "bus", "sync": "with", "delay": 0.2 },
+    { "who": "nainai", "act": "say", "text": "车来了，回家。", "to": "dou", "tone": "soft", "delay": 0.4 },
+    { "who": "nainai", "act": "touch", "who2": "dou", "part": "hand", "keep": true },
+    { "who": "dou", "act": "look", "at": "nainai", "sync": "with", "delay": 0.4 },
+    { "who": "dou", "act": "feel", "emo": { "happy": 0.6, "warm": 0.6 }, "sync": "with" },
+    { "who": "dou", "act": "walk", "to": [-1.3, -1.4], "pace": "slow", "delay": 0.3 },
+    { "who": "nainai", "act": "walk", "to": [-0.6, -1.4], "pace": "old", "sync": "with" },
+    { "who": "nainai", "act": "look", "at": "flower", "manner": "glance", "sync": "mid" }
+   ],
+   "hold": 0.4
+  },
+  {
+   "id": "board",
+   "note": "祖孙俩牵着手上车",
+   "shot": "wide",
+   "do": [
+    { "who": "dou", "act": "exit", "to": "bus_door", "pace": "slow" },
+    { "who": "nainai", "act": "exit", "to": "bus_door", "pace": "old", "sync": "with", "delay": 0.5 }
+   ],
+   "hold": 0.4
+  },
+  {
+   "id": "depart",
+   "note": "公交车关门开走，空了的候车亭还在滴雨",
+   "shot": "wide:pull",
+   "do": [
+    { "cue": "bus_leave" },
+    { "wait": 5.6 }
+   ]
+  }
+ ],
+ "tail": 1.8,
+  "origin": {"by": "model-dev", "tier": "大", "rounds": 1, "draft": "第 1 稿（一次通过）", "story": "雨夜的公交站。奶奶带着小孙子豆豆等车。豆豆一直把一只手背在身后，奶奶问他藏了什么，他摇头不说。其实他用攒的零花钱给奶奶买了一朵花，可是路上被雨打蔫了，他觉得拿不出手。奶奶假装不在意，转过身去看车来没来——豆豆趁机偷偷看了看那朵蔫掉的花，更泄气了，想把它扔掉。奶奶其实一直用余光看着，拦住了他，把花接过来，认认真真地捧在手里，说这是她收到过最好看的花。车来了，祖孙俩牵着手上车。", "edited": false, "note": "开发期由独立的模型实例生成：它只读到脚本格式文档、资源目录和一个示例，并根据检查器的文字反馈修改；看不到画面，也看不到引擎代码。脚本原样收录，未经人工修改。不是浏览器内的实时调用。"}
+}

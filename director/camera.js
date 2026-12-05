@@ -3,6 +3,7 @@
 // 景别写法："wide" | "full" | "two" | "medium:小满id" | "close:id" | "insert:道具id"，可加 ":push" / ":pull" / ":follow" / ":static"
 import { Track } from '../engine/tracks.js';
 import { DEG, clamp, lerp, wrapPi } from '../engine/math.js';
+import { PROPS } from '../engine/props.js';
 
 export function parseShot(spec) {
   if (!spec) return null; if (typeof spec === 'object') return { type: spec.type || 'two', on: spec.on ? [].concat(spec.on) : null, move: spec.move || null, w: spec.w, dx: spec.dx, dy: spec.dy, trans: spec.trans, dur: spec.dur };
@@ -40,6 +41,10 @@ function frameAt(C, sh, t) {
       if (need <= maxShift) f.x -= Math.sign(d || 1) * need;
       else { const sx = heads[0][0]; f.x = (sx + oh[0]) / 2; f.w = Math.max(f.w, Math.abs(oh[0] - sx) + 1.15); f.y = Math.max(heads[0][1], oh[1]) - 0.12; } }
   }
+  // 画面里有人撑着伞：给伞面留出头顶空间（伞是这场戏的一部分，不能被画框切掉）
+  if (sh.type !== 'wide' && sh.type !== 'low' && !sh.w) for (const pid in C.props) { const inst = C.props[pid]; if (!PROPS[inst.type] || !PROPS[inst.type].top) continue; const q = inst.at(t); const o = q.owner;
+    if (!o || o.kind !== 'hand' || !ids.includes(o.actor) || q.vis < 0.5 || (inst.state.at(t).open ?? 1) < 0.5) continue;
+    const need = q.p[1] + 0.76 - (f.y + f.w * 0.27); if (need > 0) { const k = Math.min(need, 0.45); f.y += k * 0.55; f.w += k * 1.7; } }
   if (sh.w) f.w = sh.w; f.x += sh.dx || 0; f.y += sh.dy || 0;
   return f;
 }

@@ -45,7 +45,7 @@ export function qaShow(S) {
     // 演员之间的最小间距（拥抱除外）
     for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) { const a = st[ids[i]], b = st[ids[j]]; if (a.on < 0.99 || b.on < 0.99 || offStage(a) || offStage(b)) continue; const d = Math.hypot(a.P.x - b.P.x, a.P.z - b.P.z); if (d < minGap) minGap = d; if (d < 0.2) issue(t, `${ids[i]} 与 ${ids[j]} 重叠（相距 ${d.toFixed(2)} m）`); }
     // 画面上的遮挡：前面的人的头盖住了后面的人的脸（拥抱/贴身接触除外）
-    for (let i = 0; i < ids.length; i++) for (let j = 0; j < ids.length; j++) { if (i === j) continue; const f = st[ids[i]], k = st[ids[j]]; if (f.on < 0.99 || k.on < 0.99 || offStage(f) || offStage(k)) continue; if (f.sk.head[2] <= k.sk.head[2] + 0.12) continue;
+    for (let i = 0; i < ids.length; i++) for (let j = 0; j < ids.length; j++) { if (i === j) continue; const f = st[ids[i]], k = st[ids[j]]; if (f.on < 0.99 || k.on < 0.99 || offStage(f) || offStage(k)) continue; if (f.sk.head[2] <= k.sk.head[2] + 0.12) continue; if (k.sk.headFr.f[2] < -0.15) continue; // 后面那个人本来就背对观众，没有脸可挡
       if (Math.hypot(f.P.x - k.P.x, f.P.z - k.P.z) < 0.45) continue; const hf = P(f.sk.head), hk = P(k.sk.head); const rf = Math.abs(P([f.sk.head[0] + r.actors[ids[i]].body.headR, f.sk.head[1], f.sk.head[2]])[0] - hf[0]), rk = Math.abs(P([k.sk.head[0] + r.actors[ids[j]].body.headR, k.sk.head[1], k.sk.head[2]])[0] - hk[0]);
       if (hk[0] < -rk || hk[0] > W + rk) continue; const key = ids[i] + '>' + ids[j]; if (Math.hypot(hf[0] - hk[0], hf[1] - hk[1]) < rf + rk * 0.25) { occ[key] = (occ[key] || 0) + 1; occFrames++; if (occ[key] === 45) issue(t, `${ids[i]} 的头挡住了 ${ids[j]} 的脸（已持续 1.5 秒）：让其中一个人横向让开`); } else occ[key] = 0; }
     // 道具：连续、且在手里时贴着手

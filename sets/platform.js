@@ -225,7 +225,7 @@ export default {
   lighting(t, env) {
     const k = env.lightK ?? 1; const tr = trainState(env);
     const keys = [{ pos: [LAMP.x - 0.5, 2.3, LAMP.z + 0.6], color: '#ffc58a', rim: '#ffe0b0', radius: 3.4, strength: k }];
-    if (tr) { const pres = clamp(1 - Math.abs(tr.x) / 14); keys.push({ pos: [DOOR_X + tr.x * 0.2, 1.3, -2.5], color: '#ffd29a', rim: '#ffe6bd', radius: 4.2, strength: 0.75 * pres * (0.7 + 0.3 * tr.door) }); }
+    if (tr) { const pres = clamp(1 - Math.abs(tr.x) / 14); keys.push({ pos: [DOOR_X + tr.x * 0.2, 1.3, -2.5], color: '#ffd29a', rim: '#ffe6bd', radius: 4.2, strength: 0.5 * pres * (0.7 + 0.3 * tr.door) }); }
     return { amb: ['#a3aede', '#727fc0', '#4b579c'], ambA: [0.74, 0.5], keys, fill: { color: '#a9b8ee', alpha: 0.35, dir: [0.8, 0.5] }, shadow: { color: '#0a0e2c', alpha: 0.36 } };
   },
   drawFar(ctx, P, t, env) {

@@ -19,7 +19,11 @@ export function drawShow(ctx, show, t, opt = {}) {
   for (const pid in show.props) {
     const inst = show.props[pid]; const r = inst.at(t); if (r.vis < 0.02) continue; const D = PROPS[inst.type]; const o = r.owner;
     if (o && o.kind === 'hand' && poses[o.actor].on <= 0.01) continue; // 拿着它的人已经不在场
-    if (o && o.kind === 'hand') {
+    if (o && o.kind === 'hand' && D.top && (r.state.open ?? 1) > 0.5) {
+      // 撑开的伞：画在撑伞人（以及伞下、伞边的人）身后，伞面不会横切过任何人的脸
+      const me = poses[o.actor]; let z = me.P.z; for (const id of show.order) { const q = poses[id]; if (id === o.actor || q.on < 0.5) continue; if (Math.hypot(q.P.x - me.P.x, q.P.z - me.P.z) < 1.2) z = Math.min(z, q.P.z); }
+      items.push({ z: z - 0.06, draw: (c, P) => { c.save(); c.filter = 'brightness(0.84) saturate(0.92)'; drawProp(c, P, inst.type, r.p, 0, r.state, r.vis * me.on); c.restore(); } }); extras[o.actor].pad = Math.max(extras[o.actor].pad, D.big || 0);
+    } else if (o && o.kind === 'hand') {
       const side = o.side; const sgn = side === 'R' ? 1 : -1;
       extras[o.actor].props.push({ hand: side, under: D.grip.under, top: !!D.top, draw: (c, P, arm) => { const a = P(arm.el), b = P(arm.wr); const ang = Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.PI / 2; const fs = Math.sin(show.actors[o.actor].tr.face.at(t)) >= 0 ? 1 : -1; drawProp(c, P, inst.type, r.p, D.upright ? 0 : ang * D.grip.follow + D.grip.rot * fs, r.state, r.vis); } });
       if (D.big) extras[o.actor].pad = Math.max(extras[o.actor].pad, D.big);
