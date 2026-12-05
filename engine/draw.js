@@ -210,6 +210,80 @@ function drawMouth(ctx, look, f) {
   }
 }
 
+// 脸上的可选细节：法令纹 / 雀斑 / 眼镜（都贴在球面上，跟着头转）
+function drawFaceExtras(ctx, look, face, cx, cy, R, hf, ff, facing) {
+  if (look.smileLines && facing > 0.2) for (const sgn of [-1, 1]) {
+    const st = sticker(ctx, cx, cy, R, ff, sgn * 0.3, -0.5, 1.0, 0.3);
+    if (st.vis > 0.3) { ctx.strokeStyle = rgba(look.lineCol, look.smileLines === true ? 0.3 : look.smileLines); ctx.lineWidth = 0.018; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(sgn * -0.035, -0.12); ctx.quadraticCurveTo(sgn * 0.045, -0.02, sgn * 0.03, 0.1); ctx.stroke(); }
+    unsticker(ctx);
+  }
+  if (look.freckles) for (const sgn of [-1, 1]) {
+    const st = sticker(ctx, cx, cy, R, ff, sgn * 0.5, -0.27, 1.0, 0.3);
+    if (st.vis > 0.2) { ctx.fillStyle = rgba(look.freckles, 0.55 * clamp(st.vis * 2)); for (const [x, y] of [[-0.07, 0], [0, -0.035], [0.07, 0.005], [0.02, 0.04]]) { ctx.beginPath(); ctx.arc(x, y, 0.016, 0, TAU); ctx.fill(); } }
+    unsticker(ctx);
+  }
+  if (look.glasses) {
+    const G = look.glasses, lw = G.lw ?? 0.028; const b0 = ctx._base; const bs = Math.hypot(b0.a, b0.b); const inner = {}, outer = {};
+    for (const sgn of [-1, 1]) {
+      const st = sticker(ctx, cx, cy, R, ff, sgn * look.eye.lon, look.eye.lat + (G.dy || 0), 1.0, 0.36);
+      if (st.vis > 0.16) {
+        ctx.globalAlpha = clamp((st.vis - 0.16) * 6);
+        ctx.beginPath();
+        if (G.square) { const r = Math.min(G.rx, G.ry) * 0.45; ctx.moveTo(-G.rx + r, -G.ry); ctx.arcTo(G.rx, -G.ry, G.rx, G.ry, r); ctx.arcTo(G.rx, G.ry, -G.rx, G.ry, r); ctx.arcTo(-G.rx, G.ry, -G.rx, -G.ry, r); ctx.arcTo(-G.rx, -G.ry, G.rx, -G.ry, r); ctx.closePath(); }
+        else ctx.ellipse(0, 0, G.rx, G.ry, 0, 0, TAU);
+        if (G.lens) { ctx.fillStyle = G.lens; ctx.fill(); }
+        ctx.strokeStyle = G.color; ctx.lineWidth = lw; ctx.stroke();
+        if (G.glint !== false) { ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = lw * 0.7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-G.rx * 0.5, -G.ry * 0.25); ctx.lineTo(-G.rx * 0.2, -G.ry * 0.6); ctx.stroke(); }
+        const m = ctx.getTransform(); const dev = (x, y) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f];
+        inner[sgn] = dev(-sgn * G.rx, 0); outer[sgn] = dev(sgn * G.rx, -G.ry * 0.15);
+        ctx.globalAlpha = 1;
+      }
+      unsticker(ctx);
+    }
+    // 鼻梁与镜腿：直接在设备坐标里连线
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.strokeStyle = G.color; ctx.lineWidth = lw * R * bs; ctx.lineCap = 'round';
+    if (inner[-1] && inner[1]) { const a = inner[-1], b = inner[1]; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 0.05 * R * bs, b[0], b[1]); ctx.stroke(); }
+    for (const sgn of [-1, 1]) if (outer[sgn]) {
+      const e = headDir(hf, sgn * 1.5, look.eye.lat + 0.02).d; if (e[2] < -0.35) continue;
+      const x = cx + e[0] * R * 0.99, y = cy - e[1] * R * 0.99; const q = [b0.a * x + b0.c * y + b0.e, b0.b * x + b0.d * y + b0.f];
+      if ((q[0] - outer[sgn][0]) * sgn * (b0.a >= 0 ? 1 : -1) < 0) continue; // 镜腿只朝外伸
+      ctx.beginPath(); ctx.moveTo(outer[sgn][0], outer[sgn][1]); ctx.lineTo(q[0], q[1]); ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
+// 披在脑后的长发 / 马尾（独立于头的一层：正面时压在躯干后面，背面时盖在头和背上）
+//   H.long: [{f,u,s, d, rx,ry, lag}]  若干椭圆的凸包；f/u/s=相对头心的前/上/左偏移（头半径），d=再垂直向下的距离
+//   H.tail(s): {f,u,s, out, rise, len, w0,w1, lag, tie}  从头后一点伸出、垂下的一束
+function drawHairBack(ctx, look, sk, P, opt) {
+  const H = look.hair; const hp = P(sk.head); const cx = hp[0], cy = hp[1], s = hp[2], R = sk.headR * s; const hf = sk.headFr;
+  const lag = opt.hairLag || [0, 0];
+  paperShadow(ctx, s);
+  if (H.long) {
+    const pts = [];
+    for (const b of H.long) {
+      const o = add(add(mul(hf.f, b.f || 0), mul(hf.u, b.u || 0)), mul(hf.r, -(b.s || 0)));
+      const ex = cx + o[0] * R + lag[0] * (b.lag || 0) * s, ey = cy - o[1] * R + (b.d || 0) * R - lag[1] * (b.lag || 0) * s;
+      for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; pts.push([ex + Math.cos(a) * b.rx * R, ey + Math.sin(a) * b.ry * R]); }
+    }
+    ctx.beginPath(); smoothClosed(ctx, convexHull(pts)); ctx.fillStyle = H.color; ctx.fill();
+  }
+  const tails = H.tails || (H.tail ? [H.tail] : []);
+  for (const T of tails) {
+    const hr = sk.headR; const back = mul(hf.f, -1);
+    const p0 = add(sk.head, mul(add(add(mul(hf.f, T.f), mul(hf.u, T.u)), mul(hf.r, -(T.s || 0))), hr));
+    const p1 = add(p0, mul(add(mul(back, T.out ?? 0.3), mul(hf.u, T.rise ?? 0.1)), hr));
+    const L = (T.len ?? 1) * hr; const lg = (T.lag ?? 1);
+    const p2 = add(p1, [lag[0] * lg * 0.5 + back[0] * 0.1 * hr, -L * 0.5 - lag[1] * lg * 0.3, back[2] * 0.1 * hr]);
+    const p3 = add(p1, [lag[0] * lg + back[0] * 0.06 * hr, -L - lag[1] * lg * 0.5, back[2] * 0.06 * hr]);
+    const w0 = (T.w0 ?? 0.2) * hr, w1 = (T.w1 ?? 0.1) * hr;
+    limb(ctx, [p0, p1, p2, p3], [w0 * 0.85, w0, (w0 + w1) * 0.55, w1], H.color, P);
+    if (T.tie) { const q = P(p1); ctx.beginPath(); ctx.arc(q[0], q[1], w0 * 1.08 * q[2], 0, TAU); ctx.fillStyle = T.tie; ctx.fill(); }
+  }
+  paperShadow(ctx, 0, false);
+}
+
 export function drawHead(ctx, look, sk, P, face, opt = {}) {
   const hp = P(sk.head); const cx = hp[0], cy = hp[1], R = sk.headR * hp[2];
   const hf = sk.headFr; const facing = hf.f[2]; // >0 面向观众
@@ -223,16 +297,26 @@ export function drawHead(ctx, look, sk, P, face, opt = {}) {
   paperShadow(ctx, hp[2]);
   // 后发
   if (H.back) for (const b of H.back) {
-    const o = add(add(mul(hf.f, b.f), mul(hf.u, b.u)), [0, 0, 0]);
+    const o = add(add(mul(hf.f, b.f), mul(hf.u, b.u)), b.s ? mul(hf.r, -b.s) : [0, 0, 0]);
     const lagx = (opt.hairLag ? opt.hairLag[0] : 0) * (b.lag || 0), lagy = (opt.hairLag ? opt.hairLag[1] : 0) * (b.lag || 0);
     ctx.beginPath(); ctx.ellipse(cx + (o[0]) * R + lagx * hp[2], cy - o[1] * R - lagy * hp[2], R * b.rx, R * b.ry, 0, 0, TAU); ctx.fillStyle = H.color; ctx.fill();
   }
+  // 发髻/发团（H.buns）：在头后方的先画（被头挡住，只露出探出去的部分），转到观众这一侧的最后再画
+  const bun2 = (b, behind) => {
+    const o = add(add(mul(hf.f, b.f || 0), mul(hf.u, b.u || 0)), mul(hf.r, -(b.s || 0))); if ((o[2] < 0) !== behind) return;
+    const lx = opt.hairLag ? opt.hairLag[0] * (b.lag || 0) : 0, ly = opt.hairLag ? opt.hairLag[1] * (b.lag || 0) : 0;
+    const bx = cx + o[0] * R + lx * hp[2], by = cy - o[1] * R - ly * hp[2];
+    ctx.beginPath(); ctx.ellipse(bx, by, R * b.r, R * (b.ry ?? b.r), 0, 0, TAU); ctx.fillStyle = b.color || H.color; ctx.fill();
+    if (b.pin) { ctx.save(); paperShadow(ctx, 0, false); ctx.strokeStyle = b.pin; ctx.lineWidth = R * 0.05; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(bx - R * b.r * 1.25, by - R * b.r * 0.15); ctx.lineTo(bx + R * b.r * 1.25, by + R * b.r * 0.15); ctx.stroke(); ctx.restore(); }
+  };
+  if (H.buns) for (const b of H.buns) bun2(b, true);
   // 远侧耳朵
   const ear = (sgn) => {
     const st = sticker(ctx, cx, cy, R, hf, sgn * 1.5, -0.08, 0.97, 0.3);
     // 耳朵平面的可见度：用侧向分量
     ctx.beginPath(); ctx.ellipse(sgn * 0.02, 0, 0.13, 0.17, 0, 0, TAU); ctx.fillStyle = look.skin; ctx.fill();
     ctx.beginPath(); ctx.ellipse(sgn * 0.02, 0.01, 0.06, 0.09, 0, 0, TAU); ctx.fillStyle = look.skinShade; ctx.fill();
+    if (look.earring) { ctx.beginPath(); ctx.arc(sgn * 0.03, 0.2, 0.05, 0, TAU); ctx.fillStyle = look.earring; ctx.fill(); }
     unsticker(ctx); return st;
   };
   const earVis = (sgn) => headDir(hf, sgn * 1.5, -0.08).d[2];
@@ -261,7 +345,9 @@ export function drawHead(ctx, look, sk, P, face, opt = {}) {
     unsticker(ctx);
   }
   // 发际（贴在球面上的刘海）
-  if (H.fringe) for (const fr of H.fringe) fillPoly(ctx, capPoly(cx, cy, R, hf, fr.lon, fr.lat, fr.a, 1.0), H.color);
+  // 胡茬/络腮胡：下半张脸上的一片球冠（alpha 小 = 胡茬的青影）
+  if (look.beard) { const B = look.beard; ctx.globalAlpha = B.alpha ?? 1; fillPoly(ctx, capPoly(cx, cy, R, hf, 0, B.lat ?? -1.2, B.a ?? 0.75, 1.0), B.color); ctx.globalAlpha = 1; }
+  if (H.fringe) for (const fr of H.fringe) fillPoly(ctx, capPoly(cx, cy, R, hf, fr.lon, fr.lat, fr.a, 1.0), fr.color || H.color);
   ctx.restore();
 
   // 五官
@@ -308,6 +394,7 @@ export function drawHead(ctx, look, sk, P, face, opt = {}) {
       ctx.beginPath(); ctx.moveTo(-0.2, 0.02); ctx.quadraticCurveTo(0, -0.02, 0.2, 0.02); ctx.stroke();
       unsticker(ctx);
     }
+    drawFaceExtras(ctx, look, face, cx, cy, R, hf, ff, facing);
   }
   // 近侧耳朵
   for (const sgn of [-1, 1]) if (look.ears && earVis(sgn) > 0.25) ear(sgn);
@@ -338,6 +425,7 @@ export function drawHead(ctx, look, sk, P, face, opt = {}) {
     const lx = opt.hairLag ? opt.hairLag[0] * (b.lag || 0) : 0, ly = opt.hairLag ? opt.hairLag[1] * (b.lag || 0) : 0;
     if (o[2] > -0.9) { ctx.beginPath(); ctx.arc(cx + o[0] * R + lx * hp[2], cy - o[1] * R - ly * hp[2], R * b.r, 0, TAU); ctx.fillStyle = H.color; ctx.fill(); }
   }
+  if (H.buns) for (const b of H.buns) bun2(b, false);
   paperShadow(ctx, 0, false);
   ctx.restore();
 }
@@ -405,6 +493,152 @@ function drawHand(ctx, arm, body, look, P, grip, opt = {}) {
   ctx.restore();
 }
 
+// ---------- 服装的可选部件（都由 look 里的字段开启；不写就不画） ----------
+const mix3w = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+// 肢体从根部起的前 u 段（0..1，按 上段/下段 各占一半）
+function limbCut(a, b, c, W, u) {
+  u = clamp(u);
+  if (u <= 0.5) return { pts: [a, mix3w(a, b, u * 2)], w: [W[0], lerp(W[0], W[1], u * 2)] };
+  return { pts: [a, b, mix3w(b, c, u * 2 - 1)], w: [W[0], W[1], lerp(W[1], W[2], u * 2 - 1)] };
+}
+// 沿肢体的细条纹（look.limbStripe:{color,w,off}）：睡衣、运动服的侧条
+function limbStripes(ctx, pts, k, S, P) {
+  const q = pts.map(P); ctx.strokeStyle = S.color; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = (S.w ?? 0.011) * k * q[0][2];
+  for (const o of S.off ?? [-0.022, 0.022]) { ctx.beginPath(); for (let i = 0; i < q.length; i++) { const a = q[Math.max(0, i - 1)], b = q[Math.min(q.length - 1, i + 1)]; const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; const x = q[i][0] - (dy / l) * o * k * q[i][2], y = q[i][1] + (dx / l) * o * k * q[i][2]; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); }
+}
+// 短袖 / 卷袖（look.sleeveLen<1）与披肩盖住的上臂（look.shawl）
+function armCloth(ctx, arm, k, look, P) {
+  const W = [0.055 * k, 0.047 * k, 0.04 * k]; const col = look.sleeve || look.coat; const L = look.sleeveLen ?? 1;
+  if (L < 1) {
+    limb(ctx, [arm.sh, arm.el, arm.wr], [W[0] * 0.9, W[1] * 0.9, W[2] * 0.92], look.armCol || look.skin, P);
+    const c = limbCut(arm.sh, arm.el, arm.wr, W, L); limb(ctx, c.pts, c.w, col, P);
+    const n = c.pts.length, e = c.pts[n - 1], d = norm(sub(e, c.pts[n - 2])), we = c.w[n - 1] * 1.08;
+    limb(ctx, [addScaled(e, d, -0.022 * k), e], [we, we], look.cuff || look.coatDark, P);
+  } else {
+    limb(ctx, [arm.sh, arm.el, arm.wr], W, col, P);
+    if (look.limbStripe) { paperShadow(ctx, 0, false); limbStripes(ctx, [arm.sh, arm.el, arm.wr], k, look.limbStripe, P); paperShadow(ctx, P(arm.wr)[2]); }
+    const fd = norm(sub(arm.wr, arm.el));
+    limb(ctx, [addScaled(arm.wr, fd, -0.02 * k), addScaled(arm.wr, fd, 0.005 * k)], [0.046 * k, 0.046 * k], look.cuff || look.coatDark, P);
+  }
+  if (look.shawl) { const c = limbCut(arm.sh, arm.el, arm.wr, W, look.shawl.arm ?? 0.42); limb(ctx, c.pts, c.w.map((x) => x * 1.13), look.shawl.color, P); }
+}
+// 短裤 / 裙下的腿（look.pantLen<1：其余露出 look.legCol||skin）与袜子（look.sock:{color,len}）
+function legCloth(ctx, leg, k, look, P) {
+  const W = [0.058 * k, 0.05 * k, 0.04 * k]; const L = look.pantLen ?? 1;
+  if (L >= 1) { limb(ctx, [leg.hip, leg.kn, leg.an], W, look.pants, P); if (look.limbStripe) { paperShadow(ctx, 0, false); limbStripes(ctx, [leg.hip, leg.kn, leg.an], k, look.limbStripe, P); paperShadow(ctx, P(leg.an)[2]); } return; }
+  limb(ctx, [leg.hip, leg.kn, leg.an], [W[0], W[1] * 0.92, W[2] * 0.92], look.legCol || look.skin, P);
+  if (look.sock) { const u = look.sock.len ?? 0.3; limb(ctx, [mix3w(leg.an, leg.kn, u), leg.an], [lerp(W[2], W[1], u) * 0.97, W[2]], look.sock.color, P); }
+  if (L > 0.01) { const c = limbCut(leg.hip, leg.kn, leg.an, W, L); limb(ctx, c.pts, c.w.map((x, i) => (i === c.w.length - 1 ? x * 1.1 : x)), look.pants, P); }
+}
+// 腰部一圈里朝向观众的那半圈（腰带、围裙系带）
+function waistArc(ctx, body, look, sk, P, color, lw, up = 0.4) {
+  const T = look.torso || {}; const c = addScaled(sk.pelvis, sk.s1, body.spine1 * up); const r = sk.fr.r, f = sk.fr.f;
+  const w = body.waistW * (T.waistK ?? 1) * 1.25, d = body.bellyD * (T.bellyK ?? 1) * 1.08;
+  const toCam = norm(sub(P.pos || [c[0], c[1], c[2] + 13], c)); // 相机方向（没有相机位置时按正前方）
+  const ph = Math.atan2(dot(f, toCam) * d, dot(r, toCam) * w);
+  ctx.beginPath();
+  for (let i = 0; i <= 12; i++) { const a = ph - Math.PI / 2 + (i / 12) * Math.PI; const q = P(add(c, add(mul(r, Math.cos(a) * w), mul(f, Math.sin(a) * d)))); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }
+  ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineCap = 'butt'; ctx.stroke();
+}
+// 躯干上的细节（在躯干轮廓的裁剪内画）：条纹 / 内搭（V 领、敞怀）/ 披肩 / 腰带 / 围裙 / 帽绳
+function torsoExtras(ctx, body, look, sk, P, hem, sAt) {
+  const cf = sk.chestFr.f, cr = sk.chestFr.r, ff = sk.fr.f, fr = sk.fr.r, k = body.scale, T = look.torso || {};
+  const vis = cf[2]; const poly = (pts) => { ctx.beginPath(); pts.forEach((w, i) => { const q = P(w); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); ctx.closePath(); };
+  const off = (c, a, x, b, y) => add(c, add(mul(a, x), mul(b, y)));
+  const chestC = addScaled(sk.chest, sk.s2, body.spine2 * 0.25), waistC = addScaled(sk.pelvis, sk.s1, body.spine1 * 0.4);
+  const dC = body.chestD * (T.chestDK ?? 1), dW = body.bellyD * (T.bellyK ?? 1), dH = hem === sk.pelvis ? body.bellyD * (T.hipDK ?? 1) : body.hemD * (T.hemDK ?? 1);
+  const neckF = off(sk.neck, cf, body.chestD * 0.6, sk.s2, -0.012 * k), chestF = addScaled(chestC, cf, dC), waistF = addScaled(waistC, ff, dW), hemF = addScaled(hem, ff, dH);
+  if (look.stripes) {
+    const S = look.stripes, n = S.n ?? 5; const a = P(sk.shC), b = P(hem); const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
+    ctx.strokeStyle = rgba(S.color, S.alpha ?? 1); ctx.lineWidth = (S.w ?? 0.022) * k * sAt; ctx.lineCap = 'butt';
+    if (S.dir === 'v') { // 竖条：以前襟中线为基准等距排开，转身时条纹跟着滑动
+      const c0 = P(chestC), c1 = P(chestF); const o0 = (c1[0] - c0[0]) * nx + (c1[1] - c0[1]) * ny, gap = (S.gap ?? 0.05) * k * sAt;
+      for (let j = -8; j <= 8; j++) { const o = (((o0 + (j + 0.5) * gap) % (17 * gap)) + 17 * gap) % (17 * gap) - 8.5 * gap; ctx.beginPath(); ctx.moveTo(a[0] + nx * o - dx, a[1] + ny * o - dy); ctx.lineTo(b[0] + nx * o + dx, b[1] + ny * o + dy); ctx.stroke(); }
+    } else for (let i = 0; i < n; i++) { const u = (S.from ?? 0.12) + ((S.to ?? 0.95) - (S.from ?? 0.12)) * (i / (n - 1 || 1)); const x = a[0] + dx * u, y = a[1] + dy * u; ctx.beginPath(); ctx.moveTo(x - nx * 400, y - ny * 400); ctx.quadraticCurveTo(x, y + 0.012 * sAt, x + nx * 400, y + ny * 400); ctx.stroke(); }
+  }
+  if (look.inner && vis > -0.2) {
+    const I = look.inner; const tw = (I.top ?? 0.055) * k; ctx.globalAlpha = clamp((vis + 0.2) * 4);
+    const nL = addScaled(neckF, cr, -tw), nR = addScaled(neckF, cr, tw); let edge;
+    if (I.open) {
+      const m = (I.mid ?? 0.03) * k, bt = (I.bot ?? I.mid ?? 0.03) * k;
+      const L = [nL, addScaled(chestF, cr, -m), addScaled(waistF, fr, -m), addScaled(hemF, fr, -bt)], Rr = [nR, addScaled(chestF, cr, m), addScaled(waistF, fr, m), addScaled(hemF, fr, bt)];
+      poly([...L, ...[...Rr].reverse()]); edge = [L, Rr];
+    } else {
+      const dp = I.depth ?? 0.5; const apex = dp <= 0.5 ? mix3w(neckF, chestF, dp * 2) : mix3w(chestF, waistF, dp * 2 - 1);
+      poly([nL, nR, apex]); edge = [[nL, apex], [nR, apex]];
+    }
+    ctx.fillStyle = I.color; ctx.fill();
+    if (I.lapel) { ctx.strokeStyle = I.lapel; ctx.lineWidth = (I.lapelW ?? 0.022) * k * sAt; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; for (const e of edge) { ctx.beginPath(); e.forEach((w, i) => { const q = P(w); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); ctx.stroke(); } }
+    ctx.globalAlpha = 1;
+  }
+  if (look.hood && look.hood.strings && vis > 0.05) {
+    ctx.globalAlpha = clamp(vis * 3); ctx.strokeStyle = look.hood.strings; ctx.lineWidth = 0.011 * k * sAt; ctx.lineCap = 'round';
+    for (const sg of [-1, 1]) { const a = P(off(neckF, cr, sg * 0.028 * k, sk.s2, -0.01 * k)), b = P(off(chestF, cr, sg * 0.036 * k, sk.s2, 0.035 * k)); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+  }
+  if (look.shawl) {
+    const S = look.shawl; const sw = body.shW * 1.6, up = 0.07 * k; const L = off(sk.shC, cr, -sw, sk.s2, up), Rr = off(sk.shC, cr, sw, sk.s2, up);
+    const ln = S.len ?? 0.35; const tri = (sg) => { const apex = ln <= 0.5 ? mix3w(addScaled(chestC, cf, sg * dC), addScaled(waistC, ff, sg * dW), ln * 2) : mix3w(addScaled(waistC, ff, sg * dW), addScaled(hem, ff, sg * dH), ln * 2 - 1); poly([L, Rr, addScaled(apex, cr, 0.02 * k), addScaled(apex, cr, -0.02 * k)]); ctx.fillStyle = S.color; ctx.fill(); if (S.dark) { ctx.strokeStyle = S.dark; ctx.lineWidth = 0.014 * k * sAt; ctx.lineJoin = 'round'; ctx.stroke(); } };
+    if (vis >= 0) { tri(-1); tri(1); } else { tri(1); tri(-1); }
+  }
+  if (look.belt) {
+    const B = look.belt; waistArc(ctx, body, look, sk, P, B.color, (B.w ?? 0.034) * k * sAt, B.up ?? 0.4);
+    if (B.buckle && ff[2] > 0.15) { const q = P(addScaled(addScaled(sk.pelvis, sk.s1, body.spine1 * (B.up ?? 0.4)), ff, dW * 1.02)); const s = k * sAt; ctx.fillStyle = B.buckle; ctx.globalAlpha = clamp(ff[2] * 3); ctx.fillRect(q[0] - 0.021 * s, q[1] - 0.023 * s, 0.042 * s, 0.046 * s); ctx.globalAlpha = 1; }
+  }
+  if (look.apron) {
+    const A = look.apron; const tie = A.tie || A.dark || A.color;
+    waistArc(ctx, body, look, sk, P, tie, 0.02 * k * sAt, 0.42);
+    if (ff[2] < -0.15) { // 背后的蝴蝶结
+      const q = P(addScaled(addScaled(sk.pelvis, sk.s1, body.spine1 * 0.42), ff, -dW * 1.02)); const s = k * sAt; ctx.fillStyle = tie; ctx.globalAlpha = clamp(-ff[2] * 3);
+      for (const sg of [-1, 1]) { ctx.beginPath(); ctx.ellipse(q[0] + sg * 0.03 * s, q[1] - 0.004 * s, 0.032 * s, 0.017 * s, sg * -0.35, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(q[0] + sg * 0.012 * s, q[1] + 0.07 * s); ctx.lineTo(q[0] + sg * 0.034 * s, q[1] + 0.065 * s); ctx.closePath(); ctx.fill(); }
+      ctx.globalAlpha = 1;
+    }
+    if (vis > -0.25) {
+      const bw = (A.bibW ?? 0.07) * k, ww = body.waistW * (T.waistK ?? 1) * (A.w ?? 0.85), hw = (hem === sk.pelvis ? ww : body.hemW * (T.hemK ?? 1)) * (A.w ?? 0.85);
+      const bibC = addScaled(addScaled(sk.chest, sk.s2, body.spine2 * (A.top ?? 0.5)), cf, body.chestD * 0.98); const botF = mix3w(waistF, hemF, A.len ?? 0.93);
+      ctx.globalAlpha = clamp((vis + 0.25) * 4);
+      if (A.bib !== false) { // 挂脖带
+        ctx.strokeStyle = tie; ctx.lineWidth = 0.016 * k * sAt; ctx.lineCap = 'round';
+        for (const sg of [-1, 1]) { const a = P(addScaled(bibC, cr, sg * bw * 0.85)), b = P(off(sk.neck, cr, sg * 0.05 * k, cf, body.chestD * 0.3)); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+      }
+      const pts = A.bib !== false
+        ? [addScaled(bibC, cr, -bw), addScaled(bibC, cr, bw), addScaled(waistF, fr, bw * 1.1), addScaled(waistF, fr, ww), addScaled(botF, fr, hw), addScaled(botF, fr, -hw), addScaled(waistF, fr, -ww), addScaled(waistF, fr, -bw * 1.1)]
+        : [addScaled(waistF, fr, ww), addScaled(botF, fr, hw), addScaled(botF, fr, -hw), addScaled(waistF, fr, -ww)];
+      poly(pts); ctx.fillStyle = A.color; ctx.strokeStyle = A.color; ctx.lineWidth = 0.02 * k * sAt; ctx.lineJoin = 'round'; ctx.stroke(); ctx.fill();
+      if (A.dark) { ctx.strokeStyle = A.dark; ctx.lineWidth = 0.009 * k * sAt; poly(pts); ctx.stroke(); }
+      if (A.pocket) { const pc = mix3w(waistF, botF, 0.42), pw = 0.05 * k, d = norm(sub(botF, waistF)); poly([addScaled(pc, fr, -pw), addScaled(pc, fr, pw), off(pc, fr, pw * 0.9, d, 0.065 * k), off(pc, fr, -pw * 0.9, d, 0.065 * k)]); ctx.fillStyle = A.pocket === true ? (A.dark || A.color) : A.pocket; ctx.fill(); }
+      ctx.globalAlpha = 1;
+    }
+  }
+}
+// 裙子：从胯到裙摆的一个筒（在躯干之前画，上衣压住裙腰）
+function drawSkirt(ctx, body, look, sk, P, sAt) {
+  const S = look.skirt, k = body.scale; const { fr, pelvis, legL, legR } = sk; const pts = [];
+  const ring = (c, w, d, n = 12) => { const o = []; for (let i = 0; i < n; i++) { const a = (i / n) * TAU; o.push(add(c, add(mul(fr.r, Math.cos(a) * w), mul(fr.f, Math.sin(a) * d)))); } return o; };
+  const td = norm(add(add(norm(sub(legL.kn, legL.hip)), norm(sub(legR.kn, legR.hip))), [0, -(S.hang ?? 0.9), 0]));
+  const spread = Math.abs(dot(sub(legL.kn, legR.kn), fr.f)); const len = (S.len ?? 0.3) * k;
+  const top = ring(addScaled(pelvis, sk.s1, 0.05 * k), (body.hipW + 0.07 * k) * (S.topK ?? 1), body.bellyD * 0.92 * (S.topK ?? 1));
+  const hc = addScaled(pelvis, td, len); const bw = (S.w ?? 0.2) * k, bd = (S.d ?? 0.16) * k + spread * 0.4; const bot = ring(hc, bw, bd);
+  const hull = convexHull([...top, ...bot].map((w) => { const q = P(w); return [q[0], q[1]]; }));
+  paperShadow(ctx, sAt); ctx.beginPath(); smoothClosed(ctx, hull); ctx.fillStyle = S.color; ctx.fill(); paperShadow(ctx, 0, false);
+  ctx.save(); ctx.beginPath(); smoothClosed(ctx, hull); ctx.clip();
+  const a = P(pelvis), b = P(hc); const g = ctx.createLinearGradient(a[0], a[1], b[0], b[1]); g.addColorStop(0, 'rgba(0,0,10,0.16)'); g.addColorStop(0.35, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,10,0.14)'); ctx.fillStyle = g; ctx.fillRect(-1e4, -1e4, 2e4, 2e4);
+  if (S.dark) { // 褶：从裙腰到裙摆的几条线（只画朝向观众的）
+    ctx.strokeStyle = S.dark; ctx.lineWidth = 0.008 * k * sAt; ctx.lineCap = 'round'; const n = S.pleats ?? 5;
+    for (let i = 0; i < n * 2; i++) { const a2 = ((i + 0.5) / (n * 2)) * TAU; const nz = fr.r[2] * Math.cos(a2) + fr.f[2] * Math.sin(a2); if (nz < 0.1) continue; const p = P(add(pelvis, add(mul(fr.r, Math.cos(a2) * 0.09 * k), mul(fr.f, Math.sin(a2) * 0.08 * k)))), q = P(add(hc, add(mul(fr.r, Math.cos(a2) * bw), mul(fr.f, Math.sin(a2) * bd)))); ctx.globalAlpha = clamp(nz * 2); ctx.beginPath(); ctx.moveTo(lerp(p[0], q[0], 0.3), lerp(p[1], q[1], 0.3)); ctx.lineTo(q[0], q[1]); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+  }
+  ctx.restore();
+}
+// 卫衣帽（放下来堆在颈后）
+function drawHood(ctx, body, look, sk, P, sAt) {
+  const Hd = look.hood, k = body.scale; const cf = sk.chestFr.f;
+  const c = P(add(addScaled(sk.neck, cf, -body.chestD * (Hd.back ?? 0.7)), mul(sk.s2, (Hd.up ?? -0.005) * k))); const s = c[2] * k;
+  const tilt = Math.atan2(sk.chestFr.r[1], Math.abs(sk.chestFr.r[0]) + 1e-3) * 0.5;
+  paperShadow(ctx, sAt); ctx.beginPath(); ctx.ellipse(c[0], c[1], (Hd.rx ?? 0.125) * s, (Hd.ry ?? 0.08) * s, -tilt, 0, TAU); ctx.fillStyle = Hd.color; ctx.fill(); paperShadow(ctx, 0, false);
+  if (cf[2] < 0 && Hd.dark) { ctx.strokeStyle = Hd.dark; ctx.lineWidth = 0.012 * s; ctx.beginPath(); ctx.ellipse(c[0], c[1] - 0.012 * s, (Hd.rx ?? 0.125) * s * 0.72, (Hd.ry ?? 0.08) * s * 0.55, -tilt, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke(); }
+}
+
 // 画整个角色。props: [{hand:'L'|'R', draw(ctx, P, anchorWorld, armDir)}]
 export function drawPuppet(ctx, body, look, sk, P, face, opt = {}) {
   sk.headR = body.headR;
@@ -413,10 +647,12 @@ export function drawPuppet(ctx, body, look, sk, P, face, opt = {}) {
   const parts = [];
   const k = body.scale;
   const sAt = P(sk.pelvis)[2];
+  const kl = k * (body.legK ?? 1), ka = k * (body.armK ?? 1); // 腿/臂的粗细系数（体型数据里可选）
 
   const legPart = (leg, name) => ({ name, z: (leg.kn[2] + leg.an[2]) / 2 - 10, draw: () => {
     paperShadow(ctx, sAt);
-    limb(ctx, [leg.hip, leg.kn, leg.an], [0.058 * k, 0.05 * k, 0.04 * k], look.pants, P);
+    if ((look.pantLen != null && look.pantLen < 1) || look.limbStripe) legCloth(ctx, leg, kl, look, P); else
+    limb(ctx, [leg.hip, leg.kn, leg.an], [0.058 * kl, 0.05 * kl, 0.04 * kl], look.pants, P);
     drawShoe(ctx, leg, body, look, P);
     paperShadow(ctx, 0, false);
   } });
@@ -431,10 +667,12 @@ export function drawPuppet(ctx, body, look, sk, P, face, opt = {}) {
       paperShadow(ctx, sAt);
       const held = opt.props && opt.props.filter((p) => p.hand === side && !p.top);
       if (held) for (const h of held) if (h.under) h.draw(ctx, P, arm);
-      limb(ctx, [arm.sh, arm.el, arm.wr], [0.055 * k, 0.047 * k, 0.04 * k], look.sleeve || look.coat, P);
+      if (look.sleeveLen != null || look.shawl || look.limbStripe) armCloth(ctx, arm, ka, look, P); else {
+      limb(ctx, [arm.sh, arm.el, arm.wr], [0.055 * ka, 0.047 * ka, 0.04 * ka], look.sleeve || look.coat, P);
       // 袖口
       const fd = norm(sub(arm.wr, arm.el));
-      limb(ctx, [addScaled(arm.wr, fd, -0.02 * k), addScaled(arm.wr, fd, 0.005 * k)], [0.046 * k, 0.046 * k], look.cuff || look.coatDark, P);
+      limb(ctx, [addScaled(arm.wr, fd, -0.02 * k), addScaled(arm.wr, fd, 0.005 * k)], [0.046 * ka, 0.046 * ka], look.cuff || look.coatDark, P);
+      }
       if (held) for (const h of held) if (!h.under) h.draw(ctx, P, arm);
       drawHand(ctx, arm, body, look, P, grip, { thumbSign: side === 'R' ? 1 : -1, shape: side === 'R' ? opt.shapeR : opt.shapeL });
       paperShadow(ctx, 0, false);
@@ -469,13 +707,14 @@ export function drawPuppet(ctx, body, look, sk, P, face, opt = {}) {
       }
       ctx.globalAlpha = 1;
     }
+    torsoExtras(ctx, body, look, sk, P, hem, sAt);
     ctx.restore();
     // 脖子
     limb(ctx, [sk.neck, addScaled(sk.neckTop, sk.headFr.u, body.headR * 0.2)], [0.045 * k, 0.045 * k], look.skinShade, P);
     // 衣领
     if (look.collar) {
       const n = P(addScaled(sk.neck, sk.s2, -0.005 * k));
-      ctx.beginPath(); ctx.ellipse(n[0], n[1], 0.082 * sAt * k, 0.04 * sAt * k, 0, 0, TAU); ctx.fillStyle = look.collar; ctx.fill();
+      ctx.beginPath(); ctx.ellipse(n[0], n[1], 0.082 * sAt * k * (look.collarW ?? 1), 0.04 * sAt * k * (look.collarH ?? 1), 0, 0, TAU); ctx.fillStyle = look.collar; ctx.fill();
     }
   } });
 
@@ -500,6 +739,11 @@ export function drawPuppet(ctx, body, look, sk, P, face, opt = {}) {
       ctx.strokeStyle = S.dark; ctx.lineWidth = 0.01 * s; ctx.beginPath(); ctx.ellipse(n[0], n[1] + 0.012 * s, 0.085 * s, 0.03 * s, 0, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
     } });
   }
+
+  // 可选部件：裙子 / 卫衣帽 / 脑后的长发与马尾
+  if (look.skirt) parts.push({ name: 'skirt', z: torsoZ - 0.02, draw: () => drawSkirt(ctx, body, look, sk, P, sAt) });
+  if (look.hood) parts.push({ name: 'hood', z: sk.chestFr.f[2] >= 0 ? torsoZ - 0.1 : torsoZ + 0.45, draw: () => drawHood(ctx, body, look, sk, P, sAt) });
+  if (look.hair.long || look.hair.tail || look.hair.tails) parts.push({ name: 'hairBack', z: sk.headFr.f[2] >= 0 ? torsoZ - 0.2 : torsoZ + 1.2, draw: () => drawHairBack(ctx, look, sk, P, opt) });
 
   parts.sort((a, b) => a.z - b.z);
   // 头/围巾相对躯干的顺序固定在后面（已通过 z 偏移实现）

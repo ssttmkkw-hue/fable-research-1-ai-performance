@@ -57,8 +57,19 @@ export class PathTrack {
     const dur = opt.dur ?? Math.max(0.35, d / speed + 0.35);
     const d0 = this.segs.reduce((a, s) => a + s.d, 0);
     if (d < 1e-4) return t0;
-    this.segs.push({ t0, t1: t0 + dur, x0, z0, x1: to[0], z1: to[1], d, d0, dx: (to[0] - x0) / d, dz: (to[1] - z0) / d, e: opt.ease || 'walk', gait: opt.gait || 'normal' });
+    this.segs.push({ t0, t1: t0 + dur, x0, z0, x1: to[0], z1: to[1], d, d0, c0: d0, cd: d, dx: (to[0] - x0) / d, dz: (to[1] - z0) / d, e: opt.ease || 'walk', gait: opt.gait || 'normal' });
     return t0 + dur;
+  }
+  // 经过若干拐点连续地走（不在拐点停步）：整条折线算一次行走，步态相位连续
+  walkVia(t0, pts, speed = 1.0, opt = {}) {
+    let [x, z] = this.posEnd(); const c0 = this.segs.reduce((a, s) => a + s.d, 0); let d0 = c0; let t = t0; const segs = [];
+    const P = pts.filter((p, i) => Math.hypot(p[0] - (i ? pts[i - 1][0] : x), p[1] - (i ? pts[i - 1][1] : z)) > 0.03);
+    P.forEach((to, i) => { const d = Math.hypot(to[0] - x, to[1] - z); const first = i === 0, last = i === P.length - 1; const e = first && last ? 'walk' : first ? 'in' : last ? 'out' : 'lin';
+      const dur = d / speed + (e === 'walk' ? 0.35 : e === 'lin' ? 0 : 0.175);
+      const sg = { t0: t, t1: t + dur, x0: x, z0: z, x1: to[0], z1: to[1], d, d0, c0, cd: 0, dx: (to[0] - x) / d, dz: (to[1] - z) / d, e, gait: opt.gait || 'normal' };
+      segs.push(sg); this.segs.push(sg); x = to[0]; z = to[1]; d0 += d; t += dur; });
+    for (const sg of segs) sg.cd = d0 - c0;
+    return { t1: t, segs };
   }
   at(t) {
     let x = this.x0, z = this.z0, dist = 0, speed = 0, dir = null, moving = 0, seg = null;
@@ -66,9 +77,9 @@ export class PathTrack {
       if (t >= s.t1) { x = s.x1; z = s.z1; dist = s.d0 + s.d; continue; }
       if (t < s.t0) break;
       const u = (t - s.t0) / (s.t1 - s.t0);
-      const w = walkEase(u), w2 = walkEase(Math.min(1, u + 0.01));
+      const w = segEase(s.e, u); const ua = Math.min(u, 0.99), wa = segEase(s.e, ua), wb = segEase(s.e, ua + 0.01); // 段尾用后向差分，免得速度在拐点处假性归零
       x = lerp(s.x0, s.x1, w); z = lerp(s.z0, s.z1, w); dist = s.d0 + s.d * w;
-      speed = (s.d * (w2 - w)) / (0.01 * (s.t1 - s.t0));
+      speed = (s.d * (wb - wa)) / (0.01 * (s.t1 - s.t0));
       dir = [(s.x1 - s.x0) / (s.d || 1), (s.z1 - s.z0) / (s.d || 1)]; moving = 1; seg = s;
       break;
     }
@@ -85,6 +96,12 @@ export class PathTrack {
     return { x, z, dir };
   }
   total() { return this.segs.reduce((a, s) => a + s.d, 0); }
+}
+function segEase(e, u) { // 折线行走：第一段只起步、最后一段只收步、中间匀速
+  if (e === 'lin') return u; const a = 0.22;
+  if (e === 'in') { const v = 1 / (1 - a / 2); return u < a ? (v * u * u) / (2 * a) : v * (u - a / 2); }
+  if (e === 'out') { const r = 1 - u; const v = 1 / (1 - a / 2); return 1 - (r < a ? (v * r * r) / (2 * a) : v * (r - a / 2)); }
+  return walkEase(u);
 }
 // 走路的速度曲线：起步、匀速、收步
 function walkEase(u) { const a = 0.22; // 加减速各占的比例

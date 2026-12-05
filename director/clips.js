@@ -65,9 +65,36 @@ function doWalk(C, a, st, t, to, p = {}) {
     const t1 = a.walkTo(t, mid, { speed, gait }); a.pulse('headPitch', t1 - 0.2, t1 + 0.3, t1 + 0.9, 0.14, 0);
     const t2 = a.walkTo(t1 + 0.55, to, { speed: speed * 0.8, gait, endFace, keepFace: endFace == null }); settle(a, t2); st.pos = to; return t2;
   }
-  const te = a.walkTo(t, to, { speed, gait, keepFace, endFace });
+  const via = p.free ? [] : planRoute(C, a, [x0, z0], to);
+  const te = a.walkTo(t, to, { speed, gait, keepFace: via.length ? false : keepFace, endFace, via });
   settle(a, te); st.pos = to;
   return te;
+}
+// 走位路径规划：直线会撞上家具或穿过别的演员时，绕过去（可见性图上的最短路）
+function planRoute(C, a, from, to) {
+  const set = C.set; const B = set.bounds || { x0: -9, x1: 9, z0: -9, z1: 9 };
+  const inR = (p, r, m = 0) => p[0] > r.x0 - m && p[0] < r.x1 + m && p[1] > r.z0 - m && p[1] < r.z1 + m;
+  const rects = (set.obstacles || []).map((r) => { const m = inR(from, r, 0.2) || inR(to, r, 0.2) ? 0.0 : 0.2; return { x0: r.x0 - m, x1: r.x1 + m, z0: r.z0 - m, z1: r.z1 + m }; });
+  const circles = []; for (const id in C.actors) { if (id === a.id || C.st[id].off) continue; const o = C.actors[id]; if (o.tr.on.last().v < 0.5) continue; const c = o.path.posEnd(); if (Math.abs(c[0]) > 4) continue;
+    const r = Math.min(0.42, Math.hypot(to[0] - c[0], to[1] - c[1]) - 0.06, Math.hypot(from[0] - c[0], from[1] - c[1]) - 0.06); if (r > 0.14) circles.push({ c, r }); }
+  if (!rects.length && !circles.length) return [];
+  const segRect = (p, q, r) => { // Liang–Barsky
+    let t0 = 0, t1 = 1; const dx = q[0] - p[0], dz = q[1] - p[1];
+    for (const [pp, qq] of [[-dx, p[0] - r.x0], [dx, r.x1 - p[0]], [-dz, p[1] - r.z0], [dz, r.z1 - p[1]]]) { if (Math.abs(pp) < 1e-9) { if (qq < 0) return false; } else { const u = qq / pp; if (pp < 0) { if (u > t1) return false; if (u > t0) t0 = u; } else { if (u < t0) return false; if (u < t1) t1 = u; } } }
+    return t1 - t0 > 1e-6;
+  };
+  const segCirc = (p, q, k) => { const dx = q[0] - p[0], dz = q[1] - p[1]; const l2 = dx * dx + dz * dz || 1e-9; const u = clamp(((k.c[0] - p[0]) * dx + (k.c[1] - p[1]) * dz) / l2); return Math.hypot(p[0] + dx * u - k.c[0], p[1] + dz * u - k.c[1]) < k.r - 1e-3; };
+  const blocked = (p, q) => rects.some((r) => segRect(p, q, r)) || circles.some((k) => segCirc(p, q, k));
+  if (!blocked(from, to)) return [];
+  const nodes = [from, to]; const ok = (p) => p[0] >= B.x0 - 0.05 && p[0] <= B.x1 + 0.05 && p[1] >= B.z0 - 0.35 && p[1] <= B.z1 + 0.25 && !rects.some((r) => inR(p, r, -0.001)) && !circles.some((k) => Math.hypot(p[0] - k.c[0], p[1] - k.c[1]) < k.r);
+  for (const r of rects) for (const p of [[r.x0 - 0.06, r.z0 - 0.06], [r.x1 + 0.06, r.z0 - 0.06], [r.x0 - 0.06, r.z1 + 0.06], [r.x1 + 0.06, r.z1 + 0.06]]) if (ok(p)) nodes.push(p);
+  for (const k of circles) for (let i = 0; i < 8; i++) { const an = (i / 8) * Math.PI * 2; const p = [k.c[0] + Math.sin(an) * (k.r + 0.14), k.c[1] + Math.cos(an) * (k.r + 0.14)]; if (ok(p)) nodes.push(p); }
+  const n = nodes.length; const D = new Array(n).fill(Infinity), prev = new Array(n).fill(-1), done = new Array(n).fill(false); D[0] = 0;
+  for (;;) { let u = -1; for (let i = 0; i < n; i++) if (!done[i] && (u < 0 || D[i] < D[u])) u = i; if (u < 0 || D[u] === Infinity) break; done[u] = true; if (u === 1) break;
+    for (let v = 0; v < n; v++) { if (done[v] || blocked(nodes[u], nodes[v])) continue; const w = D[u] + Math.hypot(nodes[u][0] - nodes[v][0], nodes[u][1] - nodes[v][1]); if (w < D[v]) { D[v] = w; prev[v] = u; } } }
+  if (D[1] === Infinity) { C.note(`${a.id} 从 [${from.map((v) => v.toFixed(1))}] 到 [${to.map((v) => v.toFixed(1))}] 找不到绕行路线，直走`); return []; }
+  const via = []; for (let v = prev[1]; v > 0; v = prev[v]) via.unshift(nodes[v]);
+  return via;
 }
 function settle(a, te) { a.pulse('lean', te - 0.3, te - 0.02, te + 0.45, -0.035, 0, 'out', 'inOut'); a.pulse('hipDy', te - 0.12, te + 0.02, te + 0.4, -0.012, 0); }
 function faceActor(C, a, st, t, id, dur) { // 身体转向某个演员（带借位）
@@ -188,6 +215,48 @@ const G = {
   stretch(C, a, st, t, p, k) { for (const s of ['L', 'R']) if (!st.hold[s]) { a.hand(s, t, 0.6, 'up'); restore(a, st, s, t + 1.4, 0.7); } a.pulse('lean', t, t + 0.6, t + 1.9, -0.08, 0); a.fxPulse(t + 0.3, { lid: 0.8, smile: 0.2 }, 0.3, 0.8, 0.4); return t + 2.0; },
   drink(C, a, st, t, p, k) { const s = st.hold.R ? 'R' : st.hold.L ? 'L' : null; if (!s) return t; a.hand(s, t, 0.5, 'mouth'); a.pulse('headPitch', t + 0.4, t + 0.8, t + 1.5, -0.12, 0); a.fxPulse(t + 0.45, { lid: 0.5, pucker: 0.4 }, 0.1, 0.7, 0.2); restore(a, st, s, t + 1.3, 0.6); C.sfx(t + 0.6, 'sip'); return t + 1.8; },
   eat(C, a, st, t, p, k) { const s = pickHand(a, st, p.hand) || 'R'; a.hand(s, t, 0.45, 'mouth'); a.fxPulse(t + 0.35, { open: 0.6 }, 0.1, 0.15, 0.1); let x = t + 0.7; for (let i = 0; i < 4; i++) { a.fxPulse(x, { open: 0.18, pucker: 0.3, mouthW: -0.1 }, 0.08, 0.05, 0.1); x += 0.26; } restore(a, st, s, t + 0.75, 0.5); return x; },
+  // —— 第二批：喜剧 / 悬疑 / 雨天需要的 ——
+  sneeze(C, a, st, t, p, k) { // 预备（仰头、眯眼、吸气）→ 猛地一下 → 缓回来
+    a.key('headPitch', t, t + 0.5, -0.16 * k, 'inOut'); a.fxPulse(t, { lid: 0.55, brow: 0.5, open: 0.25 }, 0.35, 0.2, 0.1); a.key('shrugL', t, t + 0.5, 0.8); a.key('shrugR', t, t + 0.5, 0.8); a.key('bend', t, t + 0.5, -0.05);
+    const x = t + 0.62; a.key('headPitch', x, x + 0.09, 0.26 * k, 'out'); a.key('lean', x, x + 0.1, 0.2 * k, 'out'); a.key('bend', x, x + 0.1, 0.16 * k, 'out'); a.fxPulse(x, { lid: 1, open: 0.5, pucker: 0.2, squint: 1 }, 0.05, 0.25, 0.3); a.pulse('hipDy', x, x + 0.1, x + 0.5, -0.03, 0);
+    a.key('shrugL', x, x + 0.12, -0.2); a.key('shrugR', x, x + 0.12, -0.2); a.puff(x + 0.02, 1.2); C.sfx(x, 'sneeze', { who: a.id });
+    a.key('headPitch', x + 0.4, x + 1.0, 0); a.key('lean', x + 0.4, x + 1.0, 0); a.key('bend', x + 0.4, x + 1.0, 0); a.key('shrugL', x + 0.4, x + 1.0, 0); a.key('shrugR', x + 0.4, x + 1.0, 0);
+    const s = !st.hold.L ? 'L' : !st.hold.R ? 'R' : null; if (s && p.rub !== false) { a.hand(s, x + 0.5, 0.35, 'mouth'); a.pulse('headRoll', x + 0.8, x + 0.95, x + 1.3, 0.05, 0); restore(a, st, s, x + 1.35, 0.5); return x + 1.6; }
+    return x + 1.0;
+  },
+  raise(C, a, st, t, p, k) { // 把手里的东西（或空手）高高举起，保持到 lower
+    const s = p.hand || (st.hold.R ? 'R' : st.hold.L ? 'L' : pickHand(a, st)); if (!s) return t;
+    a.pulse('lean', t, t + 0.15, t + 0.5, 0.05, 0); a.hand(s, t + 0.08, 0.3, 'up', { ease: 'out', grip: 1 }); a.shape(s, t + 0.1, st.hold[s] ? 'fist' : 'open'); setRest(st, s, 'up'); a.key('shrug' + s, t, t + 0.3, 0.7); st.raised = s; return t + 0.45;
+  },
+  lower(C, a, st, t, p, k) { // 放下举着的手 / 收起所有保持的手势
+    for (const s of ['L', 'R']) { setRest(st, s, st.hold[s] ? (st.rest[s] === 'umbrella' ? 'umbrella' : 'hold') : 'hang', 'relaxed'); restore(a, st, s, t, p.dur ?? 0.7); a.key('shrug' + s, t, t + 0.5, 0); }
+    st.raised = null; return t + (p.dur ?? 0.7);
+  },
+  swing(C, a, st, t, p, k) { // 抡下去（举着的东西）——打空或及时刹住
+    const s = st.raised || (st.hold.R ? 'R' : st.hold.L ? 'L' : pickHand(a, st)); if (!s) return t;
+    if (st.rest[s] !== 'up') { a.hand(s, t, 0.22, 'up', { ease: 'out', grip: 1 }); t += 0.25; }
+    a.key('lean', t, t + 0.14, 0.22 * k, 'in'); a.hand(s, t, 0.14, { loc: [0.36, 0.0, 0.0], pole: [-0.2, -0.8, 0.5] }, { ease: 'in', grip: 1 }); a.pulse('hipDy', t, t + 0.14, t + 0.6, -0.04, 0); C.sfx(t + 0.05, 'whoosh');
+    a.key('lean', t + 0.5, t + 1.0, 0.03); const g = st.hold[s] ? 'hold' : 'hang'; setRest(st, s, g); restore(a, st, s, t + 0.55, 0.6); a.key('shrug' + s, t + 0.3, t + 0.8, 0); st.raised = null; return t + 0.7;
+  },
+  cover_head(C, a, st, t, p, k) { // 把手里的东西（书、包）或双手顶在头上挡雨，保持到 lower
+    const s = st.hold.R ? 'R' : st.hold.L ? 'L' : null; const goal = { loc: [0.1, 0.4, 0.0], pole: [-0.3, -0.3, 1] };
+    for (const h of (s ? [s] : ['L', 'R'])) { a.hand(h, t, 0.4, goal, { grip: 1 }); setRest(st, h, goal); a.shape(h, t + 0.1, st.hold[h] ? 'fist' : 'flat'); a.key('shrug' + h, t, t + 0.4, 0.8); }
+    a.key('headPitch', t, t + 0.4, 0.1); return t + 0.45;
+  },
+  duck(C, a, st, t, p, k) { // 深蹲躲起来（躲在家具后面），保持到 rise / pop_up
+    a.key('hipDy', t, t + 0.5, -0.4 * k, 'inOut'); a.key('lean', t, t + 0.5, 0.42 * k); a.key('bend', t, t + 0.5, 0.2 * k); a.key('headPitch', t + 0.1, t + 0.5, -0.12); a.key('shrugL', t, t + 0.5, 0.7); a.key('shrugR', t, t + 0.5, 0.7); st.crouch = true; return t + 0.55;
+  },
+  pop_up(C, a, st, t, p, k) { // 猛地站起来（"惊喜！"），双手张开
+    a.key('hipDy', t, t + 0.2, 0.02, 'out'); a.key('hipDy', t + 0.2, t + 0.5, 0); a.key('lean', t, t + 0.22, -0.05, 'out'); a.key('lean', t + 0.5, t + 0.9, 0); a.key('bend', t, t + 0.22, 0, 'out'); a.key('headPitch', t, t + 0.2, 0); a.key('shrugL', t, t + 0.2, 0.3); a.key('shrugR', t, t + 0.2, 0.3); a.key('shrugL', t + 0.8, t + 1.2, 0); a.key('shrugR', t + 0.8, t + 1.2, 0);
+    for (const s of ['L', 'R']) if (!st.hold[s]) { a.hand(s, t + 0.02, 0.24, { loc: [0.1, 0.3, 0.26], pole: HAND.wave.pole }, { ease: 'back' }); a.shape(s, t + 0.05, 'open'); restore(a, st, s, t + 0.3 + (p.hold ?? 0.9), 0.6); }
+    st.crouch = false; return t + 0.5;
+  },
+  demand(C, a, st, t, p, k) { // 伸出一只手，掌心向上："给我。" 保持 hold 秒
+    const s = pickHand(a, st, p.hand); if (!s) return t; a.hand(s, t, 0.4, 'offer', { ease: 'out' }); a.shape(s, t + 0.1, 'flat'); const h = p.hold ?? 1.4; a.pulse('lean', t, t + 0.4, t + 0.4 + h, 0.06, 0); restore(a, st, s, t + 0.45 + h, 0.6); return t + 0.5 + h * 0.4;
+  },
+  listen(C, a, st, t, p, k) { // 侧耳听：停住、头微偏、眼睛转向一边
+    const h = p.hold ?? 1.2; const sd = p.side === 'left' ? -1 : 1; a.pulse('headRoll', t, t + 0.3, t + 0.3 + h, 0.09 * sd, 0); a.pulse('headYaw', t, t + 0.3, t + 0.3 + h, -0.22 * sd, 0); a.fxPulse(t, { brow: 0.5, wide: 0.3 }, 0.2, h, 0.3); a.tr.energy.to(t, t + 0.15, 0.2); a.tr.energy.to(t + h, t + h + 0.5, 1); return t + 0.4 + h * 0.6;
+  },
   freeze(C, a, st, t, p, k) { const h = p.hold ?? 1.0; a.tr.energy.to(t, t + 0.1, 0); a.tr.energy.to(t + h, t + h + 0.5, 1); return t + 0.2; },
   tremble(C, a, st, t, p, k) { let x = t; const n = Math.round((p.hold ?? 1.2) / 0.1); for (let i = 0; i < n; i++) { a.key('hipSide', x, x + 0.05, 0.006 * k * (i % 2 ? 1 : -1), 'linear'); a.key('shrugL', x, x + 0.05, 0.4 + 0.15 * (i % 2), 'linear'); a.key('shrugR', x, x + 0.05, 0.4 + 0.15 * ((i + 1) % 2), 'linear'); x += 0.1; } a.key('hipSide', x, x + 0.1, 0); a.key('shrugL', x, x + 0.3, 0); a.key('shrugR', x, x + 0.3, 0); return t + 0.4; },
 };
@@ -315,7 +384,9 @@ export const CLIPS = {
     a.hand(s, t, 0.5, 'pocket'); C.props[p.prop].hide(t + 0.42, 0.12, a.id); st.hold[s] = null; setRest(st, s, 'hang', 'relaxed'); restore(a, st, s, t + 0.75, 0.5); C.propLoc[p.prop] = { pocket: a.id }; C.sfx(t + 0.4, 'cloth'); return t + 1.0;
   } },
   take_out: { chan: 'hands', block: true, fn(C, a, st, t, p) { // 从口袋里掏出来
-    const loc = C.propLoc[p.prop]; if (!loc || loc.pocket !== a.id) { if (C.handHolding(a.id, p.prop)) return CLIPS.show.fn(C, a, st, t, p); C.warn(`${p.prop} 不在 ${a.id} 的口袋里，无法 take_out`); return t; }
+    const loc = C.propLoc[p.prop];
+    if (loc && loc.inside) return takeFromContainer(C, a, st, t, p, loc.inside);
+    if (!loc || loc.pocket !== a.id) { if (C.handHolding(a.id, p.prop)) return CLIPS.show.fn(C, a, st, t, p); C.warn(`${p.prop} 不在 ${a.id} 的口袋里，无法 take_out`); return t; }
     const s = pickHand(a, st, p.hand); if (!s) { C.warn(`${a.id} 没有空手掏 ${p.prop}`); return t; }
     a.hand(s, t, 0.5, 'pocket'); if (p.hesitate) { a.pulse('shrug' + s, t + 0.3, t + 0.6, t + 0.6 + p.hesitate, 0.4, 0); t += p.hesitate; }
     C.props[p.prop].toHand(t + 0.5, 0.1, a.id, s); const goal = p.high ? 'holdHigh' : 'hold';
@@ -362,7 +433,7 @@ export const CLIPS = {
   } },
   put_down: { chan: 'hands', block: true, fn(C, a, st, t, p) {
     const s = C.handHolding(a.id, p.prop); if (!s) { C.warn(`${a.id} 手里没有 ${p.prop}，无法放下`); return t; }
-    const D = PROPS[C.props[p.prop].type]; const sf = C.surface(p.on ?? p.at ?? 'ground', a, t); const y = sf.y + (D.ground ?? 0.02); const pos = [sf.pos[0], y, sf.pos[1]];
+    const D = PROPS[C.props[p.prop].type]; const sf = C.surface(p.on ?? p.at ?? 'ground', a, t); const y = sf.y + (D.ground ?? 0.02); const pos = C.freeSpot([sf.pos[0], y, sf.pos[1]], p.prop);
     const low = clamp((0.5 - y) / 0.45); a.pulse('lean', t, t + 0.55, t + 1.3, 0.42 * low, 0); a.pulse('hipDy', t, t + 0.55, t + 1.3, -0.14 * low, 0);
     a.hand(s, t, 0.6, { world: [pos[0], y + (D.grip.dy ? -D.grip.dy : 0.03), pos[2]], pole: [-0.3, -0.6, 0.6] }); C.props[p.prop].toWorld(t + 0.55, 0.12, pos, 0);
     st.hold[s] = null; setRest(st, s, 'hang', 'relaxed'); restore(a, st, s, t + 0.75, 0.6); C.propLoc[p.prop] = { world: pos }; C.sfx(t + 0.6, D.big ? 'thud' : 'tap'); return t + 1.3;
@@ -376,7 +447,16 @@ export const CLIPS = {
     return t + 0.6 + (p.dur ?? 1.2);
   } },
   open: { chan: 'hands', block: true, fn(C, a, st, t, p) { // 打开（信封、伞、盒子）
-    const s = C.handHolding(a.id, p.prop); if (!s) { C.warn(`${a.id} 手里没有 ${p.prop}，无法打开`); return t; }
+    let s = C.handHolding(a.id, p.prop);
+    if (!s) { // 不在手里：放在台面/地上的也可以直接伸手打开（盒子、箱子）
+      const loc = C.propLoc[p.prop]; const inst = C.props[p.prop];
+      if (!inst || !loc || !loc.world) { C.warn(`${a.id} 够不到 ${p.prop}，无法打开`); return t; }
+      t = nearWorld(C, a, st, t, loc.world); const h = pickHand(a, st, p.hand); if (!h) { C.warn(`${a.id} 没有空手打开 ${p.prop}`); return t; }
+      const pos = loc.world; const D = PROPS[inst.type]; const top = pos[1] + (D.size || 0.2) * 0.45;
+      a.gazeAt(t, () => [pos[0], top, pos[2]], { headW: 0.85 }); C.markLook(a.id, t, t + 1.4);
+      a.hand(h, t, 0.55, { world: [pos[0], top, pos[2] + 0.06], pole: [-0.3, -0.6, 0.6] }); a.hand(h, t + 0.6, 0.45, { world: [pos[0], top + 0.1, pos[2] - 0.02], pole: [-0.3, -0.6, 0.6] });
+      inst.state.to(t + 0.6, t + 1.05, { open: 1 }, 'inOut'); C.sfx(t + 0.65, 'creak'); restore(a, st, h, t + 1.15, 0.6); return t + 1.4;
+    }
     const inst = C.props[p.prop]; const o = other(s);
     if (inst.type === 'umbrella') { a.hand(s, t, 0.5, 'umbrella', { grip: 1 }); setRest(st, s, 'umbrella'); inst.state.to(t + 0.35, t + 0.6, { open: 1 }, 'out'); C.sfx(t + 0.4, 'whoosh'); return t + 0.8; }
     if (!st.hold[o]) { a.hand(o, t, 0.4, { world: (tt) => { const h = a.handSolo(s, tt); return [h[0], h[1] + 0.06, h[2] + 0.02]; }, pole: HAND.hold.pole }); a.hand(o, t + 0.5, 0.35, { world: (tt) => { const h = a.handSolo(s, tt); return [h[0], h[1] + 0.13, h[2] + 0.02]; }, pole: HAND.hold.pole }); restore(a, st, o, t + 1.0, 0.5); }
@@ -436,6 +516,29 @@ export function normalizeAction(x) { // 把别名/简写规整成标准动作
   return p;
 }
 
+// 走到够得着某个世界位置的地方（台面上的东西：站到它跟前）
+function nearWorld(C, a, st, t, pos, maxD = 0.5) {
+  const me = a.path.posEnd(); const dist = Math.hypot(pos[0] - me[0], pos[2] - me[1]); if (dist <= maxD) return t;
+  const k = (dist - 0.36) / dist; const to = [lerp(me[0], pos[0], k), lerp(me[1], pos[2], k)];
+  return doWalk(C, a, st, t, C.clampPos(to, a, t), { pace: 'normal', endFace: openYaw(yawTo(to, [pos[0], pos[2]])) });
+}
+// 从容器（盒子/信封/包）里取出一件东西：容器可以在自己另一只手里、在台面上、或在对方手里
+function takeFromContainer(C, a, st, t, p, cid) {
+  const cinst = C.props[cid]; const cloc = C.propLoc[cid]; const inst = C.props[p.prop];
+  if (!cinst || !cloc) { C.warn(`${p.prop} 所在的容器 ${cid} 不存在`); return t; }
+  let avoidHand = null;
+  if (cloc.world) t = nearWorld(C, a, st, t, cloc.world);
+  else if (cloc.hand) { if (cloc.hand[0] === a.id) avoidHand = cloc.hand[1]; else t = ensureReach(C, a, st, t, cloc.hand[0], 0.9, 0.7); }
+  else { C.warn(`容器 ${cid} 现在拿不到（${JSON.stringify(cloc)}）`); return t; }
+  const s = avoidHand ? (st.hold[other(avoidHand)] ? null : other(avoidHand)) : pickHand(a, st, p.hand); if (!s) { C.warn(`${a.id} 没有空手从 ${cid} 里取 ${p.prop}`); return t; }
+  if ((cinst.state.last().v.open || 0) < 0.5) { cinst.state.to(t + 0.1, t + 0.55, { open: 1 }, 'inOut'); C.sfx(t + 0.2, PROPS[cinst.type].container ? 'creak' : 'paper'); t += 0.5; }
+  const cp = avoidHand ? (tt) => { const h = a.handSolo(avoidHand, tt); return [h[0], h[1] + 0.07, h[2] + 0.02]; } : (tt) => { const q = cinst.at(tt).p; return [q[0], q[1] + 0.1, q[2] + 0.04]; };
+  a.gazeAt(t, cp, { headW: 0.85 }); C.markLook(a.id, t, t + 1.6);
+  a.hand(s, t, 0.55, { world: cp, pole: [-0.3, -0.6, 0.6] }); if (p.hesitate) { t += p.hesitate; }
+  inst.toHand(t + 0.6, 0.12, a.id, s); const goal = p.high ? 'holdHigh' : 'hold';
+  a.hand(s, t + 0.72, 0.6, goal, { grip: 0.9, arc: [0, 0.08, 0.04] }); st.hold[s] = p.prop; setRest(st, s, goal); C.propLoc[p.prop] = { hand: [a.id, s] }; C.sfx(t + 0.65, 'paper');
+  return t + 1.35;
+}
 function pickUp(C, a, st, t, p) { // 从地上 / 台面上拿起
   const inst = C.props[p.prop]; const D = PROPS[inst.type]; const pos = C.propLoc[p.prop].world;
   const me = a.path.posEnd(); const dist = Math.hypot(pos[0] - me[0], pos[2] - me[1]);

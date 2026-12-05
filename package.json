@@ -1,0 +1,12 @@
+{
+  "name": "ai-theatre",
+  "private": true,
+  "type": "module",
+  "description": "AI 演员与自动戏剧演出：语义剧本 → 导演编译 → 纸艺木偶演出（浏览器，零依赖）",
+  "scripts": {
+    "serve": "python3 -m http.server 8080",
+    "test": "node --test tests/*.test.mjs",
+    "qa": "node tools/qa.mjs",
+    "catalog": "node tools/catalog.mjs > docs/catalog.md"
+  }
+}

@@ -106,6 +106,24 @@ export const PROPS = {
     name: '灯笼', size: 0.2, upright: true, glow: '#ffb060', grip: { k: 0.8, rot: 0, follow: 0, dy: -0.2, under: true }, ground: 0.1,
     draw(ctx, st) { ctx.strokeStyle = '#3a2a22'; ctx.lineWidth = 0.01; ctx.beginPath(); ctx.moveTo(0, -0.2); ctx.lineTo(0, -0.1); ctx.stroke(); sh(ctx); ctx.fillStyle = '#e8553a'; ctx.beginPath(); ctx.ellipse(0, 0, 0.085, 0.1, 0, 0, TAU); ctx.fill(); sh(ctx, false); ctx.fillStyle = 'rgba(255,220,140,0.75)'; ctx.beginPath(); ctx.ellipse(0, 0, 0.045, 0.07, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#3a2a22'; ctx.fillRect(-0.04, -0.105, 0.08, 0.016); ctx.fillRect(-0.04, 0.09, 0.08, 0.016); },
   },
+  casket: { // 带盖的小木盒：state.open 0→1 盖子向后掀开
+    name: '木盒', size: 0.3, upright: true, grip: { k: 1.1, rot: 0, follow: 0, dy: -0.02, under: false }, ground: 0.085, container: true,
+    draw(ctx, st) {
+      const w = 0.3, h = 0.15, o = st.open || 0;
+      sh(ctx); ctx.fillStyle = st.color || '#7a4a2c'; rr(ctx, -w / 2, -h / 2 + 0.03, w, h - 0.03, 0.012); ctx.fill(); sh(ctx, false);
+      ctx.fillStyle = 'rgba(255,220,170,0.14)'; ctx.fillRect(-w / 2 + 0.012, -h / 2 + 0.05, w - 0.024, 0.012);
+      ctx.fillStyle = '#c9a25a'; ctx.fillRect(-0.016, -h / 2 + 0.035, 0.032, 0.045); // 铜扣
+      // 盖子：合上时是一条压在盒口的厚边；打开时向后立起
+      ctx.save(); ctx.translate(0, -h / 2 + 0.03);
+      if (o > 0.02) { ctx.fillStyle = '#2a1810'; ctx.fillRect(-w / 2 + 0.015, -0.004, w - 0.03, 0.012); ctx.fillStyle = '#8a5734'; const lh = 0.11 * o; rr(ctx, -w / 2 + 0.004, -lh - 0.004, w - 0.008, lh, 0.01); ctx.fill(); ctx.fillStyle = '#5e3620'; ctx.fillRect(-w / 2 + 0.02, -lh + 0.008, w - 0.04, Math.max(0.002, lh - 0.022)); }
+      else { ctx.fillStyle = '#8a5734'; rr(ctx, -w / 2 - 0.006, -0.03, w + 0.012, 0.04, 0.012); ctx.fill(); }
+      ctx.restore();
+    },
+  },
+  rolling_pin: {
+    name: '擀面杖', size: 0.36, grip: { k: 1.9, rot: 0, follow: 1, under: true },
+    draw(ctx, st) { sh(ctx); ctx.fillStyle = '#d9b27a'; rr(ctx, -0.028, -0.13, 0.056, 0.26, 0.02); ctx.fill(); sh(ctx, false); ctx.fillStyle = '#b98d5a'; rr(ctx, -0.014, -0.19, 0.028, 0.07, 0.01); ctx.fill(); rr(ctx, -0.014, 0.12, 0.028, 0.07, 0.01); ctx.fill(); },
+  },
   box: {
     name: '纸箱', size: 0.4, upright: true, big: 0.1, grip: { k: 1.2, rot: 0, follow: 0, dy: -0.02, under: false }, ground: 0.15, twoHands: true,
     draw(ctx, st) { const w = 0.36, h = 0.3; sh(ctx); ctx.fillStyle = st.color || '#b98d5a'; ctx.fillRect(-w / 2, -h / 2, w, h); sh(ctx, false); ctx.fillStyle = 'rgba(0,0,0,0.15)'; ctx.fillRect(-w / 2, -h / 2, w, 0.035); ctx.fillStyle = '#d9c9a0'; ctx.fillRect(-0.03, -h / 2, 0.06, h); },

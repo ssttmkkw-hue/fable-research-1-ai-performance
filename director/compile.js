@@ -21,6 +21,7 @@ class PropInst {
     if (v.kind === 'hand') { const A = this.C.actors[v.actor]; const sk = A._reach(t).sk; const arm = v.side === 'R' ? sk.armR : sk.armL; const g = gripPoint(arm, A.body, D.grip.k); return { p: [g[0], g[1] + (D.grip.dy || 0), g[2]], vis: 1, rot: 0 }; }
     if (v.kind === 'world') return { p: v.pos, vis: 1, rot: v.rot || 0 };
     if (v.kind === 'hidden') { const A = this.C.actors[v.actor]; const sk = A._reach(t).sk; return { p: [sk.pelvis[0], sk.pelvis[1] + 0.05, sk.pelvis[2] + 0.05], vis: 0, rot: 0 }; }
+    if (v.kind === 'inside') { const q = this.C.props[v.prop] ? this.C.props[v.prop].at(t).p : [0, -5, 0]; return { p: [q[0], q[1] + 0.03, q[2]], vis: 0, rot: 0 }; }
     return { p: [0, -5, 0], vis: 0, rot: 0 };
   }
   ownerAt(t) { const ks = this.tr.keys; let i = ks.length - 1; while (i > 0 && ks[i].t0 > t) i--; let k = ks[i]; if (i > 0 && t < (k.t0 + k.t1) / 2) k = ks[i - 1]; return k.v; }
@@ -129,6 +130,9 @@ export function compile(S, env) {
   C.faceSpec = (spec, a, at, t) => { if (typeof spec === 'number') return spec * DEG; if (spec === 'audience' || spec === 'front') return 0; if (spec === 'left') return -78 * DEG; if (spec === 'right') return 78 * DEG; if (spec === 'back') return Math.PI; if (spec === 'left_front') return -35 * DEG; if (spec === 'right_front') return 35 * DEG; const o = C.actors[spec]; if (o) { const op = o.path.posEnd(); return openYaw(yawTo(at, op)); } if (marks[spec]) return openYaw(yawTo(at, marks[spec])); return null; };
   C.seat = (name, a) => { for (const k in set.seats || {}) { const s = set.seats[k]; let spot = s.spots[name]; if (!spot && k === name) { const me = a.path.posEnd(); const taken = Object.keys(C.actors).filter((id) => id !== a.id && C.st[id].sit).map((id) => C.actors[id].path.posEnd()); const free = Object.values(s.spots).filter((p) => !taken.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 0.4)); spot = (free.length ? free : Object.values(s.spots)).sort((p, q) => Math.hypot(p[0] - me[0], p[1] - me[1]) - Math.hypot(q[0] - me[0], q[1] - me[1]))[0]; } if (spot) return { pos: spot, face: (s.face || 0), h: s.h, depth: s.depth }; } return null; };
   C.surface = (name, a, t) => { const sf = (set.surfaces || {})[name]; if (sf && sf.pos) return sf; if (marks[name]) return { y: 0, pos: marks[name] }; const me = a.path.posEnd(); const f = a.tr.face.last().v; if (C.actors[name]) { const o = C.actors[name].path.posEnd(); return { y: 0, pos: [lerp(me[0], o[0], 0.5), Math.max(me[1], o[1]) + 0.18] }; } return { y: 0, pos: [me[0] + Math.sin(f) * 0.22 - Math.cos(f) * 0.1, me[1] + Math.cos(f) * 0.2 + 0.1] }; };
+  // 台面上已经有东西了：往旁边挪一个身位，别叠在一起
+  C.freeSpot = (pos, self) => { const taken = (x) => Object.entries(C.propLoc).some(([id, l]) => id !== self && l && l.world && Math.abs(l.world[1] - pos[1]) < 0.25 && Math.hypot(l.world[0] - x, l.world[2] - pos[2]) < 0.24);
+    for (const dx of [0, -0.27, 0.27, -0.54, 0.54]) if (!taken(pos[0] + dx)) return [pos[0] + dx, pos[1], pos[2]]; return pos; };
   C.handHolding = (id, prop) => { const h = C.st[id].hold; return h.R === prop ? 'R' : h.L === prop ? 'L' : null; };
   C.markLook = (id, t0, t1) => { const L = C.looks[id]; for (const iv of L) if (iv.avoid && iv.t1 === Infinity && t0 > iv.t0) iv.t1 = t0; L.push({ t0, t1 }); };
   C.markAvoid = (id, t0) => { C.looks[id].push({ t0, t1: Infinity, avoid: true }); };
@@ -160,11 +164,12 @@ export function compile(S, env) {
   // —— 道具初始归属 ——
   for (const p of S.props || []) {
     const inst = new PropInst(p.id, p.type, C, p.state || {}); C.props[p.id] = inst; const D = PROPS[p.type];
+    if (p.in && p.in !== 'pocket' && (S.props || []).some((q) => q.id === p.in)) { inst.tr.set(-10, { kind: 'inside', prop: p.in }); C.propLoc[p.id] = { inside: p.in }; continue; } // 装在另一件道具里（盒子、信封、包）
     if (p.holder) { const a = C.actors[p.holder], st = C.st[p.holder];
       if (p.hidden === 'pocket' || p.in === 'pocket') { inst.hide(-10, 0, p.holder); C.propLoc[p.id] = { pocket: p.holder }; }
       else { const s = p.hand === 'L' ? 'L' : p.hand === 'R' ? 'R' : (st.hold.R ? 'L' : 'R'); inst.toHand(-10, 0, p.holder, s); st.hold[s] = p.id; const goal = p.hidden === 'behind' ? 'behind' : p.pose || (D.grip.dy ? 'carry' : p.type === 'umbrella' ? 'umbrella' : 'hold'); a.tr['hand' + s].set(-10, typeof goal === 'string' ? HAND[goal] : goal); a.tr['grip' + s].set(-10, 0.9); setRest(st, s, goal); C.propLoc[p.id] = { hand: [p.holder, s] }; } }
     else { let pos; const y0 = D.ground ?? 0.02; if (Array.isArray(p.at)) pos = p.at.length === 3 ? p.at : [p.at[0], y0, p.at[1]]; else if (p.on && (set.surfaces || {})[p.on]) { const sf = set.surfaces[p.on]; pos = [sf.pos[0] + (p.dx || 0), sf.y + y0, sf.pos[1]]; } else if (marks[p.at]) pos = [marks[p.at][0] + (p.dx || 0), y0, marks[p.at][1] + (p.dz || 0)]; else if (C.actors[p.near ?? p.at]) { const o = C.actors[p.near ?? p.at].path.posEnd(); pos = [o[0] + (p.dx ?? 0.5), y0, o[1] + (p.dz ?? 0.12)]; } else { pos = [0, y0, 0]; C.warn(`道具 ${p.id} 的位置无法解析，放到舞台中央`); }
-      inst.toWorld(-10, 0, pos, p.rot || 0); C.propLoc[p.id] = { world: pos }; }
+      if (p.on) pos = C.freeSpot(pos, p.id); inst.toWorld(-10, 0, pos, p.rot || 0); C.propLoc[p.id] = { world: pos }; }
   }
   // 初始手位姿态（如双手背后）
   for (const c of S.cast) if (c.pose) { const n = normalizeAction({ who: c.id, act: c.pose }); if (n && n.act === 'gesture') { CLIPS.gesture.fn(C, C.actors[c.id], C.st[c.id], -6, n); } }

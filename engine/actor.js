@@ -156,7 +156,7 @@ export class Actor {
     const Lc = g.stride * 2 * (gm.strideK ?? 1); // 一个完整步态周期的路程
     const fr = { f: [Math.sin(P.face), 0, Math.cos(P.face)], r: [-Math.cos(P.face), 0, Math.sin(P.face)] };
     const walking = pa.moving ? clamp(pa.speed / 0.45) : 0;
-    const D = seg ? pa.dist - seg.d0 : 0, Dseg = seg ? seg.d : 0;
+    const D = seg ? pa.dist - seg.c0 : 0, Dseg = seg ? seg.cd : 0; // 相位按整条折线（chain）算，拐弯不重起
     const footAt = (phi, sign) => {
       const sx = pa.x + fr.r[0] * sign * b.stance, sz = pa.z + fr.r[2] * sign * b.stance;
       if (!seg) return { p: [sx, 0, sz], heel: 0 };
@@ -166,8 +166,8 @@ export class Actor {
       let d, lift = 0, heel = 0;
       if (u < swingEnd) { const w = u / swingEnd; const a = plant(n - 1), bb = plant(n); const e = smooth(w); d = lerp(a, bb, e); const mv = Math.min(1, Math.abs(bb - a) / (Lc * 0.5)); lift = Math.sin(Math.PI * w) * gm.lift * mv; heel = Math.sin(Math.PI * Math.min(1, w * 1.6)) * 0.9 * mv; }
       else { d = plant(n); const w = (u - swingEnd) / (1 - swingEnd); heel = w > 0.75 && plant(n + 1) > plant(n) + 0.01 ? (w - 0.75) / 0.25 * 0.6 : 0; }
-      const q = this.path.pointAt(seg.d0 + d);
-      const dirx = seg.dx, dirz = seg.dz; const nx = -dirz, nz = dirx;
+      const q = this.path.pointAt(seg.c0 + d);
+      const dirx = q.dir[0], dirz = q.dir[1]; const nx = -dirz, nz = dirx; // 用落脚点所在那一段的方向（拐弯时已落地的脚不跟着身体转）
       let rx = fr.r[0], rz = fr.r[2];
       { const sgn = (nx * fr.r[0] + nz * fr.r[2]) >= 0 ? 1 : -1; rx = lerp(fr.r[0], nx * sgn, walking); rz = lerp(fr.r[2], nz * sgn, walking); const l = Math.hypot(rx, rz) || 1; rx /= l; rz /= l; }
       // 起步/收步：速度低时双脚收回到"站定"位置（身体正下方），带一点点抬脚
@@ -313,7 +313,14 @@ export class Actor {
   puff(t, k = 1) { this.puffs.push({ t, k }); return this; }
   walkTo(t, to, o = {}) {
     const [x0, z0] = this.path.posEnd(); const dx = to[0] - x0, dz = to[1] - z0; const d = Math.hypot(dx, dz);
-    const speed = o.speed ?? 0.95; const t1 = this.path.walk(t, to, speed, o);
+    const speed = o.speed ?? 0.95;
+    if (o.via && o.via.length) { // 绕行：经过拐点连续走，每到一个拐点身体转向下一段
+      const r = this.path.walkVia(t, [...o.via, to], speed, o);
+      r.segs.forEach((sg, i) => { const yaw = Math.atan2(sg.dx, sg.dz); const cur = this.tr.face.last().v; const tgt = cur + wrapPi(yaw - cur); const lead = i ? 0.28 : 0.05; this.tr.face.to(sg.t0 - lead, sg.t0 + (i ? 0.3 : Math.min(0.5, 0.25 + Math.abs(wrapPi(yaw - cur)) * 0.25)), tgt, 'inOut'); });
+      if (o.endFace != null) { const cur = this.tr.face.last().v; const tgt = cur + wrapPi(o.endFace - cur); this.tr.face.to(r.t1 - 0.45, r.t1 + 0.15, tgt, 'inOut'); }
+      return r.t1;
+    }
+    const t1 = this.path.walk(t, to, speed, o);
     if (d < 1e-4) return t;
     const yaw = Math.atan2(dx, dz);
     if (!o.keepFace && d > 0.25) { const cur = this.tr.face.last().v; const tgt = cur + wrapPi(yaw - cur); this.tr.face.to(t - 0.05, t + Math.min(0.5, 0.25 + Math.abs(wrapPi(yaw - cur)) * 0.25), tgt, 'inOut'); }
