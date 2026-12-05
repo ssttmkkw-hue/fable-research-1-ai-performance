@@ -21,15 +21,15 @@ npm run serve
 
 | 剧目 | 类型 | 布景 | 时长 | 剧本来源 | 成片 |
 |---|---|---|---|---|---|
-| **两张票**（主片） | 亲情 · 藏着的东西 · 反转 | 冬夜小站 | 111.6 s | 人工编写 | [视频](docs/media/video/two-tickets.mp4) · [联系表](docs/media/sheets/two-tickets.jpg) |
-| 一把伞 | 恋爱 / 温馨 | 雨夜公交站 | 84.7 s | 人工编写 | [视频](docs/media/video/umbrella.mp4) · [联系表](docs/media/sheets/umbrella.jpg) |
-| 惊喜 | 喜剧 / 误会 | 客厅 | 93.6 s | 人工编写 | [视频](docs/media/video/surprise.mp4) · [联系表](docs/media/sheets/surprise.jpg) |
-| 木盒 | 冲突 / 悬疑 | 深夜书房 | 83.7 s | 人工编写 | [视频](docs/media/video/casket.mp4) · [联系表](docs/media/sheets/casket.jpg) |
-| 最好看的花 | 祖孙 · 温馨 | 雨夜公交站 | 82.6 s | 模型生成（开发期） | [视频](docs/media/video/gen-flower.mp4) · [联系表](docs/media/sheets/gen-flower.jpg) |
-| 末班车 | 悬疑 · 反转 | 雨夜公交站 | 108.8 s | 模型生成（开发期） | [视频](docs/media/video/gen-stranger.mp4) · [联系表](docs/media/sheets/gen-stranger.jpg) |
-| 一模一样 | 喜剧 · 误会 | 冬夜小站 | 103.1 s | 模型生成（开发期，大档） | [视频](docs/media/video/gen-suitcase.mp4) · [联系表](docs/media/sheets/gen-suitcase.jpg) |
-| 一模一样 | 同一个故事 | 冬夜小站 | 74.8 s | 模型生成（开发期，中档） | [视频](docs/media/video/gen-suitcase-s.mp4) · [联系表](docs/media/sheets/gen-suitcase-s.jpg) |
-| 拎错的箱子 | 同一个故事 | 冬夜小站 | 62.2 s | 模型生成（开发期，小档） | [视频](docs/media/video/gen-suitcase-h.mp4) · [联系表](docs/media/sheets/gen-suitcase-h.jpg) |
+| **两张票**（主片） | 亲情 · 藏着的东西 · 反转 | 冬夜小站 | 113.9 s | 人工编写 | [视频](docs/media/video/two-tickets.mp4) · [联系表](docs/media/sheets/two-tickets.jpg) |
+| 一把伞 | 恋爱 / 温馨 | 雨夜公交站 | 86.3 s | 人工编写 | [视频](docs/media/video/umbrella.mp4) · [联系表](docs/media/sheets/umbrella.jpg) |
+| 惊喜 | 喜剧 / 误会 | 客厅 | 95.1 s | 人工编写 | [视频](docs/media/video/surprise.mp4) · [联系表](docs/media/sheets/surprise.jpg) |
+| 木盒 | 冲突 / 悬疑 | 深夜书房 | 86.6 s | 人工编写 | [视频](docs/media/video/casket.mp4) · [联系表](docs/media/sheets/casket.jpg) |
+| 最好看的花 | 祖孙 · 温馨 | 雨夜公交站 | 84.9 s | 模型生成（开发期） | [视频](docs/media/video/gen-flower.mp4) · [联系表](docs/media/sheets/gen-flower.jpg) |
+| 末班车 | 悬疑 · 反转 | 雨夜公交站 | 111.7 s | 模型生成（开发期） | [视频](docs/media/video/gen-stranger.mp4) · [联系表](docs/media/sheets/gen-stranger.jpg) |
+| 一模一样 | 喜剧 · 误会 | 冬夜小站 | 104.2 s | 模型生成（开发期，大档） | [视频](docs/media/video/gen-suitcase.mp4) · [联系表](docs/media/sheets/gen-suitcase.jpg) |
+| 一模一样 | 同一个故事 | 冬夜小站 | 75.6 s | 模型生成（开发期，中档） | [视频](docs/media/video/gen-suitcase-s.mp4) · [联系表](docs/media/sheets/gen-suitcase-s.jpg) |
+| 拎错的箱子 | 同一个故事 | 冬夜小站 | 63.6 s | 模型生成（开发期，小档） | [视频](docs/media/video/gen-suitcase-h.mp4) · [联系表](docs/media/sheets/gen-suitcase-h.jpg) |
 
 ## 必须分清的三类东西
 
@@ -104,10 +104,20 @@ npm run serve
 - **数值质检** `tools/qa.mjs`：把编译好的演出按 30 fps 走一遍，量位置瞬移、手速、头部跳动、脚滑、道具跳变和离手、演员重叠、
   出界、走进家具、镜头切头、脸被挡、台词重叠。每一项都来自一次真实的看图返工。九段演出全部零问题。
 - **自动测试** `npm test`：27 项——每段演出的编译/质检/"同一时刻渲染两次结果一致"，加上历次缺陷的回归测试。
-- **看图迭代**：六轮，逐轮的"看到什么 → 改成什么规则 → 结果 → 没解决的"在 `docs/iteration-log.md`。
+- **看图迭代**：七轮，逐轮的"看到什么 → 改成什么规则 → 结果 → 没解决的"在 `docs/iteration-log.md`。
 - **性能** `docs/perf.md`：开发机没有 GPU。软件光栅化下全分辨率单帧中位 88–169 ms（6–11 fps）；播放器会按帧耗时自动降内部分辨率，
   实测按下播放键后是 11–23 fps，演出时间基本不被拖慢（10 秒里走 9.5–10 秒）。也就是说**在没有 GPU 的机器上能看但不流畅**；
   **真实 GPU 上的帧率没有条件实测**，成片视频是逐帧离线渲染的 30 fps。
+
+## 声音
+
+每段演出有一条与时间轴对齐的音轨（`audio/out/<id>.m4a`）：环境声、脚步和音效、列车/公交/雷声等舞台提示、原创配乐、中文配音。
+除配音外全部由代码合成，没有使用任何采样素材；配音用开源的 Kokoro 语音合成（Apache-2.0，离线运行，不调用任何在线接口）。
+做法、许可和自检表见 `audio/README.md`。
+
+**必须说明：这些声音没有被任何人听过。** 我听不见，验收用的是测量——用语音识别回听每一句台词（80 句里 6 句不过关，多数是孤立的语气词）、
+响度计、起音与画面事件的对齐（全部在 ±60 ms 内）。这能保证"字念对了、时间对上了、没有爆音"，**不能保证好听**。
+语音合成没有情绪控制，最重的几句台词很可能念得平。如果声音减分，播放器右上角可以关掉。
 
 ## 已解决的问题（摘要）
 
@@ -121,6 +131,7 @@ npm run serve
 - 《两张票》约 28 秒的"探身去看"偏弱；"指自己"的手势像摸下巴；牵着手上车到车门处会松开。
 - 照片特写被拳头挡住一部分；近景里家具比较粗糙；伞不受布景灯光影响。
 - 格式里没有道具状态变化（蔫了、湿了）、没有"扔"、一个舞台提示每场只能触发一次。
+- 声音没有经过人耳验收；配音没有情绪起伏。
 - 在线模型提供方没有实跑；真实 GPU 帧率没有实测。
 
 ## 后续方向

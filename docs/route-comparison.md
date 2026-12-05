@@ -51,7 +51,7 @@ B 里"把头部转角限制在相对镜头 ±54°以内"的规则，加上脸向
 ![33.5 秒：叹气近景](media/route-d/pair-33.5s-closeup.jpg)
 ![93.5 秒：上车](media/route-d/pair-93.5s-boarding.jpg)
 
-成片：`docs/media/route-d/two-tickets-3d.mp4`（《两张票》全片 111.6 s，带声音）。完整记录、五轮看图迭代和缺陷清单在 `render3d/NOTES.md`。
+成片：`docs/media/route-d/two-tickets-3d.mp4`（《两张票》全片 111.6 s，带声音；它是在最后一次台词节奏调整之前导出的，所以比现在的二维版短约 2 秒，画面和声音各自对应当时的时间线）。完整记录、五轮看图迭代和缺陷清单在 `render3d/NOTES.md`。
 
 **结果**
 
