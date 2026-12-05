@@ -1,33 +1,33 @@
 {
  "id": "two-tickets",
  "title": "两张票",
- "dur": 111.015,
+ "dur": 111.009,
  "set": "platform_night",
  "sample_rate": 48000,
- "generated_at": "2026-12-05 13:40:31",
+ "generated_at": "2026-12-05 13:45:39",
  "stems": {
   "ambience": {
-   "lufs": -33.57,
-   "peak_db": -14.94,
-   "rms_db": -34.03,
+   "lufs": -33.54,
+   "peak_db": -17.7,
+   "rms_db": -34.01,
    "dc": 0.0
   },
   "sfx": {
-   "lufs": -44.74,
+   "lufs": -44.79,
    "peak_db": -23.24,
-   "rms_db": -50.79,
+   "rms_db": -50.8,
    "dc": 5.5e-05
   },
   "cues": {
-   "lufs": -39.74,
-   "peak_db": -17.89,
-   "rms_db": -44.53,
+   "lufs": -39.78,
+   "peak_db": -18.39,
+   "rms_db": -44.58,
    "dc": 0.0
   },
   "music": {
-   "lufs": -25.52,
-   "peak_db": -10.47,
-   "rms_db": -28.76,
+   "lufs": -25.41,
+   "peak_db": -11.06,
+   "rms_db": -28.65,
    "dc": 0.0
   },
   "voice": {
@@ -128,7 +128,7 @@
    {
     "id": "warm",
     "t0": 66.26,
-    "t1": 104.02,
+    "t1": 104.01,
     "key": "D",
     "mode": "major",
     "tempo": 57.2,
@@ -138,8 +138,8 @@
    },
    {
     "id": "coda",
-    "t0": 104.02,
-    "t1": 111.02,
+    "t0": 104.01,
+    "t1": 111.01,
     "key": "D",
     "mode": "major",
     "tempo": 58.0,
@@ -180,8 +180,8 @@
    "stop": 71.913,
    "door_open": 72.613,
    "clacks": 84,
-   "leave": 99.065,
-   "moving": 100.365,
+   "leave": 99.059,
+   "moving": 100.359,
    "cue": "train"
   }
  ],
@@ -194,58 +194,58 @@
   "master_gain_db": 1.0,
   "limiter_max_reduction_db": 0.0,
   "m4a": {
-   "integrated_lufs": -25.3,
-   "lra": 11.6,
-   "true_peak_dbfs": -9.9
+   "integrated_lufs": -25.2,
+   "lra": 12.9,
+   "true_peak_dbfs": -10.5
   },
   "wav": {
-   "integrated_lufs": -25.3,
-   "true_peak_dbfs": -9.9,
-   "python_lufs": -25.3
+   "integrated_lufs": -25.1,
+   "true_peak_dbfs": -10.5,
+   "python_lufs": -25.11
   },
   "dialogue_lufs": null,
   "clipped_samples": 0,
   "dc_offset": 0.0,
   "dead_silence_gaps": [],
   "short_term": {
-   "max": -21.3,
-   "at": 104.5,
+   "max": -20.8,
+   "at": 100.5,
    "curve_every_5s": [
-    -30.6,
-    -28.6,
-    -26.6,
-    -30.9,
-    -31.8,
-    -32.1,
-    -26.9,
-    -26.8,
-    -31.2,
-    -36.0,
+    -36.1,
+    -28.5,
+    -26.0,
+    -28.4,
+    -28.2,
+    -31.0,
+    -33.5,
+    -31.9,
+    -31.6,
+    -36.2,
     -37.1,
     -26.1,
     -26.2,
-    -25.6,
-    -25.2,
+    -26.0,
+    -24.8,
     -23.2,
-    -22.2,
-    -22.7,
-    -22.9,
-    -23.5,
-    -21.8,
-    -21.9
+    -22.0,
+    -22.8,
+    -22.6,
+    -22.8,
+    -20.9,
+    -21.6
    ]
   }
  },
  "file": {
   "path": "audio/out/two-tickets.nv.m4a",
-  "bytes": 2247529,
-  "duration": 111.015,
-  "bit_rate": 161962,
+  "bytes": 2248366,
+  "duration": 111.009,
+  "bit_rate": 162031,
   "codec": "aac",
   "sample_rate": 48000,
   "channels": 2
  },
  "spectrograms": "/tmp/claude-0/s/144916958495/scratchpad/audio-work/work/two-tickets",
  "warnings": [],
- "build_seconds": 176.4
+ "build_seconds": 36.8
 }

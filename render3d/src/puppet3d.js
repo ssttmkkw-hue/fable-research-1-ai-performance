@@ -86,7 +86,7 @@ export class Puppet3D {
     fm.depthWrite = false; fm.polygonOffset = true; fm.polygonOffsetFactor = -2; fm.polygonOffsetUnits = -2; this.faceMat = fm;
     const shell = new THREE.Mesh(faceShellGeometry(R * 1.006), fm); shell.receiveShadow = false; shell.renderOrder = 2; faceG.add(shell);
     // 鼻子（略突出球面）
-    const N = L.nose; const noseM = F(N.color || L.skinShade, { rim: 0.3 });
+    const N = L.nose; const noseM = F(new THREE.Color(N.color || L.skinShade).lerp(new THREE.Color(L.skin), 0.45), { rim: 0.3 });
     const nose = sphere(N.rx * R * 1.15, noseM, 1, N.ry / N.rx, 0.9, 14); headDirLocal(0, N.lat, nose.position).multiplyScalar(R * (1 + N.out * 0.45)); faceG.add(nose);
     // 胡子：两片
     this.stache = [];
@@ -135,14 +135,15 @@ export class Puppet3D {
     const fr = sk.fr, cf = sk.chestFr; const left = mul(fr.r, -1), cleft = mul(cf.r, -1);
     // —— 躯干关键圈（尺寸同 engine/draw.js torsoRings）
     const tdL = norm(sub(sk.legL.kn, sk.legL.hip)), tdR = norm(sub(sk.legR.kn, sk.legR.hip));
-    const td = norm(add(add(tdL, tdR), [0, -0.6, 0])); const hemLen = Math.max(0.03, b.hemLen * (T.hemLen ?? 1));
+    const sit = clamp(st.P._sit || 0); // 坐着时下摆顺着大腿铺开、并且要厚到盖得住大腿，否则深色的裤腿会从大衣里戳出来
+    const td = norm(add(add(tdL, tdR), [0, -0.6 * (1 - 0.3 * sit), 0])); const hemLen = Math.max(0.03, b.hemLen * (T.hemLen ?? 1));
     const hc = addScaled(sk.pelvis, td, hemLen); const spread = Math.abs(dot(sub(sk.legL.kn, sk.legR.kn), fr.f));
     const zHem = norm(cross(left, mul(td, -1))); const zPel = norm(add(zHem, fr.f));
     const waistC = addScaled(sk.pelvis, sk.s1, b.spine1 * 0.4), chestC = addScaled(sk.chest, sk.s2, b.spine2 * 0.25);
-    const dH = b.hemD * (T.hemDK ?? 1) + spread * 0.35, dW = b.bellyD * (T.bellyK ?? 1), dC = b.chestD * (T.chestDK ?? 1);
+    const dH = Math.max(b.hemD * (T.hemDK ?? 1) + spread * 0.35, sit * 0.135 * k), dW = b.bellyD * (T.bellyK ?? 1), dC = b.chestD * (T.chestDK ?? 1);
     const keys = [
       { c: addScaled(hc, td, 0.012), X: left, Z: zHem, rx: 0, rz: 0 },
-      { c: hc, X: left, Z: zHem, rx: b.hemW * (T.hemK ?? 1), rz: dH },
+      { c: hc, X: left, Z: zHem, rx: Math.max(b.hemW * (T.hemK ?? 1), sit * (b.hipW + 0.085 * k)), rz: dH },
       { c: sk.pelvis, X: left, Z: zPel, rx: (b.hipW + 0.075 * k) * (T.hipK ?? 1), rz: b.bellyD * (T.hipDK ?? 1) },
       { c: waistC, X: left, Z: fr.f, rx: b.waistW * (T.waistK ?? 1), rz: dW },
       { c: chestC, X: cleft, Z: cf.f, rx: b.shW * (T.chestK ?? 1), rz: dC },

@@ -9,6 +9,7 @@
   * 时长：先调 TTS 的 speed，再用 rubberband/atempo 做小幅伸缩；实在塞不进口型时段就如实记到清单里，不硬挤。
   * 所有 TTS 结果按 (引擎,音色,语速,文本) 的哈希缓存到缓存目录。"""
 import hashlib
+import json
 import math
 import os
 import re
@@ -32,6 +33,11 @@ SEP = {'、': '，', '…': '，', '，': '，', ',': '，', '。': '。', '？'
 
 def han(s):
     return ''.join(HAN.findall(s or ''))
+
+
+def speakable(s):
+    """送给 TTS 的干净文字：汉字 + 英文字母/数字/空格。标点一律去掉（由调用方按短语结尾补 ，。？！）。"""
+    return re.sub(r'[^\u4e00-\u9fffA-Za-z0-9 ]', '', s or '').strip()
 
 
 def edit_distance(a, b):
@@ -74,7 +80,7 @@ class Models:
                     model=f'{d}/model.onnx', voices=f'{d}/voices.bin', tokens=f'{d}/tokens.txt', data_dir=f'{d}/espeak-ng-data',
                     dict_dir=f'{d}/dict', lexicon=f'{d}/lexicon-us-en.txt,{d}/lexicon-zh.txt'),
                 num_threads=self.threads, provider='cpu'),
-                rule_fsts=','.join(f'{d}/{f}' for f in ('date-zh.fst', 'number-zh.fst', 'phone-zh.fst')), max_num_sentences=8)
+                rule_fsts=','.join(f'{d}/{f}' for f in ('date-zh.fst', 'number-zh.fst', 'phone-zh.fst')), max_num_sentences=1)
             names = self._kokoro_names(engine)
         elif engine == 'melo':
             d = self.path('vits-melo-tts-zh_en')
@@ -142,6 +148,8 @@ class Voice:
         self.m = models
         self.cache = os.path.join(cache_dir, 'tts')
         os.makedirs(self.cache, exist_ok=True)
+        self.asr_cache = os.path.join(cache_dir, 'asr')
+        os.makedirs(self.asr_cache, exist_ok=True)
         self.warn = warn
         self.have_rubberband = None
         self.synth_calls = 0
@@ -169,6 +177,14 @@ class Voice:
     def listen(self, x):
         """两个 ASR 各听一遍，返回 {模型名: 纯汉字文本}。"""
         y = dsp.resample(x, SR, ASR_SR).astype(np.float32)
+        # ASR 结果按音频内容哈希缓存（重建时大部分候选没变，不必重听）
+        ck = os.path.join(self.asr_cache, hashlib.sha1(y.tobytes()).hexdigest()[:24] + '.json')
+        if os.path.exists(ck):
+            try:
+                with open(ck, encoding='utf8') as f:
+                    return json.load(f)
+            except Exception:
+                pass
         pad = np.zeros(int(0.3 * ASR_SR), dtype=np.float32)
         y = np.concatenate([pad, y, pad])
         pk = np.max(np.abs(y)) + 1e-9
@@ -179,6 +195,9 @@ class Voice:
             s.accept_waveform(ASR_SR, y)
             rec.decode_stream(s)
             out[name] = han(s.result.text)
+        if out:
+            with open(ck, 'w', encoding='utf8') as f:
+                json.dump(out, f, ensure_ascii=False)
         return out
 
     def cer(self, heard, ref):
@@ -194,6 +213,8 @@ class Voice:
     def judge(self, x, ref):
         """→ dict(heard={..}, cer=最好的字级, pcer=最好的拼音级)。任一 ASR 听对即认为可懂。"""
         heard = self.listen(x)
+        if not han(ref):
+            return {'heard': heard, 'cer': None, 'pcer': None}
         best = (9.0, 9.0)
         for h in heard.values():
             c, p = self.cer(h, ref)
@@ -301,7 +322,7 @@ class Voice:
         eng, vo = char['engine'], char['voice']
         n = len(phrases)
         out = {i: [] for i in range(n)}
-        texts = [han(p['text']) for p in phrases]
+        texts = [speakable(p['text']) for p in phrases]
         ends = [SEP.get((p.get('end') or '')[:1], '，') for p in phrases]
         # line：整句合成（短语间用逗号/句号隔开），按停顿切
         if n > 1:
@@ -321,7 +342,7 @@ class Voice:
             # solo：单独合成
             out[i].append(('solo', self.trim(self.synth(eng, vo, t + final, speed))))
             # carrier：自己重复一遍当上下文，再切开；句末短语取后半（句末语调），句中短语取前半
-            if len(t) <= 3:
+            if len(han(t)) == len(t) and len(t) <= 3:
                 r = self.split(self.synth(eng, vo, t + '，' + t + (final if final != '，' else '。'), speed), 2)
                 if r:
                     out[i].append(('carrier', r[0][1] if final != '，' else r[0][0]))
@@ -334,9 +355,9 @@ class Voice:
     def render_line(self, char, say, next_t0, opts):
         """合成一句台词。返回 (短语结果列表, 报告)。短语结果: dict(t0, audio(48k mono), report)"""
         phrases = say.get('phrases') or [{'t0': say['t0'], 't1': say['t1'], 'text': say['text'], 'end': ''}]
-        phrases = [p for p in phrases if han(p['text'])]
+        phrases = [p for p in phrases if speakable(p['text'])]
         if not phrases:
-            return [], {'text': say['text'], 'skipped': '没有可读的汉字'}
+            return [], {'who': say['who'], 'text': say['text'], 'skipped': '没有可读的文字', 'phrases': []}
         tone = say.get('tone') or 'normal'
         t_gain, t_slow, t_shelf = TONES.get(tone, TONES['normal'])
         if tone not in TONES:
@@ -356,11 +377,11 @@ class Voice:
                         continue
                     j = self.judge(seg, p['text'])
                     d = self.speech_len(seg)
-                    nsyl = max(1, len(han(p['text'])))
+                    nsyl = max(1, len(han(p['text'])) + len(re.findall(r'[A-Za-z]+|[0-9]', p['text'])))
                     per = d / nsyl
                     # 时长离谱（每字 <0.09s 或 >0.6s）多半是切错了或带了尾音
                     odd = 1.0 if (per < 0.09 or per > 0.6) else 0.0
-                    cost = j['pcer'] * 10 + j['cer'] * 2 + odd * 5 + abs(math.log(max(d, 0.05) / max(slots[i], 0.05))) * 0.6 + bias * 0.05
+                    cost = (j['pcer'] or 0.0) * 10 + (j['cer'] or 0.0) * 2 + odd * 5 + abs(math.log(max(d, 0.05) / max(slots[i], 0.05))) * 0.6 + bias * 0.05
                     if best is None or cost < best[0]:
                         best = (cost, name, seg, j, d)
                 chosen.append(best)
@@ -369,7 +390,7 @@ class Voice:
         # 第一遍：自然语速，量出各短语的自然时长，决定 TTS 语速
         first = pick(1.0 * pace)
         if any(c is None for c in first):
-            return [], {'text': say['text'], 'error': 'TTS 没有产出可用音频'}
+            return [], {'who': say['who'], 'text': say['text'], 'error': 'TTS 没有产出可用音频', 'phrases': []}
         nat = [c[4] for c in first]
         want = [s * t_slow for s in slots]
         f_line = sum(nat) / max(sum(want), 0.05)
@@ -379,7 +400,7 @@ class Voice:
         if abs(speed - pace) > 0.03:
             second = pick(speed)
             # 换语速后如果可懂度变差，就退回自然语速
-            if all(c is not None for c in second) and sum(c[3]['pcer'] for c in second) <= sum(c[3]['pcer'] for c in first) + 1e-6:
+            if all(c is not None for c in second) and sum(c[3]['pcer'] or 0 for c in second) <= sum(c[3]['pcer'] or 0 for c in first) + 1e-6:
                 chosen = second
             else:
                 speed = pace
@@ -388,75 +409,83 @@ class Voice:
             cost, strat, seg, j, d = c
             slot = slots[i]
             nxt = phrases[i + 1]['t0'] if i + 1 < len(phrases) else next_t0
+            # room：到下一个短语开口之前最多能占多长（留 60ms 换气）
             room = max(slot, (nxt - p['t0'] - 0.06) if nxt is not None else slot * 1.6)
             target = min(want[i], room)
-            # 允许比口型时段略长一点点（尾音拖到嘴闭上之后 ~80ms 之内看不出来）
+            sp_ratio = speed / pace                       # TTS 自身已经加快/放慢了多少
             r = d / max(target, 0.05)
-            r_c = float(np.clip(r, max_slow, max_fast))
+            # 总加速（TTS 语速 × 伸缩）不超过 maxFast；塞不进口型时段时，宁可让尾音拖到嘴闭上之后（只要不撞上下一句）
+            r_c = float(np.clip(r, max_slow / min(sp_ratio, 1.0), max(1.0, max_fast / sp_ratio)))
+            if d / r_c > room + 0.01:                      # 真的会撞上下一个短语：破例再快一点，并标记
+                r_c = float(min(d / room, 1.5 / sp_ratio))
             seg2 = self.stretch(seg, r_c, pitch)
             d2 = self.speech_len(seg2)
-            total_fast = (speed / pace) * r_c
+            total_fast = sp_ratio * r_c
             j2 = self.judge(seg2, p['text'])
+            need = nat[i] / max_fast                       # 不超过 1.3 倍速所需的最短口型时段
             rep = {
                 'text': p['text'], 't0': round(p['t0'], 3), 'slot': round(slot, 3), 'natural': round(nat[i], 3),
                 'strategy': strat, 'tts_speed': round(speed, 2), 'stretch': round(r_c, 3), 'final': round(d2, 3),
                 'overrun': round(d2 - slot, 3), 'speedup_total': round(total_fast, 2),
                 'heard': j2['heard'], 'cer': j2['cer'], 'pcer': j2['pcer'],
             }
-            # 口型时段是否够用：以“自然时长/1.3”为下限
-            need = nat[i] / max_fast
-            if d2 - min(room, max(slot * 1.15, slot + 0.08)) > 0.04 or need > slot * 1.02 + 0.02:
-                rep['fit'] = 'tight'
-                rep['need_slot'] = round(max(need, nat[i] / 1.15 if slot < 0.3 else need), 3)
+            if total_fast > max_fast + 0.02:
+                rep['fit'] = 'rushed'                      # 为了不撞下一句被迫超速
+            elif d2 > slot + 0.09:
+                rep['fit'] = 'overrun'                     # 语速正常，但声音比口型长出一截
             else:
                 rep['fit'] = 'ok'
+            if rep['fit'] != 'ok':
+                rep['need_slot'] = round(need, 3)
+                rep['comfortable_slot'] = round(nat[i] / 1.1, 3)
             results.append({'t0': p['t0'], 'audio': seg2, 'tone': (t_gain, t_shelf)})
             reps.append(rep)
         return results, {'who': say['who'], 'text': say['text'], 'tone': tone, 'voice': f"{char['engine']}/{char['voice']}", 'phrases': reps}
 
 
 def assign_voices(ev, conf, warn):
-    """角色 → 音色配置。优先 voices.json 的 characters；否则按性别从 defaults 里依次取。"""
+    """角色 → 音色配置。优先 voices.json 的 characters；否则按 cast 的 voice（性别/年龄）从 casting 里取本场还没用过的音色。"""
     chars = {}
-    used = {'female': 0, 'male': 0}
     order = []
+    hints = {}
     for s in ev.get('says', []):
         if s['who'] not in order:
             order.append(s['who'])
-    hints = {s['who']: s.get('voice') for s in ev.get('says', [])}
+        hints.setdefault(s['who'], s.get('voice'))
     for s in ev.get('sfx', []):
         if s.get('who') and s['who'] not in order:
             order.append(s['who'])
+    for who, h in (ev.get('castVoices') or {}).items():      # build.mjs 额外给的：没有台词的角色也有性别
+        hints.setdefault(who, h)
+        if hints.get(who) is None:
+            hints[who] = h
+    casting = conf.get('casting') or {}
+    taken = set()
+    G = {'f': 'female', 'female': 'female', 'm': 'male', 'male': 'male'}
     for k, who in enumerate(order):
         c = (conf.get('characters') or {}).get(who)
-        if c:
-            chars[who] = dict(c)
-            continue
         hint = hints.get(who)
-        gender = None
+        gender = age = None
         if isinstance(hint, dict):
-            gender = hint.get('gender')
-            preset = hint.get('tts') or hint.get('preset')
-            if preset and preset in (conf.get('presets') or {}):
-                chars[who] = dict(conf['presets'][preset])
-                continue
+            gender, age = G.get(str(hint.get('gender', '')).lower()), hint.get('age')
         elif isinstance(hint, str):
-            if hint in (conf.get('presets') or {}):
-                chars[who] = dict(conf['presets'][hint])
-                continue
             gender = 'female' if re.search(r'female|woman|girl|女', hint) else ('male' if re.search(r'male|man|boy|男', hint) else None)
-        if gender not in ('female', 'male'):
+            age = next((x for x in ('child', 'young', 'adult', 'old') if x in hint), None)
+        if c and (gender is None or c.get('gender') in (None, gender)):
+            chars[who] = dict(c)
+            taken.add((c.get('engine'), c.get('voice')))
+            continue
+        if gender is None:
             gender = 'female' if k % 2 == 0 else 'male'
             warn(f'角色 {who!r} 没有音色配置，也看不出性别：暂按 {gender} 处理（请在 audio/voices.json 的 characters 里补上）')
-        pool = (conf.get('defaults') or {}).get(gender) or []
+        age = age if age in ('child', 'young', 'adult', 'old') else 'adult'
+        pool = casting.get(f'{gender}_{age}') or casting.get(f'{gender}_adult') or []
         if not pool:
+            warn(f'voices.json 的 casting 里没有 {gender}_{age}，角色 {who!r} 无法配音')
             continue
-        chars[who] = dict(pool[used[gender] % len(pool)], gender=gender)
-        used[gender] += 1
-        if isinstance(hint, dict):
-            for key in ('pitch', 'pace'):
-                if key in hint:
-                    chars[who][key] = hint[key]
+        pick = next((x for x in pool if (x.get('engine'), x.get('voice')) not in taken), pool[0])
+        taken.add((pick.get('engine'), pick.get('voice')))
+        chars[who] = dict(pick, gender=gender, age=age)
     return chars
 
 

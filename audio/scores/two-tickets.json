@@ -8,7 +8,7 @@
   "key": "D",
   "tempo": 58,
   "beatsPerBar": 3,
-  "level": -22.5,
+  "level": -17.5,
   "reverb": { "rt60": 2.6, "size": 1.3, "damp": 0.45, "wet": 1.0 },
   "sections": [
     { "id": "wait", "from": "beat:wait+1.8", "to": "beat:plant+2.5", "mode": "minor", "tracks": [

@@ -76,7 +76,7 @@ def piano(midi, dur, vel, rng, ring=2.0):
     f0 = 440.0 * 2 ** ((midi - 69) / 12)
     tau1 = 3.4 * 2 ** (-(midi - 60) / 20.0)
     hold = dur + ring
-    total = min(hold + 0.5, tau1 * 4.5 + 0.5)
+    total = min(hold + 1.2, tau1 * 4.5 + 0.5)
     n = int(total * MSR)
     t = _t(n)
     B = 0.00016 * 2 ** ((midi - 60) / 14.0)
@@ -102,7 +102,7 @@ def piano(midi, dur, vel, rng, ring=2.0):
     # 抬止音器
     r0 = int(hold * MSR)
     if r0 < n:
-        x[r0:] *= np.exp(-_t(n - r0) / 0.12)
+        x[r0:] *= np.exp(-_t(n - r0) / 0.3)
     x[-64:] *= np.linspace(1, 0, 64)
     return x * vel * 0.5
 
@@ -340,7 +340,7 @@ def render(score, ev, warn):
         send += b * lvl * snd
     dry48 = signal.resample_poly(dry, 2, 1, axis=0)
     send48 = signal.resample_poly(send, 2, 1, axis=0)
-    wet = dsp.reverb(send48, ir, wet=float(rv.get('wet', 1.0)) * 1.6, dry=0.0, tail=False)
+    wet = dsp.reverb(send48, ir, wet=float(rv.get('wet', 1.0)) * 1.15, dry=0.0, tail=False)
     out = (dry48 + wet)[: dsp.secs(dur)]
     out = dsp.hp(out, 38, 2)
     # 电平：让最响的 3 秒落在 score.level（短时响度，LUFS）
@@ -397,6 +397,15 @@ TEMPLATES = {
         {'inst': 'piano', 'vel': 0.5, 'ring': 2.5, 'notes': "5/1 1'/1 3'/1 | 2'/2 1'/1 | 6/1 1'/1 4'/1 | 3'/3"},
         {'inst': 'pad', 'vel': 0.45, 'notes': '5,+1+3/3 | 5,+7,+2/3 | 6,+1+4/3 | 5,+1+3/3'},
         {'inst': 'piano', 'vel': 0.36, 'ring': 2.5, 'notes': '1,/3 | 7,,/3 | 6,,/3 | 5,,/3'}]},
+    'tender2': {'mode': 'major', 'tracks': [
+        {'inst': 'piano', 'vel': 0.42, 'ring': 3.0, 'notes': "5/1 6/1 1'/1 | 7/2 5/1"},
+        {'inst': 'pad', 'vel': 0.28, 'notes': '4,+6,+1/3 | 5,+7,+2/3'}]},
+    'light2': {'mode': 'major', 'tracks': [
+        {'inst': 'piano', 'vel': 0.43, 'ring': 0.4, 'notes': "5/0.5 6/0.5 1'/1 6/1 | 5/0.5 3/0.5 2/1 1/1"},
+        {'inst': 'piano', 'vel': 0.30, 'ring': 0.6, 'notes': '4,,/1 1,/1 1,/1 | 5,,/1 7,,/1 1,/1'}]},
+    'mystery2': {'mode': 'phrygian', 'tracks': [
+        {'inst': 'piano', 'vel': 0.30, 'ring': 4.0, 'notes': "r/1 1/1 b2/1 | 5,/3"},
+        {'inst': 'pad', 'vel': 0.30, 'notes': '1,,+5,,/6'}]},
     'still': None,
 }
 KEYWORDS = [
@@ -410,14 +419,32 @@ KEYWORDS = [
 
 def auto_score(ev, profile):
     """没有 audio/scores/<id>.json 时：根据布景默认情绪 + 每个节拍的说明/情绪关键词，自动拼一份稀疏的配乐。"""
-    mconf = profile.get('music', {})
+    mconf = dict(profile.get('music', {}))
+    # 剧目类型（shows/index.json 的 genre）优先于布景默认：悬疑/冲突 → 神秘小调；喜剧 → 轻快；温馨/亲情/爱情 → 温柔大调
+    genre = str(ev.get('genre') or '')
+    warm_genre = False
+    if re.search(r'悬疑|冲突|惊悚|恐怖|suspense|thriller', genre):
+        mconf.update(base='mystery', end='minor', tempo=min(mconf.get('tempo', 56), 58))
+    elif re.search(r'喜剧|comedy|闹剧', genre):
+        mconf.update(base='light', end='major', tempo=max(mconf.get('tempo', 90), 88))
+    elif re.search(r'温馨|亲情|爱情|治愈|romance', genre):
+        mconf.update(base='tender' if mconf.get('base') != 'lonely' else 'lonely', end='major')
+        warm_genre = True
     base = mconf.get('base', 'lonely')
+    # 关键词只在合适的剧种里生效：温馨戏里“躲/发现”不该触发紧张音乐，喜剧里也不该冒出悬疑色彩
+    if base == 'mystery':
+        allowed = {'still', 'tense', 'mystery', 'warm'}
+    elif base == 'light':
+        allowed = {'still', 'light', 'warm'}
+    elif warm_genre or base == 'tender':
+        allowed = {'still', 'warm'}
+    else:
+        allowed = {'still', 'tense', 'warm'}
     key = mconf.get('key', 'D')
     end_major = mconf.get('end', 'minor') == 'major'
     sections = []
     says = ev.get('says', [])
     beats = ev.get('beats', [])
-    marks = {round(m['t'], 2): m.get('mood') for m in ev.get('music', [])}
     last_feel = None
     for i, b in enumerate(beats):
         L = b['t1'] - b['t0']
@@ -431,22 +458,26 @@ def auto_score(ev, profile):
             feel = b['mood']
         if feel is None:
             for f, words in KEYWORDS:
+                if f not in allowed:
+                    continue
                 if any(w in text for w in words):
                     feel = f
                     break
         if feel is None:
             feel = 'still' if talk / max(L, 0.1) > 0.4 else (base if last_feel != base else base + '2' if base + '2' in TEMPLATES else 'still')
+        if warm_genre and i >= len(beats) - 3 and feel in (base, base + '2', 'still') and talk / max(L, 0.1) <= 0.4:
+            feel = 'warm'                       # 温馨类：最后几拍换成暖色主题
         if i == len(beats) - 1 and b['t1'] > ev['dur'] - 9:
             feel = 'still'                      # 留给终止式
         last_feel = feel
         tpl = TEMPLATES.get(feel)
         if not tpl or L < 3.0:
             continue
-        if feel in ('warm', 'tender'):
+        if feel in ('warm', 'tender', 'tender2') and i >= len(beats) - 3:
             end_major = True
-        sections.append(dict(tpl, id=f"auto-{b['id']}-{feel}", **{'from': f"beat:{b['id']}+{0.8 if i else 1.8}", 'to': f"beat:{b['id']}.end+2.5"}))
+        sections.append(dict(tpl, id=f"auto-{b['id']}-{feel}", **{'from': f"beat:{b['id']}+{0.8 if i else 1.8}", 'to': f"beat:{b['id']}.end+0.3"}))
     # 终止式：挂在片尾
     sections.append({'id': 'auto-coda', 'from': 'end-7.0', 'to': None, 'mode': 'major' if end_major else 'minor', 'tracks': [
         {'inst': 'piano', 'vel': 0.45, 'ring': 6.0, 'roll': 0.05, 'notes': "1,,+5,,+1,+5,+3+1'/6"},
         {'inst': 'pad', 'vel': 0.4, 'notes': '5,+1+3/4.5'}]})
-    return {'key': key, 'tempo': mconf.get('tempo', 58), 'beatsPerBar': 3, 'level': mconf.get('level', -24.0), 'auto': True, 'sections': sections}
+    return {'key': key, 'tempo': mconf.get('tempo', 58), 'beatsPerBar': 3, 'level': mconf.get('level', -22.0), 'auto': True, 'sections': sections}

@@ -179,6 +179,19 @@ def build(ev, profile, warn):
             x, meta = fn(n, rng, layer, busy)
         else:
             x, meta = fn(n, rng, layer)
+        # 舞台提示触发的渐变（例如 rain_stop：雨在几秒内渐停，之后只剩檐口滴水）
+        for cname, c in (profile.get('cues') or {}).items():
+            tc = (ev.get('cues') or {}).get(cname)
+            if tc is None or c.get('type') != 'fade' or layer['type'] not in c.get('layers', []):
+                continue
+            d = float(c.get('dur', 6.0))
+            u = np.clip((np.arange(n) / SR - tc) / d, 0, 1)
+            u = u * u * (3 - 2 * u)
+            x = x * (1 - (1 - float(c.get('floor', 0.0))) * u)[:, None]
+            meta = dict(meta, faded_by=cname, at=round(float(tc), 2))
+            if c.get('drips') and layer['type'] == 'rain':
+                drip = _drops(n, rng, c.get('dripRate', 1.6), (700, 1900), (0.012, 0.03), 1.2) * u[:, None]
+                x = x + drip * dsp.db(layer.get('gain', -31) + 6) * 0.5
         out += x
         info.append(meta)
     # 开头淡入一点，避免第一帧就“啪”地出现底噪

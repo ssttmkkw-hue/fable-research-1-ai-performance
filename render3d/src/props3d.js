@@ -35,7 +35,7 @@ class Suitcase {
   constructor(scene) {
     const g = this.group = new THREE.Group(); scene.add(g); this.mats = [];
     const F = (c, o) => { const m = felt(c, o); this.mats.push(m); return m; };
-    const body = F(0x7a4638, { rim: 0.6 }), strap = F(0x5e372b), dark = F(0x3a221b), brass = F(0xd7b46a, { rim: 1 });
+    const body = F(0x6a4532, { rim: 0.6 }), strap = F(0x5e372b), dark = F(0x3a221b), brass = F(0xd7b46a, { rim: 1 });
     const add = (geo, mat, x, y, z, cast = true) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = true; g.add(m); return m; };
     const w = 0.34, h = 0.46, d = 0.15;
     add(rbox(w, h, d, 0.04, 4), body, 0, 0, 0);

@@ -9,9 +9,9 @@ from .dsp import SR
 
 # 各音效的峰值电平 (dBFS，母带归一之前)。台词峰值大约在 -8 dBFS。
 GAINS = {
-    'step': -27, 'cloth': -31, 'paper': -30, 'breath': -31, 'sigh': -28, 'whistle': -27, 'rub': -33,
-    'laugh': -27, 'clap': -22, 'sip': -31, 'thud': -20, 'tap': -27, 'lift': -27, 'whoosh': -28,
-    'creak': -29, 'stomp': -20,
+    'step': -19, 'cloth': -24, 'paper': -23, 'breath': -23, 'sigh': -20, 'whistle': -19, 'rub': -25,
+    'laugh': -20, 'clap': -15, 'sip': -24, 'thud': -13, 'tap': -20, 'lift': -19, 'whoosh': -21,
+    'creak': -22, 'stomp': -13, 'click': -24, 'door': -17, 'thunder': -11, 'sneeze': -16,
 }
 
 
@@ -294,9 +294,62 @@ def stomp(rng, ev, ctx=None):
     return _norm(x)
 
 
-SIMPLE = {'cloth': cloth, 'paper': paper, 'rub': rub, 'clap': clap, 'thud': thud, 'tap': tap, 'lift': lift,
+def click(rng, ev):
+    """开关“嗒”一声：两下极短的塑料共振。"""
+    n = _n(0.09)
+    t = _t(n)
+    x = np.zeros(n)
+    for at, f, g in ((0.0, 2600, 1.0), (0.018, 3900, 0.6)):
+        i = _n(at)
+        m = n - i
+        src = dsp.noise(m, rng) * np.exp(-t[:m] / 0.0008)
+        x[i:] += dsp.reson(src, f * rng.uniform(0.9, 1.1), 7) * g
+    return dsp.fade(_norm(x), 0.0003, 0.02)
+
+
+def door(rng, ev):
+    """开门：门把手“咔哒” + 合页轻轻吱呀 + 门扇带动的低频。"""
+    n = _n(0.95)
+    x = np.zeros(n)
+    k = click(rng, {})
+    x[:len(k)] += dsp.lp(k, 2500, 1) * 0.8
+    c = creak(rng, {'dur': 0.45})
+    i = _n(0.14)
+    x[i:i + len(c)] += c * 0.45
+    th = thud(rng, {})
+    i = _n(0.1)
+    m = min(len(th), n - i)
+    x[i:i + m] += th[:m] * 0.35
+    return dsp.fade(_norm(x), 0.001, 0.06)
+
+
+def thunder(rng, ev):
+    """窗外的雷：一声闷裂 + 4 秒左右滚动的低频隆隆（整体低通，像隔着窗）。"""
+    d = float(ev.get('dur') or 4.6)
+    n = _n(d)
+    t = _t(n)
+    crack = dsp.lp(dsp.noise(n, rng), 2200, 2) * np.exp(-t / 0.12) * 1.2
+    roll_env = np.exp(-t / (d * 0.33)) * (0.35 + 0.65 * dsp.smooth_random(n, 5.0, rng) ** 1.5) * np.clip(t / 0.08, 0, 1)
+    rumble = dsp.lp(dsp.noise(n, rng, 'brown'), 180, 2) * 3.0 * roll_env
+    mid = dsp.bp(dsp.noise(n, rng, 'pink'), 150, 700, 1) * roll_env * 0.6
+    return dsp.fade(_norm(dsp.lp(crack + rumble + mid, 1400, 1)), 0.004, 0.8)
+
+
+def sneeze(rng, ev, voice=None):
+    """阿——嚏：一口短吸气，然后一下爆发的气流（共振峰迅速下滑）。纯噪声合成。"""
+    s = _vt(voice)
+    n1, n2 = _n(0.26), _n(0.34)
+    a = dsp.sweep_bp(dsp.noise(n1, rng, 'pink'), np.geomspace(900 * s, 2200 * s, n1), 0.9, 5) * np.linspace(0.1, 1, n1) ** 2
+    src = dsp.noise(n2, rng)
+    b = dsp.sweep_bp(src, np.geomspace(3600 * s, 1300 * s, n2), 1.3, 7) + dsp.hp(src, 4500, 1) * 0.25 * np.exp(-_t(n2) / 0.05)
+    b *= dsp.env_ahd(n2, 0.006, 0.03, 0.09)
+    x = np.concatenate([_norm(a) * 0.22, np.zeros(_n(0.05)), _norm(b)])
+    return dsp.fade(_norm(x), 0.01, 0.04)
+
+
+SIMPLE = {'click': click, 'door': door, 'thunder': thunder, 'cloth': cloth, 'paper': paper, 'rub': rub, 'clap': clap, 'thud': thud, 'tap': tap, 'lift': lift,
           'whoosh': whoosh, 'creak': creak}
-VOCAL = {'breath': breath, 'sigh': sigh, 'sip': sip, 'laugh': laugh}
+VOCAL = {'breath': breath, 'sigh': sigh, 'sip': sip, 'laugh': laugh, 'sneeze': sneeze}
 
 
 def build(ev, profile, chars, ctx, warn):
@@ -308,7 +361,7 @@ def build(ev, profile, chars, ctx, warn):
     ctx = dict(ctx or {}, surface=surface, whistle=profile.get('whistle', 'human'))
     made, skipped = {}, {}
     gain_adj = profile.get('sfxGain', 0.0)
-    for i, e in enumerate(ev.get('sfx', [])):
+    for i, e in enumerate(list(ev.get('sfx', [])) + list(ctx.get('extra_sfx', []))):
         name = e.get('name')
         rng = dsp.rng_of(ev['id'], 'sfx', i, name)
         voice = chars.get(e.get('who')) if e.get('who') else None
@@ -326,7 +379,7 @@ def build(ev, profile, chars, ctx, warn):
             skipped[name] = skipped.get(name, 0) + 1
             continue
         k = float(e.get('k', 1.0)) if name != 'step' else 1.0
-        g = dsp.db(GAINS.get(name, -30) + gain_adj) * float(np.clip(k, 0.3, 1.8))
+        g = dsp.db(GAINS.get(name, -30) + gain_adj + float(e.get('gain', 0.0))) * float(np.clip(k, 0.3, 1.8))
         t = float(e['t'])  # 注意：编译器给出的 t 已经含 delay
         p = dsp.x_to_pan(float(e.get('x') or 0.0))
         if name == 'whistle' and e.get('who') is None:

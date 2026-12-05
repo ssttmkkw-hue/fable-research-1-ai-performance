@@ -79,7 +79,7 @@ export class Face3D {
     g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, TAU); g.fillStyle = L.sclera; g.fill();
     g.save(); g.clip();
     // 上方内阴影：眼睛有一点深度
-    const sh = g.createLinearGradient(0, -ry, 0, ry * 0.3); sh.addColorStop(0, 'rgba(70,50,70,0.32)'); sh.addColorStop(1, 'rgba(70,50,70,0)'); g.fillStyle = sh; g.fillRect(-rx, -ry, 2 * rx, 2 * ry);
+    const sh = g.createLinearGradient(0, -ry, 0, ry * 0.3); sh.addColorStop(0, 'rgba(70,50,70,0.2)'); sh.addColorStop(1, 'rgba(70,50,70,0)'); g.fillStyle = sh; g.fillRect(-rx, -ry, 2 * rx, 2 * ry);
     const gx = clamp(gaze[0], -1, 1) * (rx - E.pupil * 0.62), gy = clamp(gaze[1], -1, 1) * (ry - E.pupil * 0.7);
     const pr = E.pupil * (1 + 0.12 * f.wide - 0.05 * squint);
     g.beginPath(); g.arc(gx, gy, pr, 0, TAU); g.fillStyle = L.iris; g.fill();
@@ -97,7 +97,7 @@ export class Face3D {
       g.strokeStyle = rgba(L.lash, 0.55); g.lineWidth = E.lashW * 0.4; g.beginPath(); g.moveTo(rx * 1.3, y2); g.quadraticCurveTo(0, y2 - ry * 0.5, -rx * 1.3, y2); g.stroke();
     }
     g.restore();
-    g.strokeStyle = L.lash; g.lineWidth = E.lashW * 1.15;
+    g.strokeStyle = L.lash; g.lineWidth = E.lashW * 1.0;
     g.beginPath();
     const yy = clamp(yl, -ry, ry); const hw = rx * Math.sqrt(Math.max(0.08, 1 - (yy / ry) ** 2)) * 1.04; const ycen = yl - ry * 0.34 * (1 - lid) * 0.55;
     g.moveTo(-hw, yy - tilt * ry * 0.4); g.quadraticCurveTo(0, Math.max(-ry * 1.02, ycen - ry * 0.12), hw, yy + tilt * ry * 0.4); g.stroke();

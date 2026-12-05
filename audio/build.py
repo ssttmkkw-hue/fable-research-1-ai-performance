@@ -15,6 +15,8 @@ import sys
 import time
 
 import numpy as np
+from scipy.ndimage import uniform_filter1d
+from scipy.signal import fftconvolve
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from audiolib import dsp, ambience, sfx, train, music  # noqa: E402
@@ -59,7 +61,7 @@ def duck_curve(n, spans, depth_db, pre=0.18, post=0.35, smooth=0.22):
         m[i:j] = 1.0
     w = max(3, dsp.secs(smooth))
     k = np.hanning(w)
-    m = np.convolve(m, k / k.sum(), 'same')
+    m = np.clip(fftconvolve(m, k / k.sum(), 'same'), 0, 1)
     return dsp.db(depth_db * m)
 
 
@@ -80,9 +82,12 @@ def ffmpeg_loudness(path):
     return out
 
 
-def spectrogram(wav, png, size='1600x520'):
+def spectrogram(wav, png, size='1600x520', top=8000):
+    """频谱图（ffmpeg showspectrumpic，线性频率轴 0~top Hz）。
+    注意：showspectrumpic 的 start/stop 缩放在 ffmpeg 6.1 上刻度与图像对不上（用 1 kHz 正弦校准时发现），
+    所以这里改为先重采样到 2*top 再画全频段，刻度才是准的。"""
     subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', wav, '-lavfi',
-                    f'aformat=channel_layouts=mono,showspectrumpic=s={size}:legend=1:scale=log:fscale=log:drange=90:color=magma', png],
+                    f'aformat=channel_layouts=mono,aresample={2 * top},showspectrumpic=s={size}:legend=1:scale=log:fscale=lin:drange=80:color=magma:win_func=hann', png],
                    capture_output=True)
 
 
@@ -134,7 +139,7 @@ def silence_gaps(x, thr_db=-70.0, min_len=0.5):
     """混音里低于阈值的“死寂”段（正常应当没有：环境声一直在）。"""
     e = np.abs(x).max(axis=1) > dsp.db(thr_db)
     w = dsp.secs(0.05)
-    act = np.convolve(e.astype(float), np.ones(w), 'same') > 0
+    act = uniform_filter1d(e.astype(float), size=w, mode='nearest') > 1e-9
     gaps, start = [], None
     for i in range(0, len(act), w):
         if not act[i] and start is None:
@@ -213,7 +218,19 @@ def main():
     log('音效与脚步…')
     whistle_t = next((s['t'] for s in ev.get('sfx', []) if s.get('name') == 'whistle'), 0.0)
     tn, mn = key_at(whistle_t)
-    fx, steps, fx_info = sfx.build(ev, profile, chars, {'tonic_midi': tn, 'minor': mn}, warn)
+    # “sfx 型”舞台提示：cue 本身对应一个点状音效；如果剧本已经在附近手动放了同名音效，就不重复
+    extra = []
+    for cname, c in (profile.get('cues') or {}).items():
+        tc = (ev.get('cues') or {}).get(cname)
+        if tc is None or c.get('type') != 'sfx':
+            continue
+        t_fx = float(tc) + float(c.get('delay', 0.0))
+        win = float(c.get('unlessWithin', 1.5))
+        if any(e.get('name') == c.get('unless', c['name']) and -0.3 <= e['t'] - float(tc) <= win for e in ev.get('sfx', [])):
+            continue
+        extra.append({'t': t_fx, 'name': c['name'], 'x': c.get('x', 0.0), 'gain': c.get('gain', 0.0), 'from_cue': cname})
+    fx, steps, fx_info = sfx.build(ev, profile, chars, {'tonic_midi': tn, 'minor': mn, 'extra_sfx': extra}, warn)
+    fx_info['from_cues'] = [{'cue': e['from_cue'], 'sfx': e['name'], 't': round(e['t'], 2)} for e in extra]
     log('舞台提示（列车等）…')
     cue_ctx = {'tonic_midi': tn}
     cues = ev.get('cues') or {}
@@ -255,9 +272,13 @@ def main():
     voice_dry = voice
     if has_voice:
         # 台词总线：先把整条干声归一到目标响度，再加一点房间感
-        target_v = float(vconf.get('options', {}).get('lufs', -17.0))
+        target_v = float(vconf.get('options', {}).get('lufs', -17.5))
         lv = dsp.lufs(voice)
         voice = voice * dsp.db(target_v - lv)
+        # 台词峰值削到“响度 + 11 dB”以内（合成语音的峰均比偏大），免得母带限幅器替它干活
+        voice, v_gr = dsp.limiter(voice, ceiling_db=target_v + 11.0, lookahead=0.004, release=0.08)
+        voice = voice * dsp.db(target_v - dsp.lufs(voice))
+        manifest['voice']['bus_limiter_db'] = round(v_gr, 2)
         voice_dry = voice
         voice = dsp.reverb(voice, ir, wet=sp.get('voiceWet', 0.06) * 1.5, tail=False)
 
@@ -279,21 +300,12 @@ def main():
     mix *= env[:, None]
 
     # ---------- 母带：响度归一 + 限幅 ----------
+    # 台词是锚点（干声已归一到 options.lufs）。整片积分响度向 --target 靠拢，但母带增益最多 +maxMasterGain dB：
+    # 台词很稀疏的戏，如果硬把整片推到 -16，台词会被顶到 -10 LUFS 以上再被限幅器压扁，得不偿失。
     pre_lufs = dsp.lufs(mix)
-    gain = a.target - pre_lufs
-    if not has_voice:
-        # 没有台词时不把安静的底噪硬推到 -16：保持与“有人声版”相同的相对电平
-        gain = min(gain, float(vconf.get('options', {}).get('novoiceGain', 1.0)))
-    gain = float(np.clip(gain, -12, 12))
-    master = mix * dsp.db(gain)
-    master, gr = dsp.limiter(master, ceiling_db=-2.0)
-    # 限幅会让响度略降：再微调一次
-    if has_voice:
-        d2 = a.target - dsp.lufs(master)
-        if abs(d2) > 0.1:
-            master, gr2 = dsp.limiter(master * dsp.db(d2), ceiling_db=-2.0)
-            gr = min(gr, gr2)
-            gain += d2
+    max_gain = float(vconf.get('options', {}).get('maxMasterGain', 1.5))
+    gain = float(np.clip(a.target - pre_lufs, -12.0, max_gain))
+    master, gr = dsp.limiter(mix * dsp.db(gain), ceiling_db=-2.0)
     wav = os.path.join(work, f'{sid}{a.tag}.mix.wav')
     dsp.write_wav(wav, master)
     for name, x in stems.items():
@@ -320,6 +332,7 @@ def main():
     final = master * dsp.db(trim_db)
     clip = int(np.sum(np.abs(final) >= 0.999))
     manifest['loudness'] = {
+        'premaster_lufs': round(pre_lufs, 2),
         'target_lufs': a.target, 'master_gain_db': round(gain + trim_db, 2), 'limiter_max_reduction_db': round(gr, 2),
         'm4a': {'integrated_lufs': meas.get('I'), 'lra': meas.get('LRA'), 'true_peak_dbfs': meas.get('TP')},
         'wav': {'integrated_lufs': wav_meas.get('I'), 'true_peak_dbfs': wav_meas.get('TP'), 'python_lufs': round(dsp.lufs(final), 2)},
@@ -337,21 +350,36 @@ def main():
     if has_voice:
         manifest['voice']['onsets'] = onset_check(voice_dry, vrep['lines'])
         ph = [p for ln in vrep['lines'] for p in ln.get('phrases', [])]
+        checked = [ln for ln in vrep['lines'] if ln.get('line_pcer') is not None]
+        nsyl = lambda p: max(1, len(voice_mod.han(p['text'])))  # noqa: E731
+        by_len = {}
+        for p in ph:
+            if len(voice_mod.han(p['text'])) != len(voice_mod.speakable(p['text'])):
+                continue
+            k = '1字' if nsyl(p) == 1 else ('2-3字' if nsyl(p) <= 3 else '4字以上')
+            by_len.setdefault(k, []).append(p['natural'] / nsyl(p))
         manifest['voice']['summary'] = {
             'lines': len(vrep['lines']), 'phrases': len(ph),
-            'line_cer_mean': round(float(np.mean([ln.get('line_cer', 1.0) for ln in vrep['lines']])), 3) if vrep['lines'] else None,
-            'line_pcer_mean': round(float(np.mean([ln.get('line_pcer', 1.0) for ln in vrep['lines']])), 3) if vrep['lines'] else None,
-            'lines_failed': [ln['text'] for ln in vrep['lines'] if ln.get('line_pcer', 1.0) > 0.0],
-            'phrases_failed': [p['text'] for p in ph if p['pcer'] > 0.0],
-            'phrases_tight': [{'text': p['text'], 'slot': p['slot'], 'natural': p['natural'], 'need_slot': p.get('need_slot')} for p in ph if p.get('fit') != 'ok'],
+            'line_cer_mean': round(float(np.mean([ln['line_cer'] for ln in checked])), 3) if checked else None,
+            'line_pcer_mean': round(float(np.mean([ln['line_pcer'] for ln in checked])), 3) if checked else None,
+            'lines_failed': [ln['text'] for ln in checked if ln['line_pcer'] > 0.0],
+            'lines_unverified': [ln['text'] for ln in vrep['lines'] if ln.get('line_pcer') is None],
+            'phrases_failed': [p['text'] for p in ph if (p['pcer'] or 0.0) > 0.0],
+            'phrases_at_speed_limit': [{'text': p['text'], 'slot': p['slot'], 'natural': p['natural'], 'speedup_total': p['speedup_total'], 'overrun': p['overrun']}
+                                       for p in ph if p['speedup_total'] >= 1.25],
+            'natural_sec_per_syllable_by_length': {k: round(float(np.mean(v)), 3) for k, v in by_len.items()},
+            'phrases_not_fitting': [{'text': p['text'], 'fit': p['fit'], 'slot': p['slot'], 'natural': p['natural'], 'final': p['final'],
+                                     'need_slot': p.get('need_slot'), 'comfortable_slot': p.get('comfortable_slot')} for p in ph if p.get('fit') != 'ok'],
             'natural_sec_per_syllable': round(float(np.sum([p['natural'] for p in ph]) / max(1, sum(len(voice_mod.han(p['text'])) for p in ph))), 3),
             'slot_sec_per_syllable': round(float(np.sum([p['slot'] for p in ph]) / max(1, sum(len(voice_mod.han(p['text'])) for p in ph))), 3),
         }
     if not a.no_spectrograms:
         log('频谱图…')
         spectrogram(wav, os.path.join(work, f'{sid}{a.tag}.mix.png'))
+        spectrogram(wav, os.path.join(work, f'{sid}{a.tag}.mix.full.png'), top=24000)
         for name in stems:
-            spectrogram(os.path.join(work, f'{sid}{a.tag}.{name}.wav'), os.path.join(work, f'{sid}{a.tag}.{name}.png'), '1600x360')
+            spectrogram(os.path.join(work, f'{sid}{a.tag}.{name}.wav'), os.path.join(work, f'{sid}{a.tag}.{name}.png'), '1600x360',
+                        top=4000 if name == 'music' else 8000)
         manifest['spectrograms'] = work
     manifest['warnings'] = warnings
     manifest['build_seconds'] = round(time.time() - t_start, 1)

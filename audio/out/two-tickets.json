@@ -1,0 +1,788 @@
+{
+ "id": "two-tickets",
+ "title": "两张票",
+ "dur": 111.588,
+ "set": "platform_night",
+ "sample_rate": 48000,
+ "generated_at": "2026-12-05 14:03:35",
+ "stems": {
+  "ambience": {
+   "lufs": -33.28,
+   "peak_db": -17.15,
+   "rms_db": -34.05,
+   "dc": 0.0
+  },
+  "sfx": {
+   "lufs": -36.47,
+   "peak_db": -15.39,
+   "rms_db": -42.5,
+   "dc": 0.000145
+  },
+  "cues": {
+   "lufs": -30.69,
+   "peak_db": -10.44,
+   "rms_db": -37.44,
+   "dc": 0.0
+  },
+  "music": {
+   "lufs": -19.81,
+   "peak_db": -5.63,
+   "rms_db": -23.51,
+   "dc": 0.0
+  },
+  "voice": {
+   "lufs": -15.96,
+   "peak_db": -3.2,
+   "rms_db": -26.79,
+   "dc": 1e-06
+  }
+ },
+ "score": "audio/scores/two-tickets.json",
+ "music": {
+  "sections": [
+   {
+    "id": "wait",
+    "t0": 2.4,
+    "t1": 9.75,
+    "key": "D",
+    "mode": "minor",
+    "tempo": 58.0,
+    "bars": 2,
+    "notes": 6,
+    "tonic": 62
+   },
+   {
+    "id": "plant",
+    "t0": 9.85,
+    "t1": 14.05,
+    "key": "D",
+    "mode": "minor",
+    "tempo": 58.0,
+    "bars": 2,
+    "notes": 6,
+    "tonic": 62
+   },
+   {
+    "id": "arrive",
+    "t0": 14.65,
+    "t1": 19.41,
+    "key": "D",
+    "mode": "minor",
+    "tempo": 58.0,
+    "bars": 2,
+    "notes": 7,
+    "tonic": 62
+   },
+   {
+    "id": "notice",
+    "t0": 26.38,
+    "t1": 32.6,
+    "key": "D",
+    "mode": "minor",
+    "tempo": 58.0,
+    "bars": 2,
+    "notes": 4,
+    "tonic": 62
+   },
+   {
+    "id": "confess-air",
+    "t0": 33.8,
+    "t1": 43.08,
+    "key": "D",
+    "mode": "minor",
+    "tempo": 58.0,
+    "bars": 1,
+    "notes": 2,
+    "tonic": 62
+   },
+   {
+    "id": "confess-note",
+    "t0": 41.59,
+    "t1": 44.58,
+    "key": "D",
+    "mode": "minor",
+    "tempo": 58.0,
+    "bars": 1,
+    "notes": 1,
+    "tonic": 62
+   },
+   {
+    "id": "giveup",
+    "t0": 52.96,
+    "t1": 59.73,
+    "key": "D",
+    "mode": "minor",
+    "tempo": 58.0,
+    "bars": 2,
+    "notes": 6,
+    "tonic": 62
+   },
+   {
+    "id": "hold-breath",
+    "t0": 60.03,
+    "t1": 66.26,
+    "key": "D",
+    "mode": "major",
+    "tempo": 58.0,
+    "bars": 2,
+    "notes": 5,
+    "tonic": 62
+   },
+   {
+    "id": "warm",
+    "t0": 66.26,
+    "t1": 104.59,
+    "key": "D",
+    "mode": "major",
+    "tempo": 56.3,
+    "bars": 12,
+    "notes": 112,
+    "tonic": 62
+   },
+   {
+    "id": "coda",
+    "t0": 104.59,
+    "t1": 111.59,
+    "key": "D",
+    "mode": "major",
+    "tempo": 58.0,
+    "bars": 1,
+    "notes": 13,
+    "tonic": 62
+   }
+  ],
+  "notes": 162,
+  "level_target_lufs": -17.5,
+  "reverb": {
+   "rt60": 2.6
+  }
+ },
+ "ambience": [
+  {
+   "type": "wind",
+   "gain_db": -35
+  }
+ ],
+ "sfx": {
+  "sfx": {
+   "breath": 1,
+   "cloth": 6,
+   "paper": 5,
+   "sigh": 1,
+   "whistle": 1,
+   "lift": 1
+  },
+  "skipped": {},
+  "steps": 80,
+  "surface": "snow"
+ },
+ "cues": [
+  {
+   "type": "train",
+   "t0": 62.913,
+   "stop": 71.913,
+   "door_open": 72.613,
+   "clacks": 84,
+   "leave": 99.638,
+   "moving": 100.938,
+   "cue": "train"
+  }
+ ],
+ "voice": {
+  "enabled": true,
+  "characters": {
+   "xiaoman": {
+    "gender": "female",
+    "age": 20,
+    "engine": "kokoro-v1_1",
+    "voice": "zf_006",
+    "pitch": 0.6,
+    "pace": 1.0
+   },
+   "laozhou": {
+    "gender": "male",
+    "age": 58,
+    "engine": "kokoro-v1_1",
+    "voice": "zm_011",
+    "pitch": -1.5,
+    "pace": 1.0
+   }
+  },
+  "lines": [
+   {
+    "who": "xiaoman",
+    "text": "爸？",
+    "tone": "normal",
+    "voice": "kokoro-v1_1/zf_006",
+    "phrases": [
+     {
+      "text": "爸",
+      "t0": 19.408,
+      "slot": 0.201,
+      "natural": 0.285,
+      "strategy": "solo",
+      "tts_speed": 1.25,
+      "stretch": 1.04,
+      "final": 0.25,
+      "overrun": 0.049,
+      "speedup_total": 1.3,
+      "heard": {
+       "sensevoice": "爸",
+       "paraformer": "嗯"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": 0.005
+     }
+    ],
+    "line_heard": {
+     "sensevoice": "爸",
+     "paraformer": "嗯"
+    },
+    "line_cer": 0.0,
+    "line_pcer": 0.0
+   },
+   {
+    "who": "laozhou",
+    "text": "……天冷。来送送你。",
+    "tone": "hesitant",
+    "voice": "kokoro-v1_1/zm_011",
+    "phrases": [
+     {
+      "text": "天冷",
+      "t0": 21.394,
+      "slot": 0.524,
+      "natural": 0.485,
+      "strategy": "line",
+      "tts_speed": 0.85,
+      "stretch": 1.007,
+      "final": 0.57,
+      "overrun": 0.046,
+      "speedup_total": 0.86,
+      "heard": {
+       "sensevoice": "天冷",
+       "paraformer": "天冷"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": 0.0075
+     },
+     {
+      "text": "来送送你",
+      "t0": 22.303,
+      "slot": 1.048,
+      "natural": 0.93,
+      "strategy": "line",
+      "tts_speed": 0.85,
+      "stretch": 1.007,
+      "final": 1.135,
+      "overrun": 0.087,
+      "speedup_total": 0.86,
+      "heard": {
+       "sensevoice": "来送送你",
+       "paraformer": "来送送泥"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": 0.005
+     }
+    ],
+    "line_heard": {
+     "sensevoice": "天冷来送送你",
+     "paraformer": "天冷来送送泥"
+    },
+    "line_cer": 0.0,
+    "line_pcer": 0.0
+   },
+   {
+    "who": "xiaoman",
+    "text": "手里拿的什么？",
+    "tone": "normal",
+    "voice": "kokoro-v1_1/zf_006",
+    "phrases": [
+     {
+      "text": "手里拿的什么",
+      "t0": 26.976,
+      "slot": 1.205,
+      "natural": 1.47,
+      "strategy": "solo",
+      "tts_speed": 1.2,
+      "stretch": 1.004,
+      "final": 1.2,
+      "overrun": -0.005,
+      "speedup_total": 1.2,
+      "heard": {
+       "sensevoice": "手里拿的什么",
+       "paraformer": "手里拿的什么"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": -0.0025
+     }
+    ],
+    "line_heard": {
+     "sensevoice": "手里拿的什么",
+     "paraformer": "手里拿的什么"
+    },
+    "line_cer": 0.0,
+    "line_pcer": 0.0
+   },
+   {
+    "who": "laozhou",
+    "text": "没、没什么。",
+    "tone": "quick",
+    "voice": "kokoro-v1_1/zm_011",
+    "phrases": [
+     {
+      "text": "没",
+      "t0": 29.676,
+      "slot": 0.185,
+      "natural": 0.32,
+      "strategy": "solo",
+      "tts_speed": 1.0,
+      "stretch": 1.3,
+      "final": 0.25,
+      "overrun": 0.065,
+      "speedup_total": 1.3,
+      "heard": {
+       "sensevoice": "没",
+       "paraformer": "没"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": 0.0025
+     },
+     {
+      "text": "没什么",
+      "t0": 29.995,
+      "slot": 0.557,
+      "natural": 0.655,
+      "strategy": "solo",
+      "tts_speed": 1.0,
+      "stretch": 1.238,
+      "final": 0.53,
+      "overrun": -0.027,
+      "speedup_total": 1.24,
+      "heard": {
+       "sensevoice": "没什么",
+       "paraformer": "没什么"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": 0.0075
+     }
+    ],
+    "line_heard": {
+     "sensevoice": "没没什么",
+     "paraformer": "没没什么"
+    },
+    "line_cer": 0.0,
+    "line_pcer": 0.0
+   },
+   {
+    "who": "laozhou",
+    "text": "你的票。",
+    "tone": "soft",
+    "voice": "kokoro-v1_1/zm_011",
+    "phrases": [
+     {
+      "text": "你的票",
+      "t0": 37.352,
+      "slot": 0.726,
+      "natural": 0.66,
+      "strategy": "solo",
+      "tts_speed": 0.85,
+      "stretch": 1.049,
+      "final": 0.755,
+      "overrun": 0.029,
+      "speedup_total": 0.89,
+      "heard": {
+       "sensevoice": "你的票",
+       "paraformer": "你这票"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": 0.005
+     }
+    ],
+    "line_heard": {
+     "sensevoice": "你的票",
+     "paraformer": "你这票"
+    },
+    "line_cer": 0.0,
+    "line_pcer": 0.0
+   },
+   {
+    "who": "laozhou",
+    "text": "……是我藏的。",
+    "tone": "soft",
+    "voice": "kokoro-v1_1/zm_011",
+    "phrases": [
+     {
+      "text": "是我藏的",
+      "t0": 39.72,
+      "slot": 0.969,
+      "natural": 0.93,
+      "strategy": "solo",
+      "tts_speed": 0.9,
+      "stretch": 1.057,
+      "final": 1.005,
+      "overrun": 0.036,
+      "speedup_total": 0.95,
+      "heard": {
+       "sensevoice": "是我藏的",
+       "paraformer": "是我藏得"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": 0.005
+     }
+    ],
+    "line_heard": {
+     "sensevoice": "是我藏的",
+     "paraformer": "是我藏得"
+    },
+    "line_cer": 0.0,
+    "line_pcer": 0.0
+   },
+   {
+    "who": "laozhou",
+    "text": "我就是……舍不得。",
+    "tone": "shaky",
+    "voice": "kokoro-v1_1/zm_011",
+    "phrases": [
+     {
+      "text": "我就是",
+      "t0": 50.428,
+      "slot": 0.76,
+      "natural": 0.7,
+      "strategy": "solo",
+      "tts_speed": 1.0,
+      "stretch": 0.853,
+      "final": 0.82,
+      "overrun": 0.06,
+      "speedup_total": 0.85,
+      "heard": {
+       "sensevoice": "我就是",
+       "paraformer": "我就是"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": 0.005
+     },
+     {
+      "text": "舍不得",
+      "t0": 51.855,
+      "slot": 0.759,
+      "natural": 0.69,
+      "strategy": "solo",
+      "tts_speed": 1.0,
+      "stretch": 0.842,
+      "final": 0.83,
+      "overrun": 0.071,
+      "speedup_total": 0.84,
+      "heard": {
+       "sensevoice": "舍不得",
+       "paraformer": "舍不得"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": 0.0025
+     }
+    ],
+    "line_heard": {
+     "sensevoice": "我就是舍不得",
+     "paraformer": "我就是舍不得"
+    },
+    "line_cer": 0.0,
+    "line_pcer": 0.0
+   },
+   {
+    "who": "laozhou",
+    "text": "走吧，车要来了。",
+    "tone": "soft",
+    "voice": "kokoro-v1_1/zm_011",
+    "phrases": [
+     {
+      "text": "走吧",
+      "t0": 54.612,
+      "slot": 0.485,
+      "natural": 0.52,
+      "strategy": "line",
+      "tts_speed": 0.9,
+      "stretch": 1.041,
+      "final": 0.515,
+      "overrun": 0.03,
+      "speedup_total": 0.94,
+      "heard": {
+       "sensevoice": "走吧",
+       "paraformer": "走伴"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": 0.0
+     },
+     {
+      "text": "车要来了",
+      "t0": 55.314,
+      "slot": 0.969,
+      "natural": 0.855,
+      "strategy": "line",
+      "tts_speed": 0.9,
+      "stretch": 0.914,
+      "final": 1.01,
+      "overrun": 0.041,
+      "speedup_total": 0.82,
+      "heard": {
+       "sensevoice": "车要来了",
+       "paraformer": "车要来了"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": 0.0025
+     }
+    ],
+    "line_heard": {
+     "sensevoice": "走吧车要来了",
+     "paraformer": "走吧车要来了"
+    },
+    "line_cer": 0.0,
+    "line_pcer": 0.0
+   },
+   {
+    "who": "xiaoman",
+    "text": "爸。",
+    "tone": "normal",
+    "voice": "kokoro-v1_1/zf_006",
+    "phrases": [
+     {
+      "text": "爸",
+      "t0": 59.232,
+      "slot": 0.201,
+      "natural": 0.285,
+      "strategy": "solo",
+      "tts_speed": 1.0,
+      "stretch": 1.3,
+      "final": 0.225,
+      "overrun": 0.024,
+      "speedup_total": 1.3,
+      "heard": {
+       "sensevoice": "爸",
+       "paraformer": "干嘛"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": 0.0025
+     }
+    ],
+    "line_heard": {
+     "sensevoice": "爸",
+     "paraformer": "干嘛"
+    },
+    "line_cer": 0.0,
+    "line_pcer": 0.0
+   },
+   {
+    "who": "xiaoman",
+    "text": "我买了两张。",
+    "tone": "soft",
+    "voice": "kokoro-v1_1/zf_006",
+    "phrases": [
+     {
+      "text": "我买了两张",
+      "t0": 65.013,
+      "slot": 1.092,
+      "natural": 1.26,
+      "strategy": "solo",
+      "tts_speed": 1.1,
+      "stretch": 1.012,
+      "final": 1.145,
+      "overrun": 0.053,
+      "speedup_total": 1.11,
+      "heard": {
+       "sensevoice": "我买了两张",
+       "paraformer": "我买了两张"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": 0.005
+     }
+    ],
+    "line_heard": {
+     "sensevoice": "我买了两张",
+     "paraformer": "我买了两张"
+    },
+    "line_cer": 0.0,
+    "line_pcer": 0.0
+   },
+   {
+    "who": "laozhou",
+    "text": "……我？",
+    "tone": "soft",
+    "voice": "kokoro-v1_1/zm_011",
+    "phrases": [
+     {
+      "text": "我",
+      "t0": 68.928,
+      "slot": 0.243,
+      "natural": 0.29,
+      "strategy": "solo",
+      "tts_speed": 1.0,
+      "stretch": 1.137,
+      "final": 0.26,
+      "overrun": 0.017,
+      "speedup_total": 1.14,
+      "heard": {
+       "sensevoice": "我",
+       "paraformer": "对"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": 0.005
+     }
+    ],
+    "line_heard": {
+     "sensevoice": "我",
+     "paraformer": "对"
+    },
+    "line_cer": 0.0,
+    "line_pcer": 0.0
+   },
+   {
+    "who": "xiaoman",
+    "text": "一起走。",
+    "tone": "normal",
+    "voice": "kokoro-v1_1/zf_006",
+    "phrases": [
+     {
+      "text": "一起走",
+      "t0": 70.91,
+      "slot": 0.603,
+      "natural": 0.835,
+      "strategy": "solo",
+      "tts_speed": 1.25,
+      "stretch": 1.04,
+      "final": 0.69,
+      "overrun": 0.087,
+      "speedup_total": 1.3,
+      "heard": {
+       "sensevoice": "一起走",
+       "paraformer": "一起走"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": 0.005
+     }
+    ],
+    "line_heard": {
+     "sensevoice": "一起走",
+     "paraformer": "一起走"
+    },
+    "line_cer": 0.0,
+    "line_pcer": 0.0
+   }
+  ],
+  "tts_calls": 0,
+  "cache_hits": 69,
+  "asr_models": [
+   "sensevoice",
+   "paraformer"
+  ],
+  "rubberband": true,
+  "bus_limiter_db": -5.39,
+  "onsets": {
+   "checked": 16,
+   "missing": 0,
+   "max_abs_ms": 7.5,
+   "within_tol": 16,
+   "tol_ms": 60.0
+  },
+  "summary": {
+   "lines": 12,
+   "phrases": 16,
+   "line_cer_mean": 0.0,
+   "line_pcer_mean": 0.0,
+   "lines_failed": [],
+   "phrases_failed": [],
+   "phrases_not_fitting": [],
+   "natural_sec_per_syllable": 0.243,
+   "slot_sec_per_syllable": 0.229
+  }
+ },
+ "loudness": {
+  "premaster_lufs": -20.21,
+  "target_lufs": -16.0,
+  "master_gain_db": 1.5,
+  "limiter_max_reduction_db": 0.0,
+  "m4a": {
+   "integrated_lufs": -18.7,
+   "lra": 9.9,
+   "true_peak_dbfs": -3.0
+  },
+  "wav": {
+   "integrated_lufs": -18.7,
+   "true_peak_dbfs": -3.1,
+   "python_lufs": -18.71
+  },
+  "dialogue_lufs": -15.96,
+  "clipped_samples": 0,
+  "dc_offset": 0.0,
+  "dead_silence_gaps": [],
+  "short_term": {
+   "max": -15.8,
+   "at": 101.5,
+   "curve_every_5s": [
+    -33.6,
+    -23.5,
+    -21.1,
+    -25.3,
+    -18.0,
+    -18.0,
+    -20.3,
+    -20.0,
+    -20.8,
+    -30.8,
+    -17.1,
+    -19.0,
+    -20.9,
+    -18.0,
+    -16.9,
+    -17.8,
+    -18.2,
+    -16.7,
+    -17.2,
+    -18.0,
+    -15.8,
+    -16.5
+   ]
+  }
+ },
+ "file": {
+  "path": "audio/out/two-tickets.m4a",
+  "bytes": 2262677,
+  "duration": 111.588,
+  "bit_rate": 162216,
+  "codec": "aac",
+  "sample_rate": 48000,
+  "channels": 2
+ },
+ "spectrograms": "/tmp/claude-0/s/144916958495/scratchpad/audio-work/work/two-tickets",
+ "warnings": [],
+ "build_seconds": 47.2
+}

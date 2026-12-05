@@ -54,7 +54,7 @@ function groundTexture() {
     g.fillStyle = gr; g.beginPath(); g.ellipse(X(x), Z(z), rad * 1.6, rad, 0, 0, 7); g.fill();
   }
   g.fillStyle = 'rgba(228,234,248,0.32)'; g.fillRect(0, 0, W, H);
-  for (let i = 0; i < 46; i++) { const x = -9 + hash(i * 3.3) * 18, z = Z0 + 0.25 + hash(i * 5.1) * (Z1 - Z0 - 0.4); g.fillStyle = hash(i) > 0.5 ? 'rgba(255,255,255,0.22)' : 'rgba(90,105,150,0.2)'; g.beginPath(); g.ellipse(X(x), Z(z), (0.2 + hash(i * 2) * 0.5) / (2 * GX) * W, 9, 0, 0, 7); g.fill(); }
+  for (let i = 0; i < 46; i++) { const x = -9 + hash(i * 3.3) * 18, z = Z0 + 0.25 + hash(i * 5.1) * (Z1 - Z0 - 0.4); g.fillStyle = hash(i) > 0.5 ? 'rgba(255,255,255,0.22)' : 'rgba(150,162,200,0.12)'; g.beginPath(); g.ellipse(X(x), Z(z), (0.2 + hash(i * 2) * 0.5) / (2 * GX) * W, 9, 0, 0, 7); g.fill(); }
   // 前后沿的警示线
   g.fillStyle = 'rgba(214,160,70,0.6)'; g.fillRect(0, Z(Z0 + 0.12), W, Z(Z0 + 0.24) - Z(Z0 + 0.12)); g.fillRect(0, Z(Z1 - 0.32), W, Z(Z1 - 0.2) - Z(Z1 - 0.32));
   g.fillStyle = 'rgba(235,240,252,0.8)'; g.fillRect(0, 0, W, Z(Z0 + 0.05)); g.fillRect(0, Z(Z1 - 0.05), W, H);
@@ -75,6 +75,11 @@ function glowTexture() {
   gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.2, 'rgba(255,255,255,0.55)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.14)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = gr; g.fillRect(0, 0, S, S); return new THREE.CanvasTexture(c);
 }
+function windowTexture() { // 车窗：上暖白、下橙的竖向渐变（二维版的车窗就是这样的），不是一块纯色
+  const c = document.createElement('canvas'); c.width = 8; c.height = 128; const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, '#ffdc9c'); gr.addColorStop(0.45, '#ffc77c'); gr.addColorStop(1, '#f39a52'); g.fillStyle = gr; g.fillRect(0, 0, 8, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
 function spillTexture() { // 车窗光落在站台上：从车那一侧向外衰减
   const c = document.createElement('canvas'); c.width = 64; c.height = 128; const g = c.getContext('2d');
   const gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 128);
@@ -85,8 +90,8 @@ function spillTexture() { // 车窗光落在站台上：从车那一侧向外衰
 
 export function buildSet(scene, setDef, script = {}) {
   const S = {};
-  const snowM = felt(0xe4eaf6, { rim: 0.22 });
-  const woodM = felt(0x6e4c38, { rim: 0.4 }), woodD = felt(0x4a3428, { rim: 0.4 });
+  const snowM = felt(0xaab3d2, { rim: 0.22 });
+  const woodM = felt(0x5e4638, { rim: 0.4 }), woodD = felt(0x4a3428, { rim: 0.4 });
   const ironM = felt(0x262a3a, { rim: 0.9 });
 
   // ── 天空与远山（剪影，直接用二维版的配色）
@@ -114,19 +119,19 @@ export function buildSet(scene, setDef, script = {}) {
   for (let i = 0; i < 9; i++) if (i % 3 !== 1) pine(-15 + i * 3.6 + hash(i * 6.6) * 1.5, -6.4 - hash(i) * 2.2, 1.9 + hash(i * 3.3) * 1.5, -0.3);
 
   // ── 地面：后方雪地、背景轨道、站台、前景轨道
-  const fieldM = felt(0x8690b4, { rim: 0 });
+  const fieldM = felt(0x7a84a6, { rim: 0 });
   const field = M(new THREE.PlaneGeometry(240, 80), fieldM, 0, -0.3, -44.6, false); field.rotation.x = -Math.PI / 2; scene.add(field);
   const bedM = felt(0x6a7498, { rim: 0 });
   const bed = M(new THREE.PlaneGeometry(240, 2.3), bedM, 0, -0.3, (Z0 - 4.6) / 2, false); bed.rotation.x = -Math.PI / 2; scene.add(bed);
   const railM = felt(0x8f9dca, { rim: 1.2 });
   for (const rz of [-4.1, -3.3]) scene.add(M(new THREE.BoxGeometry(160, 0.1, 0.07), railM, 0, -0.25, rz + 0.035, false));
-  const top = M(new THREE.PlaneGeometry(2 * GX, Z1 - Z0), felt(0xcfd4e2, { tex: false, map: groundTexture(), rim: 0 }), 0, 0, (Z0 + Z1) / 2, false); top.rotation.x = -Math.PI / 2; scene.add(top);
-  for (const sg of [-1, 1]) { const p = M(new THREE.PlaneGeometry(60, Z1 - Z0), felt(0xb4bccf, { rim: 0 }), sg * (GX + 30), 0, (Z0 + Z1) / 2, false); p.rotation.x = -Math.PI / 2; scene.add(p); }
+  const top = M(new THREE.PlaneGeometry(2 * GX, Z1 - Z0), felt(0x828bb2, { tex: false, map: groundTexture(), rim: 0 }), 0, 0, (Z0 + Z1) / 2, false); top.rotation.x = -Math.PI / 2; scene.add(top);
+  for (const sg of [-1, 1]) { const p = M(new THREE.PlaneGeometry(60, Z1 - Z0), felt(0x7c85aa, { rim: 0 }), sg * (GX + 30), 0, (Z0 + Z1) / 2, false); p.rotation.x = -Math.PI / 2; scene.add(p); }
   scene.add(B(felt(0x3c4468), -80, 80, -0.75, -0.02, Z1 - 0.3, Z1, false));       // 站台前立面
   scene.add(B(snowM, -80, 80, -0.05, 0.012, Z1 - 0.02, Z1 + 0.04, false));        // 前沿积雪
   scene.add(B(felt(0x4a5378), -80, 80, -0.3, -0.01, Z0 - 0.02, Z0 + 0.3, false)); // 站台后立面
-  const bedF = M(new THREE.PlaneGeometry(200, 8), felt(0x59638c, { rim: 0 }), 0, -0.75, Z1 + 4, false); bedF.rotation.x = -Math.PI / 2; scene.add(bedF);
-  for (const rz of [2.5, 3.5]) scene.add(M(new THREE.BoxGeometry(120, 0.13, 0.08), railM, 0, -0.685, rz + 0.04, false));
+  const bedF = M(new THREE.PlaneGeometry(200, 8), felt(0x7780a6, { rim: 0 }), 0, -0.75, Z1 + 4, false); bedF.rotation.x = -Math.PI / 2; scene.add(bedF);
+  for (const rz of [2.5, 3.5]) scene.add(M(new THREE.BoxGeometry(120, 0.13, 0.08), felt(0xc4cdea, { rim: 1.5 }), 0, -0.685, rz + 0.04, false));
   { const g = new THREE.BoxGeometry(0.22, 0.03, 1.5), m = felt(0x2a2f4a); const im = new THREE.InstancedMesh(g, m, 80); const o = new THREE.Object3D(); for (let i = 0; i < 80; i++) { o.position.set(-28 + i * 0.7 + 0.11, -0.74, 3.05); o.updateMatrix(); im.setMatrixAt(i, o.matrix); } im.receiveShadow = true; scene.add(im); }
 
   // ── 小站房（左后方，一扇亮着的窗）
@@ -165,7 +170,8 @@ export function buildSet(scene, setDef, script = {}) {
       vertexShader: 'varying vec3 vN; varying vec3 vV; varying float vY; void main(){ vY = position.y; vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
       fragmentShader: 'uniform float uH; uniform float uK; varying vec3 vN; varying vec3 vV; varying float vY; void main(){ float f = abs(dot(normalize(vN), normalize(vV))); float h = (vY + uH)/uH; float a = pow(f, 1.6) * (0.006 + 0.06*pow(h, 2.2)) * smoothstep(0.0, 0.12, h) * uK; gl_FragColor = vec4(vec3(1.0,0.74,0.42)*a, 1.0); }' }));
     cone.geometry.translate(0, -coneH / 2, 0); cone.position.set(hx, hy, hz);
-    cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), new THREE.Vector3(-0.5, -hy, 0.75).normalize()); cone.renderOrder = 5; scene.add(cone); S.cone = cone; }
+    cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), new THREE.Vector3(-0.5, -hy, 0.75).normalize()); cone.renderOrder = 5; scene.add(cone); S.cone = cone;
+    g.traverse((o) => { o.castShadow = false; }); } // 主光是挪到镜头侧的"作弊"光，灯头的影子落到车身上会穿帮
 
   // ── 长椅
   { const b = BENCH; const zf = b.z + b.depth / 2, zb = b.z - b.depth / 2;
@@ -180,7 +186,7 @@ export function buildSet(scene, setDef, script = {}) {
   // ── 列车
   const train = new THREE.Group(); train.visible = false; scene.add(train); const cars = [];
   { const z = TRAIN.z, D = 2.5, y0 = -0.22, y1 = TRAIN.h; const bodyM = felt(0x2f5650, { rim: 0.5 }), darkM = felt(0x1c3032), roofM = felt(0x1f2e36), stripeM = felt(0xd9cfae);
-    const winG = (w, h) => new THREE.PlaneGeometry(w, h); const winM = glow(0xffbf70, 1.25), winM2 = glow(0xffbf70, 0.95), doorM = glow(0xffc880, 1.6), silM = new THREE.MeshBasicMaterial({ color: 0x5a3a26 });
+    const winG = (w, h) => new THREE.PlaneGeometry(w, h); const wT = windowTexture(); const winM = glow(0xffffff, 1.0), winM2 = glow(0xffffff, 0.8), doorM = glow(0xffffff, 1.15); winM.map = winM2.map = doorM.map = wT; const silM = new THREE.MeshBasicMaterial({ color: 0x5a3a26 });
     const spillT = spillTexture(); const spillM = (k) => new THREE.MeshBasicMaterial({ map: spillT, color: new THREE.Color(0xffc98a).multiplyScalar(k), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
     const spill = (g, sx, w, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w + 0.5, 2.0), spillM(k)); m.rotation.x = -Math.PI / 2; m.position.set(sx, 0.006, Z0 + 1.0); m.renderOrder = 1; g.add(m); return m; };
     for (let i = -1; i < 6; i++) { const g = new THREE.Group(); const loco = i === -1; const car = { g, i };
@@ -204,24 +210,29 @@ export function buildSet(scene, setDef, script = {}) {
       }
       train.add(g); cars.push(car); }
   }
-  const trainLight = new THREE.PointLight(0xffc88a, 0, 9, 1.4); trainLight.position.set(DOOR_X, 1.4, -2.6); scene.add(trainLight);
-  const doorLight = new THREE.SpotLight(0xffd29a, 0, 7, 0.5, 0.9, 1.2); doorLight.position.set(DOOR_X, 1.5, TRAIN.z + 0.1); doorLight.target.position.set(DOOR_X, 0, -0.6); scene.add(doorLight, doorLight.target);
+  // 注意：这两盏灯都要离演员上车时经过的位置（门口 z≈-3.05）足够远，否则平方反比会把人烧成一团白
+  const trainLight = new THREE.PointLight(0xffc88a, 0, 11, 1.3); trainLight.position.set(DOOR_X, 3.1, -2.5); scene.add(trainLight);
+  const doorLight = new THREE.SpotLight(0xffd29a, 0, 9, 0.42, 0.9, 1.2); doorLight.position.set(DOOR_X, 1.7, TRAIN.z - 2.2); doorLight.target.position.set(DOOR_X, 0, -1.0); scene.add(doorLight, doorLight.target);
 
   // ── 灯光：冷蓝夜色（半球光 + 月光 + 冷补光） vs 路灯暖光（主光 + 灯头处的轮廓光）
   scene.fog = new THREE.Fog(0x18214a, 16, 330);
-  const hemi = new THREE.HemisphereLight(0x6072a8, 0x2c3050, 0.85); scene.add(hemi);
-  const moon = new THREE.DirectionalLight(0x7f9bff, 0.7); moon.position.set(-5, 6, -4); scene.add(moon);
+  const hemi = new THREE.HemisphereLight(0x6876a6, 0x2c3050, 0.85); scene.add(hemi);
+  const moon = new THREE.DirectionalLight(0x8aa0f0, 0.7); moon.position.set(-5, 6, -4); scene.add(moon);
   const fill = new THREE.DirectionalLight(0x9fb0e6, 0.7); fill.position.set(-3.5, 2.2, 6); scene.add(fill);
   // 主光：动机是画面右后方的路灯，但位置"作弊"挪到镜头一侧的右前上方，脸才有正面光（路线 C 的经验）
-  const key = new THREE.SpotLight(0xffbe80, 30, 16, 0.5, 1.0, 1.0);
+  const key = new THREE.SpotLight(0xffbe80, 30, 16, 0.8, 1.0, 1.0);
   key.position.set(2.7, 4.3, 3.4); key.target.position.set(0.6, 0.4, -0.35);
   key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.03; key.shadow.radius = 5; key.shadow.blurSamples = 10;
   key.shadow.camera.near = 2; key.shadow.camera.far = 14;
   scene.add(key, key.target);
-  const kicker = new THREE.PointLight(0xffb060, 7, 7, 1.5); kicker.position.set(hx, hy - 0.2, hz + 0.1); scene.add(kicker);
+  const kicker = new THREE.PointLight(0xffb060, 3.5, 7, 1.5); kicker.position.set(hx, hy - 0.2, hz + 0.1); scene.add(kicker);
+  // 路灯本身：从灯头向前下方打的聚光，给雪地一个暖色光池，并把人影拉向镜头这一侧（二维版最有"夜"味的就是这个）
+  const lamp = new THREE.SpotLight(0xffb468, 34, 9, 1.08, 0.85, 1.3); lamp.position.set(hx, hy - 0.06, hz); lamp.target.position.set(hx - 1.5, 0, hz + 1.9);
+  lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.bias = -0.0008; lamp.shadow.normalBias = 0.03; lamp.shadow.radius = 7; lamp.shadow.blurSamples = 10; lamp.shadow.camera.near = 0.25; lamp.shadow.camera.far = 9;
+  scene.add(lamp, lamp.target);
   // 眼神光：镜头方向来的一点暖光（有距离衰减，照不到背景），保证侧向主光时背光的那张脸也读得清
-  const eye = new THREE.PointLight(0xffe6cc, 5.5, 13, 1.0); eye.position.set(0, 2.2, 7.5); scene.add(eye);
-  S.lights = { hemi, moon, fill, key, kicker, trainLight, doorLight, eye };
+  const eye = new THREE.PointLight(0xffe6cc, 6.5, 13, 1.0); eye.position.set(0, 2.2, 7.5); scene.add(eye);
+  S.lights = { hemi, moon, fill, key, kicker, lamp, trainLight, doorLight, eye };
 
   // ── 雪：位置是时间的纯函数（在顶点着色器里算），列车进站的风把它向左吹
   const N = 520, sd = new Float32Array(N * 4), sp = new Float32Array(N * 3); const r = rng(11);
@@ -248,7 +259,7 @@ export function buildSet(scene, setDef, script = {}) {
   // 每帧：env = {cue(name)→距该提示的秒数, lightK}
   S.update = (t, env, camX, pxScale) => {
     const k = env.lightK ?? 1; const tr = trainState(env);
-    key.intensity = 30 * k; S.lights.eye.position.x = camX; kicker.intensity = 7 * k; S.cone.material.uniforms.uK.value = k; S.halo.material.opacity = 0.5 * k; S.bulb.material.color.set(0xffe2ae).multiplyScalar(0.3 + 4.7 * k);
+    key.intensity = 30 * k; S.lights.eye.position.x = camX; kicker.intensity = 3.5 * k; lamp.intensity = 34 * k; S.cone.material.uniforms.uK.value = k; S.halo.material.opacity = 0.5 * k; S.bulb.material.color.set(0xffe2ae).multiplyScalar(0.3 + 4.7 * k);
     const flick = 0.92 + 0.08 * fbm1(t * 1.3, 3); S.houseWin.material.color.set(0xffc46a).multiplyScalar(2.3 * flick); S.houseLight.intensity = 5 * flick;
     snowMat.uniforms.uT.value = t; snowMat.uniforms.uCamX.value = camX; snowMat.uniforms.uScale.value = pxScale; snowMat.uniforms.uWind.value = windShift(tr); snowMat.uniforms.uK.value = k;
     S.sky.position.x = camX;
@@ -258,8 +269,8 @@ export function buildSet(scene, setDef, script = {}) {
       for (const c of cars) { c.g.position.x = base + c.i * Lc; c.g.visible = c.g.position.x < camX + 45 && c.g.position.x + TRAIN.car > camX - 45;
         if (c.leaves) { for (const lf of c.leaves) lf.position.x = lf.userData.x0 + lf.userData.sg * 0.37 * tr.door; c.doorGlow.visible = tr.door > 0.01; c.doorSpill.material.color.set(0xffc98a).multiplyScalar(0.17 + 0.5 * tr.door); } }
       const pres = clamp(1 - Math.abs(tr.x) / 14);
-      trainLight.position.x = DOOR_X + tr.x * 0.2; trainLight.intensity = 9 * pres * (0.7 + 0.3 * tr.door);
-      doorLight.position.x = DOOR_X + tr.x; doorLight.target.position.x = DOOR_X + tr.x; doorLight.intensity = 30 * tr.door * pres;
+      trainLight.position.x = DOOR_X + tr.x * 0.2; trainLight.intensity = 16 * pres * (0.7 + 0.3 * tr.door);
+      doorLight.position.x = DOOR_X + tr.x; doorLight.target.position.x = DOOR_X + tr.x; doorLight.intensity = 60 * tr.door * pres;
     } else { trainLight.intensity = 0; doorLight.intensity = 0; }
     return tr;
   };

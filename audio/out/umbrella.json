@@ -1,0 +1,772 @@
+{
+ "id": "umbrella",
+ "title": "一把伞",
+ "dur": 84.715,
+ "set": "bus_stop_rain",
+ "sample_rate": 48000,
+ "generated_at": "2026-12-05 14:11:45",
+ "stems": {
+  "ambience": {
+   "lufs": -23.95,
+   "peak_db": -14.8,
+   "rms_db": -29.72,
+   "dc": 4e-06
+  },
+  "sfx": {
+   "lufs": -36.28,
+   "peak_db": -15.78,
+   "rms_db": -44.02,
+   "dc": 8.2e-05
+  },
+  "cues": {
+   "lufs": -34.93,
+   "peak_db": -16.38,
+   "rms_db": -39.04,
+   "dc": 0.0
+  },
+  "music": {
+   "lufs": -24.39,
+   "peak_db": -10.69,
+   "rms_db": -28.16,
+   "dc": 0.0
+  },
+  "voice": {
+   "lufs": -15.88,
+   "peak_db": -3.02,
+   "rms_db": -27.45,
+   "dc": 0.0
+  }
+ },
+ "score": "auto（没有 audio/scores/umbrella.json，按节拍说明自动编配）",
+ "music": {
+  "sections": [
+   {
+    "id": "auto-wait-tender",
+    "t0": 2.4,
+    "t1": 7.25,
+    "key": "F",
+    "mode": "major",
+    "tempo": 60.0,
+    "bars": 2,
+    "notes": 10,
+    "tonic": 65
+   },
+   {
+    "id": "auto-rush-tense",
+    "t0": 7.75,
+    "t1": 12.16,
+    "key": "F",
+    "mode": "minor",
+    "tempo": 60.0,
+    "bars": 2,
+    "notes": 5,
+    "tonic": 65
+   },
+   {
+    "id": "auto-glances-tense",
+    "t0": 12.66,
+    "t1": 17.48,
+    "key": "F",
+    "mode": "minor",
+    "tempo": 60.0,
+    "bars": 2,
+    "notes": 5,
+    "tonic": 65
+   },
+   {
+    "id": "auto-sneeze-tender",
+    "t0": 17.98,
+    "t1": 22.35,
+    "key": "F",
+    "mode": "major",
+    "tempo": 60.0,
+    "bars": 2,
+    "notes": 10,
+    "tonic": 65
+   },
+   {
+    "id": "auto-share-tender2",
+    "t0": 22.85,
+    "t1": 31.95,
+    "key": "F",
+    "mode": "major",
+    "tempo": 60.0,
+    "bars": 2,
+    "notes": 11,
+    "tonic": 65
+   },
+   {
+    "id": "auto-wet-tense",
+    "t0": 32.45,
+    "t1": 40.66,
+    "key": "F",
+    "mode": "minor",
+    "tempo": 60.0,
+    "bars": 2,
+    "notes": 5,
+    "tonic": 65
+   },
+   {
+    "id": "auto-bus-tender",
+    "t0": 41.16,
+    "t1": 47.52,
+    "key": "F",
+    "mode": "major",
+    "tempo": 60.0,
+    "bars": 2,
+    "notes": 11,
+    "tonic": 65
+   },
+   {
+    "id": "auto-door-warm",
+    "t0": 55.53,
+    "t1": 63.51,
+    "key": "F",
+    "mode": "major",
+    "tempo": 60.0,
+    "bars": 4,
+    "notes": 19,
+    "tonic": 65
+   },
+   {
+    "id": "auto-leave-warm",
+    "t0": 64.01,
+    "t1": 71.4,
+    "key": "F",
+    "mode": "major",
+    "tempo": 60.0,
+    "bars": 4,
+    "notes": 19,
+    "tonic": 65
+   },
+   {
+    "id": "auto-coda",
+    "t0": 77.72,
+    "t1": 84.72,
+    "key": "F",
+    "mode": "major",
+    "tempo": 60.0,
+    "bars": 1,
+    "notes": 9,
+    "tonic": 65
+   }
+  ],
+  "notes": 104,
+  "level_target_lufs": -22.0,
+  "reverb": {
+   "rt60": 2.4
+  }
+ },
+ "ambience": [
+  {
+   "type": "rain",
+   "gain_db": -31
+  },
+  {
+   "type": "cars",
+   "times": [
+    16.57,
+    39.36,
+    69.66
+   ],
+   "gain_db": -27
+  },
+  {
+   "type": "wind",
+   "gain_db": -45
+  }
+ ],
+ "sfx": {
+  "sfx": {
+   "sigh": 1,
+   "sneeze": 3,
+   "laugh": 1,
+   "paper": 1
+  },
+  "skipped": {},
+  "steps": 68,
+  "surface": "wet",
+  "from_cues": []
+ },
+ "cues": [
+  {
+   "type": "vehicle",
+   "t0": 40.358,
+   "stop": 46.358,
+   "door_open": 46.858,
+   "leave": 63.208,
+   "moving": 64.408,
+   "cue": "bus"
+  }
+ ],
+ "voice": {
+  "enabled": true,
+  "characters": {
+   "xiaohe": {
+    "engine": "kokoro-v1_1",
+    "voice": "zf_006",
+    "pitch": 0.6,
+    "gender": "female",
+    "age": "young"
+   },
+   "ashu": {
+    "engine": "kokoro-v1_1",
+    "voice": "zm_096",
+    "pitch": 0.0,
+    "gender": "male",
+    "age": "young"
+   }
+  },
+  "lines": [
+   {
+    "who": "xiaohe",
+    "text": "……谢谢。",
+    "tone": "soft",
+    "voice": "kokoro-v1_1/zf_006",
+    "phrases": [
+     {
+      "text": "谢谢",
+      "t0": 28.691,
+      "slot": 0.429,
+      "natural": 0.67,
+      "strategy": "solo",
+      "tts_speed": 1.25,
+      "stretch": 1.04,
+      "final": 0.485,
+      "overrun": 0.056,
+      "speedup_total": 1.3,
+      "heard": {
+       "sensevoice": "谢谢",
+       "paraformer": "界限"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": 0.0375
+     }
+    ],
+    "line_heard": {
+     "sensevoice": "谢谢",
+     "paraformer": "界限"
+    },
+    "line_cer": 0.0,
+    "line_pcer": 0.0
+   },
+   {
+    "who": "ashu",
+    "text": "没、没事。",
+    "tone": "quick",
+    "voice": "kokoro-v1_1/zm_096",
+    "phrases": [
+     {
+      "text": "没",
+      "t0": 29.767,
+      "slot": 0.174,
+      "natural": 0.41,
+      "strategy": "solo",
+      "tts_speed": 1.0,
+      "stretch": 1.5,
+      "final": 0.28,
+      "overrun": 0.106,
+      "speedup_total": 1.5,
+      "heard": {
+       "sensevoice": "没",
+       "paraformer": "没"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "rushed",
+      "need_slot": 0.315,
+      "comfortable_slot": 0.373,
+      "onset_err": 0.0025
+     },
+     {
+      "text": "没事",
+      "t0": 30.071,
+      "slot": 0.348,
+      "natural": 0.615,
+      "strategy": "solo",
+      "tts_speed": 1.0,
+      "stretch": 1.3,
+      "final": 0.46,
+      "overrun": 0.112,
+      "speedup_total": 1.3,
+      "heard": {
+       "sensevoice": "没事",
+       "paraformer": "他没事"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "overrun",
+      "need_slot": 0.473,
+      "comfortable_slot": 0.559,
+      "onset_err": 0.0025
+     }
+    ],
+    "line_heard": {
+     "sensevoice": "没没事",
+     "paraformer": "没没是"
+    },
+    "line_cer": 0.0,
+    "line_pcer": 0.0
+   },
+   {
+    "who": "xiaohe",
+    "text": "你淋湿了。",
+    "tone": "normal",
+    "voice": "kokoro-v1_1/zf_006",
+    "phrases": [
+     {
+      "text": "你淋湿了",
+      "t0": 31.853,
+      "slot": 0.788,
+      "natural": 0.99,
+      "strategy": "solo",
+      "tts_speed": 1.25,
+      "stretch": 1.003,
+      "final": 0.785,
+      "overrun": -0.003,
+      "speedup_total": 1.25,
+      "heard": {
+       "sensevoice": "逆淋湿了",
+       "paraformer": "地淋湿了"
+      },
+      "cer": 0.25,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": 0.005
+     }
+    ],
+    "line_heard": {
+     "sensevoice": "逆淋湿了",
+     "paraformer": "地淋湿了"
+    },
+    "line_cer": 0.25,
+    "line_pcer": 0.0
+   },
+   {
+    "who": "ashu",
+    "text": "我不怕淋——",
+    "tone": "normal",
+    "voice": "kokoro-v1_1/zm_096",
+    "phrases": [
+     {
+      "text": "我不怕淋",
+      "t0": 33.275,
+      "slot": 0.836,
+      "natural": 1.03,
+      "strategy": "solo",
+      "tts_speed": 1.25,
+      "stretch": 0.939,
+      "final": 0.815,
+      "overrun": -0.021,
+      "speedup_total": 1.17,
+      "heard": {
+       "sensevoice": "我不怕零",
+       "paraformer": "我不怕零"
+      },
+      "cer": 0.25,
+      "pcer": 0.25,
+      "fit": "ok",
+      "onset_err": 0.0
+     }
+    ],
+    "line_heard": {
+     "sensevoice": "我不怕零",
+     "paraformer": "我不怕零"
+    },
+    "line_cer": 0.25,
+    "line_pcer": 0.25
+   },
+   {
+    "who": "xiaohe",
+    "text": "我的车。",
+    "tone": "soft",
+    "voice": "kokoro-v1_1/zf_006",
+    "phrases": [
+     {
+      "text": "我的车",
+      "t0": 44.358,
+      "slot": 0.642,
+      "natural": 0.765,
+      "strategy": "carrier",
+      "tts_speed": 1.15,
+      "stretch": 1.053,
+      "final": 0.68,
+      "overrun": 0.038,
+      "speedup_total": 1.21,
+      "heard": {
+       "sensevoice": "我的车",
+       "paraformer": "我的车"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": 0.0025
+     }
+    ],
+    "line_heard": {
+     "sensevoice": "我的车",
+     "paraformer": "我的车"
+    },
+    "line_cer": 0.0,
+    "line_pcer": 0.0
+   },
+   {
+    "who": "ashu",
+    "text": "拿着。",
+    "tone": "normal",
+    "voice": "kokoro-v1_1/zm_096",
+    "phrases": [
+     {
+      "text": "拿着",
+      "t0": 47.518,
+      "slot": 0.418,
+      "natural": 0.57,
+      "strategy": "solo",
+      "tts_speed": 1.25,
+      "stretch": 1.04,
+      "final": 0.405,
+      "overrun": -0.013,
+      "speedup_total": 1.3,
+      "heard": {
+       "sensevoice": "哪者",
+       "paraformer": "哪种"
+      },
+      "cer": 1.0,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": 0.0075
+     }
+    ],
+    "line_heard": {
+     "sensevoice": "哪者",
+     "paraformer": "拿走"
+    },
+    "line_cer": 1.0,
+    "line_pcer": 0.0
+   },
+   {
+    "who": "xiaohe",
+    "text": "那你呢？",
+    "tone": "normal",
+    "voice": "kokoro-v1_1/zf_006",
+    "phrases": [
+     {
+      "text": "那你呢",
+      "t0": 48.4,
+      "slot": 0.591,
+      "natural": 0.745,
+      "strategy": "solo",
+      "tts_speed": 1.25,
+      "stretch": 0.905,
+      "final": 0.585,
+      "overrun": -0.006,
+      "speedup_total": 1.13,
+      "heard": {
+       "sensevoice": "那你呢",
+       "paraformer": "那你呢"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": 0.0025
+     }
+    ],
+    "line_heard": {
+     "sensevoice": "那你呢",
+     "paraformer": "那你呢"
+    },
+    "line_cer": 0.0,
+    "line_pcer": 0.0
+   },
+   {
+    "who": "ashu",
+    "text": "我家……很近。",
+    "tone": "hesitant",
+    "voice": "kokoro-v1_1/zm_096",
+    "phrases": [
+     {
+      "text": "我家",
+      "t0": 49.695,
+      "slot": 0.492,
+      "natural": 0.545,
+      "strategy": "solo",
+      "tts_speed": 1.1,
+      "stretch": 0.95,
+      "final": 0.525,
+      "overrun": 0.033,
+      "speedup_total": 1.05,
+      "heard": {
+       "sensevoice": "我家",
+       "paraformer": "过家"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": 0.005
+     },
+     {
+      "text": "很近",
+      "t0": 50.844,
+      "slot": 0.492,
+      "natural": 0.64,
+      "strategy": "solo",
+      "tts_speed": 1.1,
+      "stretch": 1.101,
+      "final": 0.525,
+      "overrun": 0.033,
+      "speedup_total": 1.21,
+      "heard": {
+       "sensevoice": "很进",
+       "paraformer": "很劲"
+      },
+      "cer": 0.5,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": 0.0075
+     }
+    ],
+    "line_heard": {
+     "sensevoice": "我家很尽",
+     "paraformer": "过家恨境"
+    },
+    "line_cer": 0.25,
+    "line_pcer": 0.0
+   },
+   {
+    "who": "ashu",
+    "text": "你的车……",
+    "tone": "soft",
+    "voice": "kokoro-v1_1/zm_096",
+    "phrases": [
+     {
+      "text": "你的车",
+      "t0": 73.201,
+      "slot": 0.682,
+      "natural": 0.785,
+      "strategy": "solo",
+      "tts_speed": 1.1,
+      "stretch": 0.964,
+      "final": 0.715,
+      "overrun": 0.033,
+      "speedup_total": 1.06,
+      "heard": {
+       "sensevoice": "你的车",
+       "paraformer": "你列车"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "ok",
+      "onset_err": 0.0025
+     }
+    ],
+    "line_heard": {
+     "sensevoice": "你的车",
+     "paraformer": "你列车"
+    },
+    "line_cer": 0.0,
+    "line_pcer": 0.0
+   },
+   {
+    "who": "xiaohe",
+    "text": "下一班也行。",
+    "tone": "normal",
+    "voice": "kokoro-v1_1/zf_006",
+    "phrases": [
+     {
+      "text": "下一班也行",
+      "t0": 74.815,
+      "slot": 0.985,
+      "natural": 1.425,
+      "strategy": "solo",
+      "tts_speed": 1.0,
+      "stretch": 1.3,
+      "final": 1.09,
+      "overrun": 0.105,
+      "speedup_total": 1.3,
+      "heard": {
+       "sensevoice": "下一班也行",
+       "paraformer": "嫁一般也行"
+      },
+      "cer": 0.0,
+      "pcer": 0.0,
+      "fit": "overrun",
+      "need_slot": 1.096,
+      "comfortable_slot": 1.295,
+      "onset_err": -0.0025
+     }
+    ],
+    "line_heard": {
+     "sensevoice": "下一班也行",
+     "paraformer": "嫁一般也行"
+    },
+    "line_cer": 0.0,
+    "line_pcer": 0.0
+   }
+  ],
+  "tts_calls": 48,
+  "cache_hits": 4,
+  "asr_models": [
+   "sensevoice",
+   "paraformer"
+  ],
+  "rubberband": true,
+  "bus_limiter_db": -6.32,
+  "onsets": {
+   "checked": 12,
+   "missing": 0,
+   "max_abs_ms": 37.5,
+   "within_tol": 12,
+   "tol_ms": 60.0
+  },
+  "summary": {
+   "lines": 10,
+   "phrases": 12,
+   "line_cer_mean": 0.175,
+   "line_pcer_mean": 0.025,
+   "lines_failed": [
+    "我不怕淋——"
+   ],
+   "lines_unverified": [],
+   "phrases_failed": [
+    "我不怕淋"
+   ],
+   "phrases_at_speed_limit": [
+    {
+     "text": "谢谢",
+     "slot": 0.429,
+     "natural": 0.67,
+     "speedup_total": 1.3,
+     "overrun": 0.056
+    },
+    {
+     "text": "没",
+     "slot": 0.174,
+     "natural": 0.41,
+     "speedup_total": 1.5,
+     "overrun": 0.106
+    },
+    {
+     "text": "没事",
+     "slot": 0.348,
+     "natural": 0.615,
+     "speedup_total": 1.3,
+     "overrun": 0.112
+    },
+    {
+     "text": "你淋湿了",
+     "slot": 0.788,
+     "natural": 0.99,
+     "speedup_total": 1.25,
+     "overrun": -0.003
+    },
+    {
+     "text": "拿着",
+     "slot": 0.418,
+     "natural": 0.57,
+     "speedup_total": 1.3,
+     "overrun": -0.013
+    },
+    {
+     "text": "下一班也行",
+     "slot": 0.985,
+     "natural": 1.425,
+     "speedup_total": 1.3,
+     "overrun": 0.105
+    }
+   ],
+   "natural_sec_per_syllable_by_length": {
+    "2-3字": 0.286,
+    "1字": 0.41,
+    "4字以上": 0.263
+   },
+   "phrases_not_fitting": [
+    {
+     "text": "没",
+     "fit": "rushed",
+     "slot": 0.174,
+     "natural": 0.41,
+     "final": 0.28,
+     "need_slot": 0.315,
+     "comfortable_slot": 0.373
+    },
+    {
+     "text": "没事",
+     "fit": "overrun",
+     "slot": 0.348,
+     "natural": 0.615,
+     "final": 0.46,
+     "need_slot": 0.473,
+     "comfortable_slot": 0.559
+    },
+    {
+     "text": "下一班也行",
+     "fit": "overrun",
+     "slot": 0.985,
+     "natural": 1.425,
+     "final": 1.09,
+     "need_slot": 1.096,
+     "comfortable_slot": 1.295
+    }
+   ],
+   "natural_sec_per_syllable": 0.278,
+   "slot_sec_per_syllable": 0.208
+  }
+ },
+ "loudness": {
+  "premaster_lufs": -21.47,
+  "target_lufs": -16.0,
+  "master_gain_db": 1.5,
+  "limiter_max_reduction_db": 0.0,
+  "m4a": {
+   "integrated_lufs": -20.1,
+   "lra": 5.7,
+   "true_peak_dbfs": -2.0
+  },
+  "wav": {
+   "integrated_lufs": -20.0,
+   "true_peak_dbfs": -2.1,
+   "python_lufs": -19.97
+  },
+  "dialogue_lufs": -15.88,
+  "clipped_samples": 0,
+  "dc_offset": 0.0,
+  "dead_silence_gaps": [],
+  "short_term": {
+   "max": -15.9,
+   "at": 32.5,
+   "curve_every_5s": [
+    -23.6,
+    -21.7,
+    -21.6,
+    -21.8,
+    -21.4,
+    -21.1,
+    -16.5,
+    -21.8,
+    -21.6,
+    -20.0,
+    -20.0,
+    -20.6,
+    -18.8,
+    -19.5,
+    -19.2,
+    -19.2,
+    -20.6
+   ]
+  }
+ },
+ "file": {
+  "path": "audio/out/umbrella.m4a",
+  "bytes": 1714380,
+  "duration": 84.715,
+  "bit_rate": 161896,
+  "codec": "aac",
+  "sample_rate": 48000,
+  "channels": 2
+ },
+ "spectrograms": "/tmp/claude-0/s/144916958495/scratchpad/audio-work/work/umbrella",
+ "warnings": [],
+ "build_seconds": 220.7
+}
