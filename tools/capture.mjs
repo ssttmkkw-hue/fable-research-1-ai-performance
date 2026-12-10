@@ -12,6 +12,8 @@ async function open(scale = 1, extra = '') {
   p.on('console', (m) => { if (m.type() === 'error' && !/m4a|404/.test(m.text())) errors.push(m.text()); }); p.on('pageerror', (e) => errors.push(e.message));
   await p.goto(`http://localhost:${port}/index.html?noui=1&t=0&scale=${scale}&show=${showId}${extra ? '&' + extra : ''}`);
   await p.waitForFunction(() => document.title === 'ready', null, { timeout: 20000 }).catch(() => errors.push('timeout waiting ready'));
+  // 演出没加载出来（多半是 id 写错了）就直说，别渲一张空图出来
+  if (typeof (await p.evaluate(() => window.DUR)) !== 'number') { console.error(`演出 "${showId}" 没有加载出来（id 写错了？）` + (errors.length ? '\n' + errors.slice(0, 3).join('\n') : '')); await b.close(); s.close(); process.exit(1); }
   return p;
 }
 const grab = async (p, t) => { const d = await p.evaluate(async (t) => { await window.renderAt(t); return document.getElementById('c').toDataURL('image/jpeg', 0.92); }, t); return Buffer.from(d.split(',')[1], 'base64'); };
