@@ -2,6 +2,7 @@
 //
 //   node tools/generate.mjs prompt                         打印给写剧本模型的完整系统提示（格式文档 + 资源目录 + 一个范例）
 //   node tools/generate.mjs check shows/x.json [--log f]   打印"模型会收到的反馈"（errors / warnings / 数值质检 / 戏剧性建议）
+//   node tools/generate.mjs look shows/x.json [--out dir]  看片：渲染成联系表（默认关字幕），给会看图的模型/人检查画面
 //   node tools/generate.mjs new --id x --story "……" [--provider anthropic|file] [--rounds 4] [--drafts dir]
 //
 // provider：
@@ -161,5 +162,14 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     g.script.origin = { by: provider.live ? 'model-api' : 'model-replay', provider: provider.name, model: g.log.at(-1).model, rounds: g.log.length, story, at: new Date().toISOString() };
     const out = path.join(ROOT, 'shows', o.id + '.json'); fs.writeFileSync(out, JSON.stringify(g.script, null, 1)); fs.mkdirSync(path.join(ROOT, 'shows/gen'), { recursive: true }); fs.writeFileSync(path.join(ROOT, 'shows/gen', o.id + '.log.json'), JSON.stringify(g.log, null, 1));
     console.error(`\n已写入 ${path.relative(ROOT, out)}（${g.log.length} 轮，${g.review.metrics.dur}s）。用 node tools/capture.mjs sheet ${o.id} out.jpg every:4 看一遍。`);
-  } else { console.error('用法：generate.mjs prompt | check <file> [--log f] | new --id x --story "……"'); process.exit(2); }
+  } else if (cmd === 'look') {
+    // 看片：把这份剧本渲染成按时间排的联系表（每张 12 帧），给会看图的模型/人检查画面。文字反馈查不出"关键的东西不在画面里"这类问题。
+    const f = o._[1]; if (!f) { console.error('用法：generate.mjs look <file> [--out dir] [--every 2.5] [--subs]'); process.exit(2); }
+    const { execFileSync } = await import('child_process'); const raw = fs.readFileSync(f, 'utf8'); const S = JSON.parse(raw); const c = compile(S, { sets: SETS, cast: CAST }); if (!c.ok) { console.error('脚本无法演出，先跑 check：\n' + c.log.errors.join('\n')); process.exit(1); }
+    const abs = path.resolve(f), showsDir = path.join(ROOT, 'shows'); let id, tmp = null;
+    if (abs.startsWith(showsDir + path.sep)) id = path.relative(showsDir, abs).replace(/\.json$/, ''); else { fs.mkdirSync(path.join(showsDir, '_look'), { recursive: true }); tmp = path.join(showsDir, '_look', path.basename(abs)); fs.copyFileSync(abs, tmp); id = '_look/' + path.basename(abs, '.json'); }
+    const out = path.resolve(o.out || path.join('look', path.basename(abs, '.json'))); fs.mkdirSync(out, { recursive: true }); const every = +(o.every || 2.5); const ts = []; for (let t = every / 2; t < c.dur; t += every) ts.push(+t.toFixed(2));
+    try { for (let i = 0; i * 12 < ts.length; i++) { const part = ts.slice(i * 12, i * 12 + 12); const file = path.join(out, `s${i + 1}.jpg`); execFileSync('node', [path.join(ROOT, 'tools/capture.mjs'), 'sheet', id, file, part.join(','), '4', o.subs ? '' : 'nosub=1'], { stdio: ['ignore', 'ignore', 'inherit'] }); console.log(`${path.relative(process.cwd(), file)}  ${part[0]}–${part.at(-1)}s`); } } finally { if (tmp) { fs.rmSync(tmp); try { fs.rmdirSync(path.dirname(tmp)); } catch {} } }
+    console.log(`\n共 ${c.dur.toFixed(1)}s，每 ${every}s 一帧${o.subs ? '' : '（关掉了字幕：看画面自己能不能把戏讲清楚）'}。各拍时间：\n` + c.beats.map((b) => `  ${b.id || '?'} ${b.t0.toFixed(1)}–${b.t1.toFixed(1)}s`).join('\n'));
+  } else { console.error('用法：generate.mjs prompt | check <file> [--log f] | look <file> [--out dir] [--every 2.5] [--subs] | new --id x --story "……"'); process.exit(2); }
 }

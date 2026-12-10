@@ -13,7 +13,7 @@ const sgn = (x) => (x < 0 ? -1 : 1);
 
 // ---------- 道具实例：一条"归属"轨（在谁手里 / 在世界某处 / 藏起来）+ 一条自身状态轨 ----------
 class PropInst {
-  constructor(id, type, C, state = {}) { this.id = id; this.type = type; this.C = C; this.tr = new Track({ kind: 'none' }); this.st0 = { open: 0, ...state }; this.state = new Track({ open: this.st0.open || 0 }); }
+  constructor(id, type, C, state = {}) { this.id = id; this.type = type; this.C = C; this.tr = new Track({ kind: 'none' }); this.st0 = { open: 0, ...state }; this.state = new Track({ ...Object.fromEntries(Object.entries(this.st0).filter(([, v]) => typeof v === 'number')), open: this.st0.open || 0 }); }
   toHand(t, dur, actor, side) { this.tr.to(t, t + dur, { kind: 'hand', actor, side }, 'inOut'); }
   toWorld(t, dur, pos, rot = 0, e = 'inOut') { this.tr.to(t, t + dur, { kind: 'world', pos, rot }, e); }
   hide(t, dur, actor) { this.tr.to(t, t + dur, { kind: 'hidden', actor }, 'inOut'); }
@@ -31,7 +31,7 @@ class PropInst {
 
 // ---------- 静态检查（给模型生成的脚本用：错误会带着位置返回，可以喂回去让模型改） ----------
 // 舞台条目（提示/切镜/停顿/音效/灯光）：没有 who，或有 who 但没有动作（例如带方位的音效 { sfx, who }）
-const isStageItem = (x) => x.who == null || (x.act == null && x.action == null && x.do == null && ('cue' in x || 'shot' in x || 'wait' in x || 'music' in x || 'sfx' in x || 'light' in x));
+const isStageItem = (x) => x.who == null || (x.act == null && x.action == null && x.do == null && ('cue' in x || 'shot' in x || 'wait' in x || 'music' in x || 'sfx' in x || 'light' in x || 'prop_state' in x));
 export function checkScript(S, env) {
   const E = [], Wn = []; const { sets, cast } = env;
   if (!S || typeof S !== 'object') return { errors: ['脚本不是一个对象'], warnings: [] };
@@ -45,7 +45,7 @@ export function checkScript(S, env) {
     b.do.forEach((x, i) => {
       const at = `beats[${bi}](${b.id || ''}).do[${i}]`;
       if (!x || typeof x !== 'object') { E.push(`${at} 不是对象`); return; }
-      if (isStageItem(x)) { if (!('cue' in x || 'shot' in x || 'wait' in x || 'music' in x || 'sfx' in x || 'light' in x)) E.push(`${at} 没有 who，也不是 cue/shot/wait/music/sfx/light`); return; }
+      if (isStageItem(x)) { if (!('cue' in x || 'shot' in x || 'wait' in x || 'music' in x || 'sfx' in x || 'light' in x || 'prop_state' in x)) E.push(`${at} 没有 who，也不是 cue/shot/wait/music/sfx/light/prop_state`); if ('prop_state' in x) { const D = PROPS[(S.props || []).find((q) => q.id === x.prop_state)?.type]; if (!D) E.push(`${at} prop_state 的道具 "${x.prop_state}" 不在 props 里`); else for (const k in x.set || {}) if (!(D.states || {})[k]) E.push(`${at} 道具 "${x.prop_state}" 没有状态 "${k}"，可用：${Object.keys(D.states || {}).join(', ') || '（无）'}`); } return; }
       if (!ids.has(x.who)) { E.push(`${at} 的 who "${x.who}" 不在 cast 里`); return; }
       const n = normalizeAction(x); if (!n) { E.push(`${at} 的动作 "${x.act}" 不存在，可用：${Object.keys(CLIPS).join(', ')}`); return; }
       if (n.act === 'gesture' && !n.name) E.push(`${at} gesture 缺少 name，可用：${GESTURES.join(', ')}`);
@@ -212,6 +212,7 @@ export function compile(S, env) {
         if ('shot' in raw) { C.cuts.push({ t: base, spec: raw.shot }); continue; }
         if ('music' in raw) { C.audio.push({ t: base, type: 'music', mood: raw.music, ...raw }); continue; }
         if ('sfx' in raw) { C.audio.push({ ...raw, t: base, type: 'sfx', name: raw.sfx }); continue; }
+        if ('prop_state' in raw) { const inst = C.props[raw.prop_state]; if (inst) inst.state.to(base, base + (raw.dur ?? 1.2), { ...raw.set }, 'inOut'); continue; } // 道具自身状态的渐变（比如花慢慢蔫下去 / 又精神了一点）
         if ('light' in raw) { C.lightKeys = C.lightKeys || []; C.lightKeys.push({ t: base, v: +raw.light, dur: raw.dur ?? 1.5 }); continue; }
         continue;
       }

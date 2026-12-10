@@ -31,6 +31,13 @@
   "note": "大档模型 · 第 1 稿（一次通过） · 脚本未经人工修改"
  },
  {
+  "id": "gen-flower-r",
+  "title": "最好看的花（看片复排）",
+  "genre": "温馨 · 祖孙（同一故事，AI 看着画面改了 3 轮）",
+  "origin": "model-dev",
+  "note": "在 gen-flower 原稿上，由另一个模型实例看着渲染出的画面修改 3 轮；台词一字未改 · 脚本未经人工修改"
+ },
+ {
   "id": "gen-stranger",
   "title": "末班车",
   "genre": "悬疑 · 反转",
@@ -50,6 +57,13 @@
   "genre": "喜剧 · 误会（同一故事，中档模型）",
   "origin": "model-dev",
   "note": "中档模型 · 第 2 稿 · 脚本未经人工修改"
+ },
+ {
+  "id": "gen-suitcase-r",
+  "title": "一模一样（看片复排）",
+  "genre": "喜剧 · 误会（中档模型原稿，AI 看着画面改了 3 轮）",
+  "origin": "model-dev",
+  "note": "在 gen-suitcase-s 原稿上，由另一个模型实例看着渲染出的画面修改 3 轮；新增 1 句台词 · 脚本未经人工修改"
  },
  {
   "id": "gen-suitcase-h",

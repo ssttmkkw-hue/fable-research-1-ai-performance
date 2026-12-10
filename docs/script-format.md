@@ -33,7 +33,8 @@
   "facing": "left",         // 可选：朝向。"front"|"left"|"right"|"back"|"left_front"|"right_front"|另一个演员 id|标记名|角度（度，0=面向观众，正=朝右）
   "mood": { "guilty": 0.6, "tense": 0.4 },   // 可选：开场情绪（可混合，0..1）
   "attention": "far_left",  // 可选：开场在看什么（写法同 look 的 at）
-  "pose": "hands_behind"    // 可选：开场保持的手势（如 hands_behind / cross_arms / hands_in_pockets）
+  "pose": "hands_behind"    // 可选：开场保持的手势（如 hands_behind / cross_arms / hands_in_pockets）,
+  "persona": "shy"          // 可选：换一种个性（见目录"个性 persona"）；不写用造型自带的。只影响怎么站、手放哪、多快有反应，不改时间线
 }
 ```
 
@@ -46,6 +47,7 @@
 { "id": "cake",     "type": "cake",     "on": "table" }                                          // 放在某个台面上
 { "id": "photo",    "type": "photo",    "in": "casket" }                                         // 装在另一件道具（容器）里
 { "id": "umb",      "type": "umbrella", "holder": "ashu", "state": { "open": 1 } }               // 带初始状态（撑开的伞）
+{ "id": "flower",   "type": "flower",   "holder": "dou", "state": { "wilt": 1 } }                 // 蔫了的花（道具有哪些状态见目录"道具"）
 ```
 
 道具永远只在一个地方：某人的某只手 / 某人的口袋 / 世界里某个位置 / 某个容器里。编译器跟踪它，
@@ -77,7 +79,7 @@
 - `look` / `feel` / `avoid` / `turn` / `drop` / `release` 不"阻塞"：它们发起后，下一条动作马上可以开始。
   所以紧跟在它们后面的 `{"wait": 1.5}` 是从它们**开始**时起算的；想让人"看完再停一会儿"，把 wait 写长一点。
 - 没有 `who` 的条目是舞台指令：`{"wait": 1.2}` 所有人停顿（沉默是表演的一部分）、`{"cue": "train"}` 触发布景提示、
-  `{"shot": "two:push"}` 在这一刻切镜头、`{"light": 1, "dur": 0.15}` 调灯、`{"sfx": "whistle"}` 音效（可加 `who` 表示声音从谁那儿来；脚步、放下、递接、开伞、布景提示自带声音，一般不用写）、`{"music": "warm"}` 配乐标记（配乐按每一拍的 note 和情绪自动生成，这只是额外提示）。
+  `{"shot": "two:push"}` 在这一刻切镜头、`{"light": 1, "dur": 0.15}` 调灯、`{"prop_state": "flower", "set": {"wilt": 0.2}, "dur": 2}` 让道具自身的状态在 dur 秒内渐变（不占时间；比如花又精神了一点）、`{"sfx": "whistle"}` 音效（可加 `who` 表示声音从谁那儿来；脚步、放下、递接、开伞、布景提示自带声音，一般不用写）、`{"music": "warm"}` 配乐标记（配乐按每一拍的 note 和情绪自动生成，这只是额外提示）。
 
 ## 3. 动作（`"act"`）
 

@@ -131,3 +131,11 @@ test('个性层：坐着、拿着东西的手不摆习惯手位', () => {
   const r = compile(S, env), off = compile(S, { ...env, persona: false });
   for (const side of ['L', 'R']) { const p = r.actors.a.pose(4).sk['arm' + side].wr, q = off.actors.a.pose(4).sk['arm' + side].wr; assert.ok(Math.hypot(p[0] - q[0], p[2] - q[2]) < 0.06, `手里有箱子时两只手都不背到身后（${side}）`); }
 });
+
+test('道具状态：花可以是蔫的，也可以在演出中渐变；写错状态名会被检查器指出', () => {
+  const mk = (set) => ({ title: 'w', set: 'bus_stop_rain', cast: [{ id: 'a', look: 'dou', at: 'center' }, { id: 'b', look: 'nainai', at: 'right' }], props: [{ id: 'f', type: 'flower', holder: 'a', state: { wilt: 1 } }],
+    beats: [{ do: [{ wait: 1 }, { prop_state: 'f', set, dur: 2 }, { wait: 4 }] }] });
+  const r = compile(mk({ wilt: 0.2 }), env); assert.equal(r.ok, true);
+  assert.equal(r.props.f.at(0.5).state.wilt, 1); assert.ok(Math.abs(r.props.f.at(5).state.wilt - 0.2) < 1e-6); const mid = r.props.f.at(2.3).state.wilt; assert.ok(mid < 1 && mid > 0.2, `渐变中 ${mid}`);
+  assert.match(checkScript(mk({ bloom: 1 }), env).errors.join('\n'), /没有状态 "bloom"/);
+});

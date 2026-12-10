@@ -1,0 +1,6 @@
+{ "title": "", "set": "bus_stop_rain", "lead": 0.2,
+  "cast": [ { "id": "dou", "look": "dou", "at": "center", "facing": "right_front" }, { "id": "nainai", "look": "nainai", "at": "right", "facing": "dou" } ],
+  "props": [ { "id": "flower", "type": "flower", "holder": "dou", "state": { "wilt": 1 } } ],
+  "beats": [
+    { "id": "show", "shot": "medium:dou", "do": [ { "who": "dou", "act": "gesture", "name": "show", "prop": "flower" }, { "wait": 3 } ] },
+    { "id": "revive", "shot": "medium:dou", "do": [ { "prop_state": "flower", "set": { "wilt": 0.15 }, "dur": 2 }, { "wait": 4 } ] } ] }

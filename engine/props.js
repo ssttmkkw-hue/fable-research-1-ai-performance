@@ -1,5 +1,6 @@
 // 道具库：每种道具是一个在"米"为单位的局部坐标里绘制的纸片。位置/归属由导演层的道具轨决定。
 import { sub, norm, addScaled, TAU, clamp, lerp } from './math.js';
+const mix = (a, b, k) => { const p = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)); const A = p(a), B = p(b); return '#' + A.map((x, i) => Math.round(x + (B[i] - x) * k).toString(16).padStart(2, '0')).join(''); };
 
 const sh = (ctx, on = true) => { if (on) { ctx.shadowColor = 'rgba(8,10,30,0.35)'; ctx.shadowBlur = 5; ctx.shadowOffsetY = 2; } else { ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; } };
 const rr = (ctx, x, y, w, h, r) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); };
@@ -60,11 +61,15 @@ export const PROPS = {
   },
   flower: {
     name: '花', size: 0.3, upright: true, grip: { k: 1.0, rot: 0, follow: 0.5, dy: 0.0, under: true },
+    states: { wilt: '蔫的程度 0..1（0 挺立，1 花头耷拉、花瓣收拢发暗）' },
     draw(ctx, st) {
-      ctx.strokeStyle = '#4d7a4a'; ctx.lineWidth = 0.012; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 0.08); ctx.quadraticCurveTo(0.02, -0.08, 0, -0.2); ctx.stroke();
-      ctx.fillStyle = '#4d7a4a'; ctx.beginPath(); ctx.ellipse(0.035, -0.06, 0.04, 0.016, -0.6, 0, TAU); ctx.fill();
-      sh(ctx); ctx.fillStyle = st.color || '#f0b23e'; for (let i = 0; i < 7; i++) { const a = (i / 7) * TAU; ctx.beginPath(); ctx.ellipse(Math.cos(a) * 0.045, -0.22 + Math.sin(a) * 0.045, 0.035, 0.022, a, 0, TAU); ctx.fill(); } sh(ctx, false);
-      ctx.fillStyle = '#7a4a2a'; ctx.beginPath(); ctx.arc(0, -0.22, 0.026, 0, TAU); ctx.fill();
+      const w = Math.max(0, Math.min(1, st.wilt || 0)); // 蔫：花茎顶端弯成钩，花头朝下耷拉在一侧（看到的是压扁的侧面），花瓣收拢、颜色发暗
+      const ax = 0.035 * w, ay = -0.2 + 0.035 * w, hx = 0.1 * w, hy = -0.22 + 0.125 * w;
+      ctx.strokeStyle = w > 0 ? mix('#4d7a4a', '#6b7446', w) : '#4d7a4a'; ctx.lineWidth = 0.012; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 0.08); ctx.quadraticCurveTo(0.02, -0.08, ax, ay); ctx.quadraticCurveTo(ax + 0.05 * w, ay - 0.045 * w, hx, hy - 0.02 * w); ctx.stroke();
+      ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.ellipse(0.035, -0.06 + 0.025 * w, 0.04, 0.016, -0.6 + 1.1 * w, 0, TAU); ctx.fill();
+      ctx.save(); ctx.translate(hx, hy); ctx.rotate(0.5 * w); ctx.scale(1, 1 - 0.5 * w); const k = 1 - 0.2 * w;
+      sh(ctx); ctx.fillStyle = w > 0 ? mix(st.color || '#f0b23e', '#b98a3c', w) : (st.color || '#f0b23e'); for (let i = 0; i < 7; i++) { const a = (i / 7) * TAU; ctx.beginPath(); ctx.ellipse(Math.cos(a) * 0.045 * k, Math.sin(a) * 0.045 * k + 0.02 * w, 0.035 * k, 0.022 * k, a, 0, TAU); ctx.fill(); } sh(ctx, false);
+      ctx.fillStyle = '#7a4a2a'; ctx.beginPath(); ctx.arc(0, 0, 0.026 * k, 0, TAU); ctx.fill(); ctx.restore();
     },
   },
   gift: {
