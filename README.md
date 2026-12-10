@@ -7,7 +7,7 @@
 
 *《两张票》22–51 秒，关掉声音和字幕：她发现他藏着东西 → 探身去看 → 他转身挡 → 僵持 → 他把票递出来 → 她低头看票。*
 
-> **交付之后的新尝试（角色个性、让 AI 看着画面改剧本、Blender 对照）：** 见 [`docs/findings-2.md`](docs/findings-2.md)。
+> **交付之后的新尝试（角色个性、让 AI 看着画面改剧本、Blender 对照——最后一项只做到一半）：** 见 [`docs/findings-2.md`](docs/findings-2.md)。
 >
 > **第一次了解这个项目？** 先读 [`docs/guide/`](docs/guide/README.md)：三份不需要懂代码的解释文档——用了什么技术、怎么一步步试出来的、接下来可以怎么发展。
 
@@ -85,10 +85,10 @@ npm run serve
 |---|---|---|
 | 1 | 可在浏览器运行的演出 | `index.html` + `main.js`（零依赖）；三维实验版 `index3d.html` |
 | 2 | 一段完整、精致的短剧 | 《两张票》：`shows/two-tickets.json` |
-| 3 | 至少三段泛化短剧 | 《一把伞》《惊喜》《木盒》+ 五段模型生成的演出 |
+| 3 | 至少三段泛化短剧 | 《一把伞》《惊喜》《木盒》+ 五段模型生成的演出 + 两段看片复排版 |
 | 4 | 可复用的演员与导演系统 | `engine/`（演员、渲染）、`director/`（编译器、动词库、镜头）、`sets/`（布景）；说明见 `docs/architecture.md` |
 | 5 | 剧本与表演指令格式 | `docs/script-format.md`、自动生成的资源目录 `docs/catalog.md` |
-| 6 | 技术路线比较报告 | `docs/route-comparison.md`；三条候选路线的样片和笔记在 `research/`；路线 D 在 `render3d/NOTES.md` |
+| 6 | 技术路线比较报告 | `docs/route-comparison.md`；三条候选路线的样片和笔记在 `research/`；路线 D 在 `render3d/NOTES.md`；Blender 对照（未做完）在 `research/route-e-blender/NOTES.md` |
 | 7 | 截图、代表帧、视频 | `docs/media/`：`video/`（成片）、`sheets/`（联系表）、`iterations/`（改前改后）、`routes/`、`route-d/`、`cast/`、`sets/` |
 | 8 | 自动化测试与性能结果 | `npm test`（46 项）；`npm run qa`；`docs/perf.md` |
 | 9 | 已解决与未解决的问题 | `docs/iteration-log.md`（逐轮记录 + 未解决清单）；下文摘要 |
