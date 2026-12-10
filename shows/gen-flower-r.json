@@ -38,7 +38,10 @@
    "type": "flower",
    "holder": "dou",
    "hand": "R",
-   "hidden": "behind"
+   "hidden": "behind",
+   "state": {
+    "wilt": 1
+   }
   }
  ],
  "beats": [
@@ -122,7 +125,15 @@
      "delay": 0.4
     },
     {
+     "shot": "insert:flower",
+     "sync": "with",
+     "delay": 0.2
+    },
+    {
      "wait": 1.8
+    },
+    {
+     "shot": "medium:dou"
     },
     {
      "who": "dou",
@@ -708,7 +719,7 @@
      "delay": 1.0
     },
     {
-     "shot": "close:nainai:push"
+     "shot": "medium:nainai:push"
     },
     {
      "who": "nainai",
@@ -808,6 +819,14 @@
       "proud": 0.4,
       "shy": 0.3
      }
+    },
+    {
+     "prop_state": "flower",
+     "set": {
+      "wilt": 0.5
+     },
+     "dur": 6,
+     "sync": "with"
     },
     {
      "who": "dou",
@@ -969,6 +988,7 @@
   "story": "雨夜的公交站。奶奶带着小孙子豆豆等车。豆豆一直把一只手背在身后，奶奶问他藏了什么，他摇头不说。其实他用攒的零花钱给奶奶买了一朵花，可是路上被雨打蔫了，他觉得拿不出手。奶奶假装不在意，转过身去看车来没来——豆豆趁机偷偷看了看那朵蔫掉的花，更泄气了，想把它扔掉。奶奶其实一直用余光看着，拦住了他，把花接过来，认认真真地捧在手里，说这是她收到过最好看的花。车来了，祖孙俩牵着手上车。",
   "edited": false,
   "note": "开发期由独立的模型实例生成：它只读到脚本格式文档、资源目录和一个示例，并根据检查器的文字反馈修改；看不到画面，也看不到引擎代码。脚本原样收录，未经人工修改。不是浏览器内的实时调用。",
-  "revised": "vision"
+  "revised": "vision",
+  "revisedRounds": 4
  }
 }

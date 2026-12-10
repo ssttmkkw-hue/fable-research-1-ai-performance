@@ -30,7 +30,7 @@ npm run serve
 | 惊喜 | 喜剧 / 误会 | 客厅 | 95.1 s | 人工编写 | [视频](docs/media/video/surprise.mp4) · [联系表](docs/media/sheets/surprise.jpg) |
 | 木盒 | 冲突 / 悬疑 | 深夜书房 | 86.6 s | 人工编写 | [视频](docs/media/video/casket.mp4) · [联系表](docs/media/sheets/casket.jpg) |
 | 最好看的花 | 祖孙 · 温馨 | 雨夜公交站 | 84.9 s | 模型生成（开发期） | [视频](docs/media/video/gen-flower.mp4) · [联系表](docs/media/sheets/gen-flower.jpg) |
-| 最好看的花（看片复排） | 同一个故事，AI 看着画面改了 4 轮 | 雨夜公交站 | FLOWER_R s | 模型生成 + 模型看片修改 | [视频](docs/media/video/gen-flower-r.mp4) · [联系表](docs/media/sheets/gen-flower-r.jpg) |
+| 最好看的花（看片复排） | 同一个故事，AI 看着画面改了 4 轮 | 雨夜公交站 | 102.5 s | 模型生成 + 模型看片修改 | [视频](docs/media/video/gen-flower-r.mp4) · [联系表](docs/media/sheets/gen-flower-r.jpg) |
 | 末班车 | 悬疑 · 反转 | 雨夜公交站 | 111.7 s | 模型生成（开发期） | [视频](docs/media/video/gen-stranger.mp4) · [联系表](docs/media/sheets/gen-stranger.jpg) |
 | 一模一样 | 喜剧 · 误会 | 冬夜小站 | 104.2 s | 模型生成（开发期，大档） | [视频](docs/media/video/gen-suitcase.mp4) · [联系表](docs/media/sheets/gen-suitcase.jpg) |
 | 一模一样 | 同一个故事 | 冬夜小站 | 75.6 s | 模型生成（开发期，中档） | [视频](docs/media/video/gen-suitcase-s.mp4) · [联系表](docs/media/sheets/gen-suitcase-s.jpg) |
