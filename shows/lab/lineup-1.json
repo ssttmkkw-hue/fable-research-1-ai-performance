@@ -1,0 +1,98 @@
+{
+ "title": "",
+ "set": "platform_night",
+ "lead": 0.2,
+ "cast": [
+  {
+   "id": "laozhou",
+   "look": "laozhou",
+   "at": [
+    -2.8,
+    0.3
+   ],
+   "facing": "front"
+  },
+  {
+   "id": "nainai",
+   "look": "nainai",
+   "at": [
+    -1.4,
+    0.3
+   ],
+   "facing": "front"
+  },
+  {
+   "id": "ashu",
+   "look": "ashu",
+   "at": [
+    0,
+    0.3
+   ],
+   "facing": "front"
+  },
+  {
+   "id": "xiaohe",
+   "look": "xiaohe",
+   "at": [
+    1.4,
+    0.3
+   ],
+   "facing": "front"
+  },
+  {
+   "id": "dou",
+   "look": "dou",
+   "at": [
+    2.8,
+    0.3
+   ],
+   "facing": "front"
+  }
+ ],
+ "props": [],
+ "beats": [
+  {
+   "id": "stand",
+   "shot": "wide",
+   "do": [
+    {
+     "wait": 6.0
+    }
+   ]
+  },
+  {
+   "id": "talk",
+   "shot": "wide",
+   "do": [
+    {
+     "who": "ashu",
+     "act": "say",
+     "text": "大家好，今天我们在这里站一会儿，谁也别乱动。"
+    },
+    {
+     "wait": 3.0
+    }
+   ]
+  },
+  {
+   "id": "wave",
+   "shot": "wide",
+   "do": [
+    {
+     "who": "laozhou",
+     "act": "gesture",
+     "name": "wave"
+    },
+    {
+     "who": "dou",
+     "act": "gesture",
+     "name": "wave",
+     "delay": 0.3
+    },
+    {
+     "wait": 5.0
+    }
+   ]
+  }
+ ]
+}

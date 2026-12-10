@@ -9,7 +9,7 @@ const baseLook = {
 
 export const CAST = {
   xiaoman: {
-    name: '小满', desc: '二十岁上下的女孩：米色大衣、红围巾、短发', voice: { gender: 'f', age: 'young', pace: 1.02 },
+    name: '小满', desc: '二十岁上下的女孩：米色大衣、红围巾、短发', persona: 'earnest', voice: { gender: 'f', age: 'young', pace: 1.02 },
     body: makeBody({ scale: 0.96, dims: { shW: 0.135, hipW: 0.08, chestD: 0.1, bellyD: 0.105, waistW: 0.125, hemW: 0.2, hemD: 0.16, hemLen: 0.27 } }),
     look: {
       ...baseLook, ears: false,
@@ -31,7 +31,7 @@ export const CAST = {
     },
   },
   laozhou: {
-    name: '老周', desc: '六十岁上下的父亲：橄榄绿棉衣、鸭舌帽、灰胡子', gaitStyle: 'old', speedK: 0.85, voice: { gender: 'm', age: 'old', pace: 0.92 },
+    name: '老周', desc: '六十岁上下的父亲：橄榄绿棉衣、鸭舌帽、灰胡子', persona: 'steady', gaitStyle: 'old', speedK: 0.85, voice: { gender: 'm', age: 'old', pace: 0.92 },
     body: makeBody({ scale: 1.04, dims: { shW: 0.185, hipW: 0.095, chestD: 0.135, bellyD: 0.155, waistW: 0.185, hemW: 0.2, hemD: 0.165, hemLen: 0.14 } }),
     look: {
       ...baseLook, blush: 0.2, blushCol: '#d9705c',
@@ -52,7 +52,7 @@ export const CAST = {
 
   // ——— 以下角色用到的可选造型字段见本文件末尾的说明 ———
   ashu: {
-    name: '阿树', desc: '二十二岁的腼腆男生：高高瘦瘦、圆框眼镜、乱蓬蓬的短发、藏青连帽外套配卡其裤', voice: { gender: 'm', age: 'young', pace: 0.98 },
+    name: '阿树', desc: '二十二岁的腼腆男生：高高瘦瘦、圆框眼镜、乱蓬蓬的短发、藏青连帽外套配卡其裤', persona: 'shy', voice: { gender: 'm', age: 'young', pace: 0.98 },
     gait: { armSwing: 0.1 },
     body: makeBody({ scale: 1.1, dims: { headR: 0.242, shW: 0.152, hipW: 0.085, chestD: 0.105, bellyD: 0.1, waistW: 0.132, hemW: 0.165, hemD: 0.13, hemLen: 0.1, armK: 0.92, legK: 0.92 } }),
     look: {
@@ -78,7 +78,7 @@ export const CAST = {
     },
   },
   xiaohe: {
-    name: '小禾', desc: '二十二岁的女孩：栗色长发披肩、薄荷绿开衫配粉色长裙，温柔爱笑', voice: { gender: 'f', age: 'young', pace: 1.04 },
+    name: '小禾', desc: '二十二岁的女孩：栗色长发披肩、薄荷绿开衫配粉色长裙，温柔爱笑', persona: 'bright', voice: { gender: 'f', age: 'young', pace: 1.04 },
     body: makeBody({ scale: 0.94, dims: { shW: 0.13, hipW: 0.08, chestD: 0.095, bellyD: 0.1, waistW: 0.12, hemW: 0.15, hemD: 0.125, hemLen: 0.07 } }),
     look: {
       ...baseLook, ears: false, blush: 0.32, iris: '#6b4a2e', mouthCol: '#b0524a',
@@ -104,7 +104,7 @@ export const CAST = {
     },
   },
   daliu: {
-    name: '大刘', desc: '四十岁的胖大叔：圆肚子、发际线靠后、蓝白条纹家居服配拖鞋，乐呵呵的', gaitStyle: 'heavy', speedK: 0.92, voice: { gender: 'm', age: 'adult', pace: 1.0 },
+    name: '大刘', desc: '四十岁的胖大叔：圆肚子、发际线靠后、蓝白条纹家居服配拖鞋，乐呵呵的', persona: 'jolly', gaitStyle: 'heavy', speedK: 0.92, voice: { gender: 'm', age: 'adult', pace: 1.0 },
     body: makeBody({ scale: 1.02, dims: { headR: 0.25, shW: 0.18, hipW: 0.1, chestD: 0.15, bellyD: 0.235, waistW: 0.24, hemW: 0.225, hemD: 0.2, hemLen: 0.07, armK: 1.15, legK: 1.18 } }),
     look: {
       ...baseLook, blush: 0.32, blushCol: '#e27a62',
@@ -126,7 +126,7 @@ export const CAST = {
     },
   },
   amei: {
-    name: '阿梅', desc: '四十岁的利落阿姨：烫卷的短发、细挑的眉、墨绿开衫卷着袖子、系珊瑚红围裙', voice: { gender: 'f', age: 'adult', pace: 1.06 },
+    name: '阿梅', desc: '四十岁的利落阿姨：烫卷的短发、细挑的眉、墨绿开衫卷着袖子、系珊瑚红围裙', persona: 'brisk', voice: { gender: 'f', age: 'adult', pace: 1.06 },
     body: makeBody({ scale: 0.97, dims: { shW: 0.15, hipW: 0.092, chestD: 0.115, bellyD: 0.13, waistW: 0.152, hemW: 0.2, hemD: 0.16, hemLen: 0.2 } }),
     look: {
       ...baseLook, blush: 0.26, mouthCol: '#a83e44', earring: '#e2b64f',
@@ -148,7 +148,7 @@ export const CAST = {
     },
   },
   alan: {
-    name: '阿岚', desc: '三十岁的干练姐姐：黑发束成一束搭在左肩前、深青灰长风衣系腰带、浅色高领，冷静利落', voice: { gender: 'f', age: 'adult', pace: 1.04 },
+    name: '阿岚', desc: '三十岁的干练姐姐：黑发束成一束搭在左肩前、深青灰长风衣系腰带、浅色高领，冷静利落', persona: 'cool', voice: { gender: 'f', age: 'adult', pace: 1.04 },
     gait: { armSwing: 0.15 },
     body: makeBody({ scale: 1.0, dims: { shW: 0.14, hipW: 0.082, chestD: 0.1, bellyD: 0.1, waistW: 0.122, hemW: 0.2, hemD: 0.155, hemLen: 0.33, armK: 0.95, legK: 0.92 } }),
     look: {
@@ -172,7 +172,7 @@ export const CAST = {
     },
   },
   xiaobei: {
-    name: '小北', desc: '二十七岁的弟弟：头发乱、有胡茬、牛仔外套敞着怀、里面铁锈红T恤，吊儿郎当', voice: { gender: 'm', age: 'young', pace: 1.0 },
+    name: '小北', desc: '二十七岁的弟弟：头发乱、有胡茬、牛仔外套敞着怀、里面铁锈红T恤，吊儿郎当', persona: 'slouch', voice: { gender: 'm', age: 'young', pace: 1.0 },
     gait: { bob: 0.022, sway: 0.018, armSwing: 0.1, leanK: 1.4 },
     body: makeBody({ scale: 1.04, dims: { shW: 0.175, hipW: 0.088, chestD: 0.125, bellyD: 0.12, waistW: 0.155, hemW: 0.175, hemD: 0.14, hemLen: 0.05 } }),
     look: {
@@ -197,7 +197,7 @@ export const CAST = {
     },
   },
   nainai: {
-    name: '奶奶', desc: '七十多岁的小个子奶奶：银白发髻、枣红棉袄、肩上披着灰紫色披肩，慈祥', gaitStyle: 'old', speedK: 0.78, voice: { gender: 'f', age: 'old', pace: 0.9 },
+    name: '奶奶', desc: '七十多岁的小个子奶奶：银白发髻、枣红棉袄、肩上披着灰紫色披肩，慈祥', persona: 'gentle', gaitStyle: 'old', speedK: 0.78, voice: { gender: 'f', age: 'old', pace: 0.9 },
     body: makeBody({ scale: 0.86, dims: { headR: 0.212, shW: 0.136, hipW: 0.08, chestD: 0.112, bellyD: 0.128, waistW: 0.148, hemW: 0.175, hemD: 0.145, hemLen: 0.16 } }),
     look: {
       ...baseLook, blush: 0.3, blushCol: '#e08a78', lineCol: '#6a4a40',
@@ -219,7 +219,7 @@ export const CAST = {
     },
   },
   dou: {
-    name: '豆豆', desc: '八岁的小男孩：锅盖头、大眼睛、明黄色连帽外套、蓝短裤、红靴子，蹦蹦跳跳', gaitStyle: 'light', speedK: 1.0, voice: { gender: 'm', age: 'child', pace: 1.06 },
+    name: '豆豆', desc: '八岁的小男孩：锅盖头、大眼睛、明黄色连帽外套、蓝短裤、红靴子，蹦蹦跳跳', persona: 'child', gaitStyle: 'light', speedK: 1.0, voice: { gender: 'm', age: 'child', pace: 1.06 },
     body: makeBody({ scale: 0.7, dims: { headR: 0.195, shW: 0.105, hipW: 0.06, chestD: 0.088, bellyD: 0.098, waistW: 0.108, hemW: 0.135, hemD: 0.11, hemLen: 0.07, hand: 0.042, neck: 0.02, armK: 1.12, legK: 1.12, footL: 0.115 } }),
     look: {
       ...baseLook, blush: 0.42, freckles: '#c98a6a',
@@ -251,6 +251,7 @@ export function neutralFace() {
  条目级：
    voice: { gender:'f'|'m', age:'child'|'young'|'adult'|'old', pace }   配音选角与语速
    gaitStyle / speedK / gait: {...}                                      步态（gaitStyle 会同时替换 normal 和 slow）
+   persona: '原型名' | { base, ...覆盖 }                                  个性：体态、习惯手位、闲时小动作、听人说话的反应（见 engine/persona.js）
  body（makeBody 的 dims）：
    armK / legK            只改四肢粗细的倍数（不影响躯干、手、头）
  look · 衣服：

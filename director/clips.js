@@ -332,7 +332,7 @@ export const CLIPS = {
     const pace = { slow: 0.82, hesitant: 0.85, soft: 0.92, whisper: 0.9, normal: 1, quick: 1.2, fast: 1.25, loud: 1.0, shout: 1.0, cold: 0.95, shaky: 0.88 }[tone] ?? 1;
     if (p.emo) CLIPS.feel.fn(C, a, st, t - 0.15, { emo: p.emo, level: p.level, speed: 'normal' });
     if (tone === 'hesitant') t += 0.35;
-    const plan = speechPlan(text, pace * (a.def.voice?.pace ?? 1)); const amp = { whisper: 0.5, soft: 0.75, loud: 1.25, shout: 1.5, cold: 0.8 }[tone] ?? 1;
+    const plan = speechPlan(text, pace * (a.def.voice?.pace ?? 1)); const amp = { whisper: 0.5, soft: 0.75, loud: 1.25, shout: 1.5, cold: 0.8 }[tone] ?? 1; const acc = amp * (a.per?.talk ?? 1); // 身体重音：语气 × 个性
     // 说话前的一口气
     a.pulse('shrugL', t - 0.22, t - 0.04, t + 0.4, 0.3, 0); a.pulse('shrugR', t - 0.22, t - 0.04, t + 0.4, 0.3, 0);
     // 口型：每个音节一个开合
@@ -340,9 +340,9 @@ export const CLIPS = {
     for (const s of plan.syl) { const v = VISEME[s.ch.codePointAt(0) % VISEME.length]; const x = t + s.t; a.tr.mouth.to(x, x + s.d * 0.42, { open: v.open * amp, mouthW: v.mouthW, pucker: v.pucker }, 'out'); a.tr.mouth.to(x + s.d * 0.5, x + s.d * 0.98, { open: v.open * amp * 0.25, mouthW: v.mouthW * 0.5, pucker: v.pucker * 0.5 }, 'inOut'); }
     for (const ph of plan.phrases) { a.tr.mouth.to(t + ph.t1, t + ph.t1 + 0.12, Z, 'out');
       // 每个短句开头：头轻轻一点、眉一抬（说话的重音）
-      a.pulse('headPitch', t + ph.t0, t + ph.t0 + 0.14, t + ph.t0 + 0.5, 0.05 * amp, 0); a.fxPulse(t + ph.t0, { brow: 0.22 * amp }, 0.12, 0.2, 0.3);
+      a.pulse('headPitch', t + ph.t0, t + ph.t0 + 0.14, t + ph.t0 + 0.5, 0.05 * acc, 0); a.fxPulse(t + ph.t0, { brow: 0.22 * acc }, 0.12, 0.2, 0.3);
       if (ph.end === '？' || ph.end === '?') { a.pulse('headRoll', t + ph.t1 - 0.25, t + ph.t1 + 0.05, t + ph.t1 + 0.8, 0.07, 0); a.fxPulse(t + ph.t1 - 0.2, { brow: 0.5 }, 0.15, 0.35, 0.4); }
-      if (ph.end === '！' || ph.end === '!') a.pulse('lean', t + ph.t0, t + ph.t0 + 0.2, t + ph.t1 + 0.4, 0.05 * amp, 0);
+      if (ph.end === '！' || ph.end === '!') a.pulse('lean', t + ph.t0, t + ph.t0 + 0.2, t + ph.t1 + 0.4, 0.05 * acc, 0);
       if (C.cold) a.puff(t + ph.t0 + 0.1, 0.8 * amp);
     }
     if (tone === 'shaky') G.tremble(C, a, st, t, { hold: plan.dur }, 0.6);

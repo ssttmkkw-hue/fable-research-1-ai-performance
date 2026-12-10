@@ -3,6 +3,7 @@
 // 以及脚本没有写出来的表演（听的人看向说话的人、停顿时的重心变化）。
 import { Actor, HAND, emoMix, emoName } from '../engine/actor.js';
 import { Track } from '../engine/tracks.js';
+import { resolvePersona, PERSONAS } from '../engine/persona.js';
 import { DEG, clamp, lerp, wrapPi, hash, strSeed } from '../engine/math.js';
 import { PROPS, gripPoint } from '../engine/props.js';
 import { CLIPS, normalizeAction, openYaw, yawTo, doWalk, setRest, GESTURES } from './clips.js';
@@ -36,7 +37,7 @@ export function checkScript(S, env) {
   if (!S || typeof S !== 'object') return { errors: ['脚本不是一个对象'], warnings: [] };
   if (!sets[S.set]) E.push(`set "${S.set}" 不存在，可用：${Object.keys(sets).join(', ')}`);
   if (!Array.isArray(S.cast) || !S.cast.length) E.push('cast 必须是非空数组');
-  const ids = new Set(); for (const c of S.cast || []) { if (!c.id) E.push('cast 里有成员缺少 id'); if (ids.has(c.id)) E.push(`cast id 重复：${c.id}`); ids.add(c.id); if (!cast[c.look]) E.push(`cast "${c.id}" 的 look "${c.look}" 不存在，可用：${Object.keys(cast).join(', ')}`); }
+  const ids = new Set(); for (const c of S.cast || []) { if (!c.id) E.push('cast 里有成员缺少 id'); if (ids.has(c.id)) E.push(`cast id 重复：${c.id}`); ids.add(c.id); if (!cast[c.look]) E.push(`cast "${c.id}" 的 look "${c.look}" 不存在，可用：${Object.keys(cast).join(', ')}`); const pn = typeof c.persona === 'string' ? c.persona : c.persona && c.persona.base; if (pn != null && !PERSONAS[pn]) E.push(`cast "${c.id}" 的 persona "${pn}" 不存在，可用：${Object.keys(PERSONAS).join(', ')}`); }
   const pids = new Set(); for (const p of S.props || []) { if (!p.id) E.push('props 里有道具缺少 id'); pids.add(p.id); if (!PROPS[p.type]) E.push(`道具 "${p.id}" 的 type "${p.type}" 不存在，可用：${Object.keys(PROPS).join(', ')}`); if (p.holder && !ids.has(p.holder)) E.push(`道具 "${p.id}" 的 holder "${p.holder}" 不在 cast 里`); if (ids.has(p.id)) E.push(`道具 id "${p.id}" 与演员 id 重名`); }
   if (!Array.isArray(S.beats) || !S.beats.length) E.push('beats 必须是非空数组');
   (S.beats || []).forEach((b, bi) => {
@@ -158,7 +159,8 @@ export function compile(S, env) {
     let seat = null; if (c.sit) { for (const k in set.seats || {}) { const s = set.seats[k]; const spot = s.spots[c.at] || (k === c.at ? Object.values(s.spots)[0] : null); if (spot) { p0 = spot; seat = { h: s.h * def.body.scale / 0.96, depth: s.depth, face: s.face || 0 }; } } if (!seat) C.warn(`${c.id} 起始为坐，但 "${c.at}" 不是可坐的位置`); }
     const off = /^off/.test(String(c.at));
     let face = c.facing != null ? null : (seat ? seat.face : (p0[0] < -3.6 ? 90 * DEG : p0[0] > 3.6 ? -90 * DEG : 0));
-    const a = new Actor(c.id, def, { x: p0[0], z: p0[1], face: 0, sit: seat ? 1 : 0, seat });
+    const per = resolvePersona(env.persona === false ? null : (c.persona ?? def.persona)); // 个性：剧本 cast 条目可以覆盖造型自带的
+    const a = new Actor(c.id, def, { x: p0[0], z: p0[1], face: 0, sit: seat ? 1 : 0, seat, per });
     C.actors[c.id] = a; C.st[c.id] = { sit: !!seat, hold: { L: null, R: null }, rest: { L: 'hang', R: 'hang' }, shapeRest: { L: 'relaxed', R: 'relaxed' }, busy: {}, attn: null, attnFn: undefined, avoid: null, emo: {}, off: false, name: c.name || def.name || c.id };
     C.looks[c.id] = []; C.acts[c.id] = []; C.emoLog[c.id] = [];
     a._face0 = face; a._facing = c.facing; a.displayName = c.name || def.name || c.id;
@@ -237,6 +239,7 @@ export function compile(S, env) {
   // —— 没写出来的表演：听、看、停顿里的呼吸 ——
   listenPass(C, dur);
   idlePass(C, dur);
+  restPass(C, dur);
 
   // —— 镜头 ——
   const cam = planCamera(C, beats, dur);
@@ -254,20 +257,22 @@ function listenPass(C, dur) {
   for (const s of C.says) {
     const sp = C.actors[s.who]; const ids = s.to && C.actors[s.to] ? [s.to] : Object.keys(C.actors).filter((k) => k !== s.who);
     for (const id of ids) {
-      const a = C.actors[id]; if (a.tr.on.at(s.t0) < 0.5) continue; const px = a.path.at(s.t0).x; if (Math.abs(px) > 5.5) continue;
+      const a = C.actors[id]; if (a.tr.on.at(s.t0) < 0.5) continue; const px = a.path.at(s.t0).x; if (Math.abs(px) > 5.5) continue; const L = a.per.listen;
       const busy = C.lookedRecently(id, s.t0 - 0.4, s.t0 + 0.9);
       if (!busy) {
         // 说话人在听者背后（超过约 100°）：不会自动把头拧过去——只是微微侧一下头"竖起耳朵"。真要回头，得剧本里写 look/turn。
         const me = a.path.at(s.t0), so = sp.path.at(s.t0); const rel = Math.abs(wrapPi(Math.atan2(so.x - me.x, so.z - me.z) - a.tr.face.at(s.t0)));
         if (rel > 100 * DEG && !C.st[id].sit) { const sd = Math.sign(wrapPi(Math.atan2(so.x - me.x, so.z - me.z) - a.tr.face.at(s.t0))) || 1; const b = a.tr.headYaw.last().v || 0; a.pulse('headYaw', s.t0 + 0.25, s.t0 + 0.6, s.t1 + 1.4, b + 0.2 * sd, b); a.blinks.push(s.t0 + 0.3); }
-        else { a.gazeAt(s.t0 + 0.2 + 0.1 * hash(s.t0 * 3.1), (t) => sp.approxHead(t), { headW: 0.7, headDur: 0.5 }); C.looks[id].push({ t0: s.t0, t1: s.t1, auto: true }); }
+        else { const tg = s.t0 + L.delay + 0.1 * hash(s.t0 * 3.1); a.gazeAt(tg, (t) => sp.approxHead(t), { headW: L.headW, headDur: L.headDur }); C.looks[id].push({ t0: s.t0, t1: s.t1, auto: true });
+          // 腼腆的人：看一眼就垂下目光，过一会儿再看回来（只动眼睛）
+          if (L.breakGaze > 0 && s.t1 - tg > 1.7 && hash(s.t0 * 5.3 + strSeed(id) * 7) < L.breakGaze) { const down = (t) => { const c = a.approxChest(t), f = a.tr.face.at(t); return [c[0] + Math.sin(f) * 0.7, c[1] - 0.55, c[2] + Math.cos(f) * 0.7]; }; a.glance(tg + 0.8 + 0.4 * hash(s.t0 * 2.9), down, (t) => sp.approxHead(t), 0.6); } }
       }
       const avoiding = C.looks[id].some((iv) => iv.avoid && iv.t0 <= s.t0 && iv.t1 >= s.t0);
       // 句读处的小反应：按听者当时的情绪选
       const emo = emoAt(C, id, s.t0); const pos = (emo.happy || 0) + (emo.warm || 0) + (emo.moved || 0) + (emo.curious || 0) + (emo.calm || 0) + (emo.relief || 0), neg = (emo.suspicious || 0) + (emo.angry || 0) + (emo.stern || 0) + (emo.hurt || 0);
       s.plan.phrases.slice(0, 3).forEach((ph, i) => { const t = s.t0 + ph.t1 + 0.08; const h = hash(s.t0 * 7.3 + i * 1.9 + strSeed(id) * 10);
         if (avoiding) { if (h > 0.5) a.blinks.push(t); return; }
-        if (pos > neg && h > 0.35) a.pulse('headPitch', t, t + 0.16, t + 0.5, 0.07, 0);
+        if (pos > neg && h > 0.35 - L.nodP) a.pulse('headPitch', t, t + 0.16 * Math.sqrt(L.nod), t + 0.5 * Math.sqrt(L.nod), 0.07 * L.nod, 0);
         else if (neg > 0.3 && h > 0.4) a.pulse('headRoll', t, t + 0.25, t + 1.0, 0.05 * (h > 0.7 ? 1 : -1), 0);
         else a.blinks.push(t + 0.05);
       });
@@ -278,13 +283,45 @@ function emoAt(C, id, t) { let e = {}; for (const k of C.emoLog[id]) if (k.t <= 
 // 长时间没有动作：换一下重心、眨眼、偶尔动一下眼睛 —— "活着的保持"
 function idlePass(C, dur) {
   for (const id in C.actors) {
-    const a = C.actors[id]; const iv = C.acts[id].slice().sort((p, q) => p.t0 - q.t0); let t = 0; const gaps = [];
+    const a = C.actors[id]; const I = a.per.idle; const iv = C.acts[id].slice().sort((p, q) => p.t0 - q.t0); let t = 0; const gaps = [];
     for (const k of iv) { if (k.t0 - t > 2.6) gaps.push([t + 0.6, k.t0 - 0.5]); t = Math.max(t, k.t1); }
     if (dur - t > 2.6) gaps.push([t + 0.6, dur - 0.3]);
-    let n = 0; for (const [g0, g1] of gaps) { let x = g0 + 1.0 + hash(g0 * 1.7 + strSeed(id)) * 1.2; while (x < g1 - 1.0) { const h = hash(x * 2.3 + n); const s = h > 0.5 ? 1 : -1;
-      if (a.tr.sit.at(x) < 0.5) { a.pulse('hipSide', x, x + 0.7, x + 3.2 + h, 0.018 * s, 0, 'inOut', 'inOut'); a.pulse('side', x + 0.1, x + 0.8, x + 3.2 + h, -0.012 * s, 0, 'inOut', 'inOut'); }
-      else a.pulse('bend', x, x + 0.8, x + 2.6, 0.02, 0, 'inOut', 'inOut');
+    let n = 0; for (const [g0, g1] of gaps) { let x = g0 + 1.0 + hash(g0 * 1.7 + strSeed(id)) * 1.2; while (x < g1 - 1.0) { const h = hash(x * 2.3 + n); const s = h > 0.5 ? 1 : -1; const A = I.amp;
+      // 蹲着/躲着、或者正难过、害怕的时候，不做习惯性的小动作（只留最轻的重心变化）
+      const e = emoAt(C, id, x); const low = (e.sad || 0) + (e.afraid || 0) + (e.shocked || 0) + (e.hurt || 0) + (e.guilty || 0) > 0.5 || a.tr.crouchDy.at(x) < -0.05; const kind = low ? 'shift' : I.kind;
+      if (a.tr.sit.at(x) < 0.5) {
+        if (kind === 'sway') { a.pulse('side', x, x + 1.2, x + 3.4 + h, 0.024 * s * A, 0, 'inOut', 'inOut'); a.pulse('hipSide', x, x + 1.2, x + 3.4 + h, -0.01 * s * A, 0, 'inOut', 'inOut'); }
+        else { a.pulse('hipSide', x, x + 0.7, x + 3.2 + h, 0.018 * s * A, 0, 'inOut', 'inOut'); a.pulse('side', x + 0.1, x + 0.8, x + 3.2 + h, -0.012 * s * A, 0, 'inOut', 'inOut'); }
+        if (kind === 'bounce' && h > 0.3) { for (const dx of [0.2, 0.62]) a.pulse('y', x + dx, x + dx + 0.13, x + dx + 0.3, 0.03 * A, 0, 'out', 'in'); a.pulse('headYaw', x + 1.1, x + 1.35, x + 2.2 + h, 0.3 * s, 0, 'out', 'inOut'); }
+      } else a.pulse('bend', x, x + 0.8, x + 2.6, 0.02 * A, 0, 'inOut', 'inOut');
+      if (kind === 'look') { a.pulse('headYaw', x + 0.3, x + 0.7, x + 2.0 + h, 0.4 * s, 0, 'inOut', 'inOut'); a.blinks.push(x + 0.35); }
+      if (kind === 'fidget') { for (const sd of ['L', 'R']) a.pulse('shrug' + sd, x + 0.2, x + 0.6, x + 1.9, 0.45, 0, 'inOut', 'inOut'); a.pulse('headPitch', x + 0.3, x + 0.7, x + 2.1, 0.09, 0, 'inOut', 'inOut'); a.blinks.push(x + 0.4, x + 0.9); }
       if (h > 0.6) a.blinks.push(x + 0.4);
-      x += 3.4 + h * 2; n++; } }
+      x += (3.4 + h * 2) * I.every; n++; } }
+  }
+}
+
+// 习惯手位：站着、手里没东西、剧本也没安排这只手的时候，手回到这个人习惯放的地方（背着、揣兜、叉腰……）。
+// 做法：找出手轨"停在垂手位"的长空档，把带它回垂手位的那个键改成去习惯手位；空档因为走路/坐下/拿东西而结束时提前回到垂手。
+function restPass(C, dur) {
+  const STEP = 0.1, MIN = 3.0; const near = (v) => Array.isArray(v) && Math.hypot(v[0] - HAND.hang.loc[0], v[1] - HAND.hang.loc[1], v[2] - HAND.hang.loc[2]) < 1e-3;
+  const plan = [];
+  for (const id in C.actors) { const a = C.actors[id], R = a.per.rest;
+    const holding = (side, t) => Object.values(C.props).some((p) => { const o = p.ownerAt(t); return o.kind === 'hand' && o.actor === id && o.side === side; });
+    const free = (side, t) => near(a.tr['hand' + side].at(t, (v) => (typeof v === 'function' || !v.loc ? [9, 9, 9] : v.loc))) && !holding(side, t);
+    const body = (t) => { const pa = a.path.at(t); return a.tr.sit.at(t) < 0.01 && a.tr.on.at(t) > 0.5 && a.tr.crouchDy.at(t) > -0.03 && (R.walk || !pa.moving) && !(pa.seg && pa.seg.gait === 'run'); };
+    for (const side of ['L', 'R']) { const goal = HAND[R[side]]; if (!goal || goal === HAND.hang) continue; const tr = a.tr['hand' + side];
+      const ok = (t) => body(t) && free(side, t) && (!R.both || free(side === 'L' ? 'R' : 'L', t));
+      let r0 = null; for (let t = 0; t <= dur + STEP; t += STEP) { const k = t <= dur && ok(t); if (k && r0 == null) r0 = t; if (!k && r0 != null) { if (t - STEP - r0 >= MIN) plan.push({ a, side, tr, goal, r0, r1: t - STEP }); r0 = null; } }
+    } }
+  for (const { a, side, tr, goal, r0, r1 } of plan) {
+    // 带它回垂手位的那个键（刚好在空档开头结束）：直接改去习惯手位；找不到（比如刚站起来、刚停步）就补一个键
+    const arrive = tr.keys.filter((k) => k.v === HAND.hang && k.t1 <= r0 + 0.15 && k.t1 >= r0 - 0.25).pop();
+    const next = tr.keys.find((k) => k.t0 >= r1 - 0.05 && k.t0 <= r1 + 0.35 && k.v !== HAND.hang); // 空档是被下一个手部动作结束的：从习惯手位直接出手
+    if (r0 < 0.05) tr.keys[0].v = goal; else if (arrive && arrive.t0 > -1e8) arrive.v = goal; else tr.to(r0 + 0.1, r0 + 0.85, goal, 'inOut');
+    if (!next && r1 < dur - 0.2) tr.to(r1 - 0.45, r1 + 0.1, HAND.hang, 'inOut');
+    // 下一个动作很急（惊、挡、指）：从背后/兜里直接出手会快得不像话 → 提前把手放回身侧
+    if (next) { let peak = 0, prev = null; for (let t = next.t0 - 1 / 30; t <= next.t1 + 0.1; t += 1 / 30) { const w = a.handSolo(side, t); if (prev) peak = Math.max(peak, Math.hypot(w[0] - prev[0], w[1] - prev[1], w[2] - prev[2]) * 30); prev = w; }
+      if (peak > 6) tr.to(next.t0 - 0.45, next.t0 - 0.02, HAND.hang, 'inOut'); }
   }
 }

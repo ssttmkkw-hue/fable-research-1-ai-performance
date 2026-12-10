@@ -23,7 +23,7 @@ for (const g in groups) { const og = document.createElement('optgroup'); og.labe
 
 async function load(id) {
   const script = await (await fetch(`./shows/${id}.json`)).json();
-  const r = compile(script, { sets: SETS, cast: CAST });
+  const r = compile(script, { sets: SETS, cast: CAST, persona: q.get('persona') === '0' ? false : undefined }); // ?persona=0 关掉个性层（对照用）
   if (!r.ok) { $('log').textContent = '脚本错误：\n' + r.log.errors.join('\n'); show = null; return; }
   show = r; window.show = show; $('seek').max = show.dur; $('log').textContent = '';
   meta = list.find((s) => s.id === id) || { id, title: script.title };

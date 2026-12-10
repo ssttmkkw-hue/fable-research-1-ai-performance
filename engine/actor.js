@@ -1,6 +1,7 @@
 // 演员：一组连续的状态轨 → 任意时刻的姿态。没有跨帧状态，pose(t) 是纯函数。
 import { Track, PathTrack } from './tracks.js';
 import { basePose, solve, worldToHandLocal } from './puppet.js';
+import { resolvePersona } from './persona.js';
 import { clamp, lerp, smooth, fbm1, noise1, hash, strSeed, wrapPi, sub, add, mul, norm, dot, DEG, TAU, ease } from './math.js';
 
 // 手位预设：相对肩膀 [前, 上, 外] + 肘倾向
@@ -27,6 +28,10 @@ export const HAND = {
   brow: { loc: [0.17, 0.26, -0.1], pole: [-0.1, -0.5, 0.9] },
   nape: { loc: [-0.06, 0.2, -0.06], pole: [-0.4, 0.1, 1] },
   belly: { loc: [0.16, -0.24, -0.11], pole: [-0.4, -0.3, 0.9] },
+  clasp: { loc: [0.13, -0.35, -0.11], pole: [-0.5, -0.2, 0.9] },
+  foldL: { loc: [0.17, -0.19, -0.2], pole: [-0.2, -0.7, 0.7] }, // 抱臂时压在下面的那只手
+  elbow: { loc: [0.1, -0.27, -0.21], pole: [-0.4, -0.4, 0.8] },  // 一只手横过身前握住另一条胳膊
+  back: { loc: [-0.11, -0.34, -0.1], pole: [-0.9, 0.1, 0.8] }, // 背着手（贴着后腰；behind 是把东西藏在身后，伸得更远）
   heart: { loc: [0.15, -0.07, -0.19], pole: [-0.2, -0.6, 0.8] },
   up: { loc: [0.1, 0.42, 0.1], pole: [-0.3, -0.3, 0.9] },
   out: { loc: [0.1, -0.12, 0.3], pole: [-0.5, -0.5, 0.5] },
@@ -117,6 +122,7 @@ export class Actor {
     this.blinks = []; this.puffs = []; // 眨眼时刻；呼气/说话的哈气时刻 [{t,k}]
     this.shapes = { L: [], R: [] };    // 手型的阶跃轨 [{t, v}]
     this._cacheOn = false; this._cache = new Map();
+    this.per = start.per || resolvePersona(null); // 个性参数（engine/persona.js）；默认是中性值
     this.gait = { stride: 0.62 * this.body.scale, lift: 0.07, bob: 0.018, sway: 0.012, armSwing: 0.13, leanK: 1, ...(def.gait || {}) };
   }
 
@@ -132,7 +138,7 @@ export class Actor {
 
   // 不含手臂世界目标与注视的"身体"姿态
   _bodyPose(t) {
-    const tr = this.tr, b = this.body, g = this.gait; const P = basePose();
+    const tr = this.tr, b = this.body, g = this.gait, per = this.per; const P = basePose(); const stance = b.stance * per.stance;
     const pa = this.path.at(t);
     P.x = pa.x; P.z = pa.z; P.face = tr.face.at(t);
     const emo = { ...tr.emo.at(t) }; const fx = tr.fx.at(t);
@@ -145,23 +151,25 @@ export class Actor {
     P.shrugL = clamp(tr.shrugL.at(t) + (emo.shrug || 0), -1, 1.15); P.shrugR = clamp(tr.shrugR.at(t) + (emo.shrug || 0), -1, 1.15);
     P.chestUp = (emo.chestUp || 0);
     // 呼吸与极轻的重心漂移（"活着的保持"）
-    const br = Math.sin((t / 3.7 + this.seed) * TAU);
+    const br = Math.sin((t / 3.7 + this.seed) * TAU) * per.breath, fg = per.fidget;
     P.chestUp += 0.004 * br * en; P.shrugL += 0.05 * br * en; P.shrugR += 0.05 * br * en;
-    P.side += 0.01 * fbm1(t * 0.23, this.seed) * en; P.hipSide += 0.006 * fbm1(t * 0.19, this.seed + 5) * en;
-    P.lean += 0.008 * fbm1(t * 0.21, this.seed + 9) * en;
+    P.side += 0.01 * fbm1(t * 0.23, this.seed) * en * fg; P.hipSide += 0.006 * fbm1(t * 0.19, this.seed + 5) * en * fg;
+    P.lean += 0.008 * fbm1(t * 0.21, this.seed + 9) * en * fg;
 
     // —— 行走 ——
     const sit = tr.sit.at(t);
+    // 个性体态：站姿上的常量偏移（坐下时前倾类减半、屈膝与送胯取消）
+    { const k = 1 - 0.5 * sit, ks = 1 - sit; P.bend += per.bend * k; P.lean += per.lean * k; P.shrugL = clamp(P.shrugL + per.shrug, -1, 1.15); P.shrugR = clamp(P.shrugR + per.shrug, -1, 1.15); P.chestUp += per.chestUp; P.hipDy -= per.knee * ks; P.hipFwd += per.hipFwd * ks; }
     const seg = pa.seg; const gm = seg ? { ...g, ...(GAITS[seg.gait] || {}) } : g;
     const Lc = g.stride * 2 * (gm.strideK ?? 1); // 一个完整步态周期的路程
     const fr = { f: [Math.sin(P.face), 0, Math.cos(P.face)], r: [-Math.cos(P.face), 0, Math.sin(P.face)] };
     const walking = pa.moving ? clamp(pa.speed / 0.45) : 0;
     const D = seg ? pa.dist - seg.c0 : 0, Dseg = seg ? seg.cd : 0; // 相位按整条折线（chain）算，拐弯不重起
     const footAt = (phi, sign) => {
-      if (!seg) return { p: [pa.x + fr.r[0] * sign * b.stance, 0, pa.z + fr.r[2] * sign * b.stance], heel: 0 };
+      if (!seg) return { p: [pa.x + fr.r[0] * sign * stance, 0, pa.z + fr.r[2] * sign * stance], heel: 0 };
       // "站定"的脚位钉在这趟路的起点 / 终点（世界坐标），而不是跟着身体滑：起步时脚留在原地，收步时脚先到位
       const A0 = this.path.pointAt(seg.c0), A1 = this.path.pointAt(seg.c0 + Dseg), aw = smooth(clamp((D / (Dseg || 1) - 0.35) / 0.3));
-      const sx = lerp(A0.x, A1.x, aw) + fr.r[0] * sign * b.stance, sz = lerp(A0.z, A1.z, aw) + fr.r[2] * sign * b.stance;
+      const sx = lerp(A0.x, A1.x, aw) + fr.r[0] * sign * stance, sz = lerp(A0.z, A1.z, aw) + fr.r[2] * sign * stance;
       const c = D / Lc + phi; const n = Math.floor(c), u = c - n;
       const plant = (k) => clamp((k - phi + 0.7) * Lc, 0, Dseg);
       const swingEnd = gm.run ? 0.55 : 0.4;
@@ -174,7 +182,7 @@ export class Actor {
       // 面朝行进方向走：左右脚固定在路线两侧（急拐弯身体转过 90° 也不换边）。保持朝向的小步（侧移、后退、边走边转身）：脚跟着身体的左右，不看路线
       if (!q.kf) { rx = lerp(fr.r[0], nx, walking); rz = lerp(fr.r[2], nz, walking); const l = Math.hypot(rx, rz) || 1; rx /= l; rz /= l; }
       // 起步/收步：速度低时双脚收回到"站定"位置（身体正下方），带一点点抬脚
-      const gx = q.x + rx * sign * b.stance, gz = q.z + rz * sign * b.stance;
+      const gx = q.x + rx * sign * stance, gz = q.z + rz * sign * stance;
       const kd = gm.run ? clamp(Math.min(D, Dseg - D) / (0.22 * Lc)) : 1; // 跑：起步太猛，光看速度会让脚一帧之内跳到步态位置，再按已跑出的路程限一道
       const k = smooth(Math.min(walking, kd)); const off = Math.hypot(gx - sx, gz - sz);
       const settleLift = Math.sin(Math.PI * k) * Math.min(0.035, off * 0.25);
@@ -268,15 +276,16 @@ export class Actor {
     yawE = clamp(yawE, -2.2, 2.2) * behindK(yawE); yawH = clamp(yawH, -2.2, 2.2) * behindK(yawH);
     const hw = tr.headW.at(t);
     let headYaw = clamp(yawH * hw, -1.25, 1.25) + tr.headYaw.at(t);
-    let headPitch = clamp(-pitH * hw * 0.7, -0.4, 0.4) + tr.headPitch.at(t) + (emo.headPitch || 0);
+    const per = this.per;
+    let headPitch = clamp(-pitH * hw * 0.7, -0.4, 0.4) + tr.headPitch.at(t) + (emo.headPitch || 0) + per.headPitch;
     headPitch = clamp(headPitch, -0.45, this.def.look && this.def.look.cap ? 0.3 : 0.4); // 低头有上限：再低就只剩头顶（戴帽子的更早被帽檐挡住）
     // 借位：头的世界朝向尽量不背离观众超过 maxCam（剩余角度交给眼睛）
     { const maxCam = this.maxHeadCam ?? 54 * DEG; const base = P.face + P.twist; const wy = wrapPi(base + headYaw);
       const want = clamp(wy, -maxCam, maxCam); const ny = wrapPi(want - base);
       if (Math.abs(ny) <= 1.35) headYaw = ny; }
     // 头的细微漂移
-    headYaw += 0.02 * fbm1(t * 0.3, this.seed + 20); headPitch += 0.012 * fbm1(t * 0.27, this.seed + 30);
-    P.headYaw = headYaw; P.headPitch = headPitch; P.headRoll = tr.headRoll.at(t) + (emo.headRoll || 0);
+    headYaw += 0.02 * fbm1(t * 0.3, this.seed + 20) * per.fidget; headPitch += 0.012 * fbm1(t * 0.27, this.seed + 30) * per.fidget;
+    P.headYaw = headYaw; P.headPitch = headPitch; P.headRoll = tr.headRoll.at(t) + (emo.headRoll || 0) + per.headRoll;
     // 眼睛补足剩余角度
     const gx = clamp((yawE - headYaw) / (36 * DEG), -1, 1), gy = clamp((-pitE - (headPitch - (emo.headPitch || 0) * 0.3)) / (28 * DEG), -1, 1);
     sk = solve(b, P);
@@ -286,7 +295,7 @@ export class Actor {
     for (const k of FACE_KEYS) face[k] = emo[k] || 0;
     face.lid = 0.1 + face.lid; face.smile += 0.04;
     // 眨眼：规律眨眼 + 剧本指定的眨眼
-    let bl = 0; const period = 3.4;
+    let bl = 0; const period = per.blink;
     const n = Math.floor(t / period + this.seed);
     for (const k of [n - 1, n]) { const tb = (k - this.seed + 0.25 + 0.6 * hash(k * 7.7 + this.seed)) * period; bl = Math.max(bl, blinkPulse(t - tb)); }
     for (const tb of this.blinks) bl = Math.max(bl, blinkPulse(t - tb));

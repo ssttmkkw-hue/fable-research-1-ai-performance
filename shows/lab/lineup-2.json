@@ -1,0 +1,98 @@
+{
+ "title": "",
+ "set": "platform_night",
+ "lead": 0.2,
+ "cast": [
+  {
+   "id": "daliu",
+   "look": "daliu",
+   "at": [
+    -2.8,
+    0.3
+   ],
+   "facing": "front"
+  },
+  {
+   "id": "amei",
+   "look": "amei",
+   "at": [
+    -1.4,
+    0.3
+   ],
+   "facing": "front"
+  },
+  {
+   "id": "alan",
+   "look": "alan",
+   "at": [
+    0,
+    0.3
+   ],
+   "facing": "front"
+  },
+  {
+   "id": "xiaobei",
+   "look": "xiaobei",
+   "at": [
+    1.4,
+    0.3
+   ],
+   "facing": "front"
+  },
+  {
+   "id": "xiaoman",
+   "look": "xiaoman",
+   "at": [
+    2.8,
+    0.3
+   ],
+   "facing": "front"
+  }
+ ],
+ "props": [],
+ "beats": [
+  {
+   "id": "stand",
+   "shot": "wide",
+   "do": [
+    {
+     "wait": 6.0
+    }
+   ]
+  },
+  {
+   "id": "talk",
+   "shot": "wide",
+   "do": [
+    {
+     "who": "alan",
+     "act": "say",
+     "text": "大家好，今天我们在这里站一会儿，谁也别乱动。"
+    },
+    {
+     "wait": 3.0
+    }
+   ]
+  },
+  {
+   "id": "wave",
+   "shot": "wide",
+   "do": [
+    {
+     "who": "daliu",
+     "act": "gesture",
+     "name": "wave"
+    },
+    {
+     "who": "xiaoman",
+     "act": "gesture",
+     "name": "wave",
+     "delay": 0.3
+    },
+    {
+     "wait": 5.0
+    }
+   ]
+  }
+ ]
+}

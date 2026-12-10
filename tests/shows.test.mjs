@@ -110,3 +110,24 @@ test('检查器：脚本写错和检查器自己出错分开报告', async () =>
   assert.match(safeReview(() => JSON.parse('{bad')).r.errors[0], /不是合法的 JSON/);
   const boom = safeReview(() => ({ get cast() { throw new Error('boom'); } })).r; assert.equal(boom.internal, true); assert.match(boom.errors[0], /检查器内部出错/);
 });
+
+// —— 个性层（engine/persona.js）——
+for (const s of shows) {
+  test(`个性层不改《${s.title}》的时间线（台词、声音事件、镜头、动作的时刻逐项相同）`, () => {
+    const sig = (persona) => { const r = compile(s.S, { ...env, persona }); return JSON.stringify({ dur: r.dur, audio: r.audio, subs: r.subs, says: r.says.map((x) => [x.who, x.t0, x.t1]), shots: r.shots.map((x) => [x.t0, x.t1]), tl: r.timeline.map((x) => [x.who, x.act, x.t0, x.t1]) }); };
+    assert.equal(sig(undefined), sig(false));
+  });
+}
+test('个性层：剧本可以给同一个造型换性子；写错名字会被检查器指出', () => {
+  const mk = (persona) => ({ title: 'p', set: 'platform_night', cast: [{ id: 'a', look: 'ashu', at: 'center', facing: 'front', persona }, { id: 'b', look: 'xiaoman', at: 'right' }], beats: [{ do: [{ wait: 6 }] }] });
+  const hand = (persona) => compile(mk(persona), env).actors.a.pose(4).sk.armR.wr, pelvis = compile(mk('plain'), env).actors.a.pose(4).sk.pelvis;
+  assert.ok(hand('plain')[2] - pelvis[2] > -0.05, '中性：手垂在身侧');
+  assert.ok(hand('steady')[2] - pelvis[2] < -0.08, '沉稳：手背到身后');
+  assert.ok(hand('brisk')[1] - hand('plain')[1] > 0.08, '利落：手叉在腰上（比垂手高）');
+  assert.match(checkScript(mk('nope'), env).errors.join('\n'), /persona "nope" 不存在/);
+});
+test('个性层：坐着、拿着东西的手不摆习惯手位', () => {
+  const S = { title: 'p', set: 'platform_night', cast: [{ id: 'a', look: 'laozhou', at: 'center', facing: 'front' }, { id: 'b', look: 'xiaoman', at: 'right' }], props: [{ id: 's', type: 'suitcase', holder: 'a' }], beats: [{ do: [{ wait: 6 }] }] };
+  const r = compile(S, env), off = compile(S, { ...env, persona: false });
+  for (const side of ['L', 'R']) { const p = r.actors.a.pose(4).sk['arm' + side].wr, q = off.actors.a.pose(4).sk['arm' + side].wr; assert.ok(Math.hypot(p[0] - q[0], p[2] - q[2]) < 0.06, `手里有箱子时两只手都不背到身后（${side}）`); }
+});

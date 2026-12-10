@@ -1,0 +1,88 @@
+{
+ "title": "",
+ "set": "platform_night",
+ "lead": 0.2,
+ "cast": [
+  {
+   "id": "p1",
+   "look": "ashu",
+   "name": "1号",
+   "persona": "steady",
+   "at": [
+    -2.8,
+    0.3
+   ],
+   "facing": "right_front"
+  },
+  {
+   "id": "p2",
+   "look": "ashu",
+   "name": "2号",
+   "persona": "shy",
+   "at": [
+    -1.4,
+    0.3
+   ],
+   "facing": "right_front"
+  },
+  {
+   "id": "p3",
+   "look": "ashu",
+   "name": "3号",
+   "persona": "brisk",
+   "at": [
+    0,
+    0.3
+   ],
+   "facing": "right_front"
+  },
+  {
+   "id": "p4",
+   "look": "ashu",
+   "name": "4号",
+   "persona": "slouch",
+   "at": [
+    1.4,
+    0.3
+   ],
+   "facing": "right_front"
+  },
+  {
+   "id": "p5",
+   "look": "ashu",
+   "name": "5号",
+   "persona": "cool",
+   "at": [
+    2.8,
+    0.3
+   ],
+   "facing": "right_front"
+  }
+ ],
+ "props": [],
+ "beats": [
+  {
+   "id": "stand",
+   "shot": "wide",
+   "do": [
+    {
+     "wait": 8.0
+    }
+   ]
+  },
+  {
+   "id": "talk",
+   "shot": "wide",
+   "do": [
+    {
+     "who": "p3",
+     "act": "say",
+     "text": "大家好，今天我们在这里站一会儿，谁也别乱动。"
+    },
+    {
+     "wait": 4.0
+    }
+   ]
+  }
+ ]
+}
