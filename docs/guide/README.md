@@ -16,6 +16,8 @@
    过程中靠"看截图 + 自动测量"反复返工。
 3. 现在"能不能演"已经解决，差的是角色个性、画面和声音的质感；声音没有人听过，需要你来判断。
 
+**交付之后又做了什么：** 见 [第二轮新尝试的发现](../findings-2.md)——给角色加个性、让 AI 看着画面改剧本（盲评）、Blender 对照。
+
 **想直接看成片：** `docs/media/video/`，建议先看 `two-tickets.mp4`（主片）和 `umbrella.mp4`。
 
 **想自己运行：** 在项目目录下执行 `npm run serve`，然后用浏览器打开 <http://localhost:8080/>。
@@ -27,6 +29,7 @@
 - [剧本格式](../script-format.md) 和 [可用资源目录](../catalog.md)
 - [技术路线比较](../route-comparison.md)
 - [逐轮迭代记录](../iteration-log.md)
+- [第二轮新尝试的发现](../findings-2.md)
 - [性能实测](../perf.md)
 - [声音管线](../../audio/README.md)
 - [模型生成剧本的实验记录](../../shows/gen/README.md)

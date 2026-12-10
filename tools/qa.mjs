@@ -15,7 +15,7 @@ const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
 export function qaShow(S) {
-  const r = compile(S, { sets: SETS, cast: CAST });
+  const r = compile(S, { sets: SETS, cast: CAST, persona: process.env.PERSONA === '0' ? false : undefined }); // PERSONA=0 关掉个性层（对照用）
   const out = { title: S.title, ok: r.ok, errors: r.log.errors, warnings: r.ok ? r.log.warnings : [], notes: r.ok ? r.log.notes : [], metrics: {}, issues: [] };
   if (!r.ok) return out;
   const dt = 1 / 30; const ids = r.order; const M = { dur: +r.dur.toFixed(1), actions: r.timeline.length, shots: r.shots.length, lines: r.says.length };
