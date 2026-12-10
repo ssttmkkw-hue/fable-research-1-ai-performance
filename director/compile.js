@@ -293,7 +293,7 @@ function idlePass(C, dur) {
       if (a.tr.sit.at(x) < 0.5) {
         if (kind === 'sway') { a.pulse('side', x, x + 1.2, x + 3.4 + h, 0.024 * s * A, 0, 'inOut', 'inOut'); a.pulse('hipSide', x, x + 1.2, x + 3.4 + h, -0.01 * s * A, 0, 'inOut', 'inOut'); }
         else { a.pulse('hipSide', x, x + 0.7, x + 3.2 + h, 0.018 * s * A, 0, 'inOut', 'inOut'); a.pulse('side', x + 0.1, x + 0.8, x + 3.2 + h, -0.012 * s * A, 0, 'inOut', 'inOut'); }
-        if (kind === 'bounce' && h > 0.3) { for (const dx of [0.2, 0.62]) a.pulse('y', x + dx, x + dx + 0.13, x + dx + 0.3, 0.03 * A, 0, 'out', 'in'); a.pulse('headYaw', x + 1.1, x + 1.35, x + 2.2 + h, 0.3 * s, 0, 'out', 'inOut'); }
+        if (kind === 'bounce' && h > 0.3) { for (const dx of [0.2, 0.62]) { a.pulse('y', x + dx, x + dx + 0.13, x + dx + 0.3, 0.03 * A, 0, 'out', 'in'); (a.tiptoes ||= []).push([x + dx - 0.02, x + dx + 0.36]); } a.pulse('headYaw', x + 1.1, x + 1.35, x + 2.2 + h, 0.3 * s, 0, 'out', 'inOut'); }
       } else a.pulse('bend', x, x + 0.8, x + 2.6, 0.02 * A, 0, 'inOut', 'inOut');
       if (kind === 'look') { a.pulse('headYaw', x + 0.3, x + 0.7, x + 2.0 + h, 0.4 * s, 0, 'inOut', 'inOut'); a.blinks.push(x + 0.35); }
       if (kind === 'fidget') { for (const sd of ['L', 'R']) a.pulse('shrug' + sd, x + 0.2, x + 0.6, x + 1.9, 0.45, 0, 'inOut', 'inOut'); a.pulse('headPitch', x + 0.3, x + 0.7, x + 2.1, 0.09, 0, 'inOut', 'inOut'); a.blinks.push(x + 0.4, x + 0.9); }

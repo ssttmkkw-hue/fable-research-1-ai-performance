@@ -4,8 +4,8 @@
  "dur": 102.451,
  "set": "bus_stop_rain",
  "sample_rate": 48000,
- "generated_at": "2026-12-10 18:01:12",
- "events_hash": "ec0f8a2b4ef1ee90",
+ "generated_at": "2026-12-10 18:19:08",
+ "events_hash": "ee019a232d69774e",
  "stems": {
   "ambience": {
    "lufs": -24.01,
@@ -14,10 +14,10 @@
    "dc": 9e-06
   },
   "sfx": {
-   "lufs": -35.22,
-   "peak_db": -13.19,
-   "rms_db": -41.96,
-   "dc": 9.8e-05
+   "lufs": -36.56,
+   "peak_db": -13.09,
+   "rms_db": -43.95,
+   "dc": 7.4e-05
   },
   "cues": {
    "lufs": -35.72,
@@ -220,7 +220,7 @@
    "step": 1
   },
   "skipped": {},
-  "steps": 94,
+  "steps": 74,
   "surface": "wet",
   "from_cues": []
  },
@@ -657,7 +657,7 @@
   }
  },
  "loudness": {
-  "premaster_lufs": -21.09,
+  "premaster_lufs": -21.1,
   "target_lufs": -16.0,
   "master_gain_db": 1.5,
   "limiter_max_reduction_db": 0.0,
@@ -669,7 +669,7 @@
   "wav": {
    "integrated_lufs": -19.6,
    "true_peak_dbfs": -2.7,
-   "python_lufs": -19.59
+   "python_lufs": -19.6
   },
   "dialogue_lufs": -15.78,
   "clipped_samples": 0,
@@ -679,10 +679,10 @@
    "max": -15.3,
    "at": 14.5,
    "curve_every_5s": [
-    -24.3,
+    -24.4,
     -21.8,
     -21.5,
-    -19.3,
+    -19.4,
     -17.8,
     -17.7,
     -19.0,
@@ -693,7 +693,7 @@
     -21.2,
     -17.2,
     -23.7,
-    -18.1,
+    -18.2,
     -20.6,
     -17.5,
     -19.3,
@@ -704,14 +704,14 @@
  },
  "file": {
   "path": "audio/out/gen-flower-r.m4a",
-  "bytes": 2073401,
+  "bytes": 2073529,
   "duration": 102.451,
-  "bit_rate": 161903,
+  "bit_rate": 161913,
   "codec": "aac",
   "sample_rate": 48000,
   "channels": 2
  },
  "spectrograms": "$AUDIO_CACHE/work/gen-flower-r",
  "warnings": [],
- "build_seconds": 85.8
+ "build_seconds": 64.3
 }

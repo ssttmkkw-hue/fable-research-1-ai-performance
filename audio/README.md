@@ -237,26 +237,33 @@ shows/<id>.json ──(director/compile.js，当前代码)──► 时间轴
 | 演出 | 时长 (s) | 布景 | 配乐 | 积分响度 (LUFS) | 对白 (LUFS) | 真峰值 (dBTP) | 台词句数 | 回听未通过的句子 | 起音在 ±60 ms 内 | 压到 1.3× 上限的短语 | 塞不进口型的短语 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | two-tickets | 113.9 | platform_night | 手写谱 | -18.8 | -15.95 | -2.4 | 12 | — | 16/16 | 0 | — |
-| umbrella | 86.3 | bus_stop_rain | 自动 | -19.9 | -15.87 | -2.4 | 10 | — | 12/12 | 1 | — |
+| umbrella | 86.3 | bus_stop_rain | 自动 | -19.9 | -15.87 | -2.4 | 10 | 我不怕淋—— | 12/12 | 1 | — |
 | surprise | 95.1 | living_room | 自动 | -21.2 | -15.62 | -2.1 | 9 | — | 12/12（另有 1 个重叠无法测） | 1 | — |
 | casket | 86.6 | study_night | 自动 | -19.8 | -15.74 | -2.1 | 11 | 姐。对不起。 | 14/14 | 0 | — |
 | gen-flower | 84.9 | bus_stop_rain | 自动 | -19.4 | -15.83 | -2.6 | 8 | 好，奶奶不看。；给你买的……蔫了。 | 12/12 | 1 | — |
+| gen-flower-r | 102.5 | bus_stop_rain | 自动 | -19.7 | -15.78 | -3.2 | 8 | 好，奶奶不看。；给你买的……蔫了。 | 12/12 | 1 | — |
 | gen-stranger | 111.7 | bus_stop_rain | 自动 | -20.3 | -15.88 | -2.1 | 13 | — | 18/18 | 0 | — |
 | gen-suitcase | 104.2 | platform_night | 自动 | -22.0 | -15.96 | -2.2 | 7 | 还我箱子！；哎，这是我的！ | 12/12 | 3 | — |
 | gen-suitcase-s | 75.6 | platform_night | 自动 | -21.9 | -15.84 | -3.1 | 5 | 哎？你干嘛！ | 7/7 | 1 | — |
+| gen-suitcase-r | 94.2 | platform_night | 自动 | -22.0 | -15.89 | -3.2 | 6 | 哎？你干嘛！ | 8/8 | 1 | — |
 | gen-suitcase-h | 63.6 | platform_night | 自动 | -21.7 | -15.98 | -2.0 | 5 | 哎？你干嘛！；……你的在那边。 | 8/8 | 0 | — |
 
-合计 80 句台词，8 句回听未通过。它们被听成了什么：
+合计 94 句台词，12 句回听未通过。它们被听成了什么：
 
 | 演出 | 角色（音色） | 台词 | 出问题的短语 | SenseVoice 听成 | Paraformer 听成 |
 |---|---|---|---|---|---|
+| umbrella | ashu（zm_009） | 我不怕淋—— | 我不怕淋 | 我不怕零 | 我不怕零 |
 | casket | xiaobei（zm_009） | 姐。对不起。 | 姐 | 一记 | 笔记 |
 | gen-flower | nainai（zf_003） | 好，奶奶不看。 | 好 | 你后 | 你好 |
 | gen-flower | dou（zf_072） | 给你买的……蔫了。 | 蔫了 | 粘了 | 捏了 |
+| gen-flower-r | nainai（zf_003） | 好，奶奶不看。 | 好 | 你后 | 你好 |
+| gen-flower-r | dou（zf_072） | 给你买的……蔫了。 | 蔫了 | 粘了 | 捏了 |
 | gen-suitcase | xiaoman（zf_006） | 还我箱子！ | 还我箱子 | 还有我箱子 | 摆我箱子 |
 | gen-suitcase | laozhou（zm_011） | 哎，这是我的！ | 哎 | 喂 |  |
 | gen-suitcase-s | laozhou（zm_011） | 哎？你干嘛！ | 哎 | 爱 | 喂 |
 | gen-suitcase-s | laozhou（zm_011） | 哎？你干嘛！ | 你干嘛 | 你干嘛 | 你干嘛 |
+| gen-suitcase-r | laozhou（zm_011） | 哎？你干嘛！ | 哎 | 爱 | 喂 |
+| gen-suitcase-r | laozhou（zm_011） | 哎？你干嘛！ | 你干嘛 | 你干嘛 | 你干嘛 |
 | gen-suitcase-h | uncle（zm_011） | 哎？你干嘛！ | 哎 | 喂 | 喂 |
 | gen-suitcase-h | uncle（zm_011） | ……你的在那边。 | 你的在那边 | 你就在那边 | 你就在那边 |
 
@@ -269,9 +276,11 @@ shows/<id>.json ──(director/compile.js，当前代码)──► 时间轴
 | surprise | amei（female/adult）→ zf_003 -0.5；daliu（male/adult）→ zm_014 +0.0 |
 | casket | xiaobei（male/young）→ zm_009 +0.5；alan（female/adult）→ zf_003 -0.5 |
 | gen-flower | nainai（female/old）→ zf_003 -2.0；dou（male/child）→ zf_072 +1.0 |
+| gen-flower-r | nainai（female/old）→ zf_003 -2.0；dou（male/child）→ zf_072 +1.0 |
 | gen-stranger | alan（female/adult）→ zf_003 -0.5；man（male/young）→ zm_009 +0.5 |
 | gen-suitcase | xiaoman（female/young）→ zf_006 +0.6；laozhou（male/old）→ zm_011 -1.5 |
 | gen-suitcase-s | xiaoman（female/young）→ zf_006 +0.6；laozhou（male/old）→ zm_011 -1.5 |
+| gen-suitcase-r | xiaoman（female/young）→ zf_006 +0.6；laozhou（male/old）→ zm_011 -1.5 |
 | gen-suitcase-h | xiaoman（female/young）→ zf_006 +0.6；uncle（male/old）→ zm_011 -1.5 |
 <!-- report:end -->
 

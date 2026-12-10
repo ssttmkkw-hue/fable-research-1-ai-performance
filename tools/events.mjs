@@ -14,10 +14,12 @@ export function showEvents(S, id) {
   const steps = [];
   for (const aid of r.order) {
     const A = r.actors[aid]; const prev = { L: 0, R: 0 }; const dt = 1 / 60;
+    // 踮脚不是脚步：闲时的原地小颠（小孩“站不住”）画面上几乎看不出脚离地，不该响一声脚步。导演在 A.tiptoes 里标了这些时刻。
+    const tiptoe = (t) => (A.tiptoes || []).some(([t0, t1]) => t >= t0 && t <= t1);
     for (let t = 0; t < r.dur; t += dt) {
       const P = A._bodyPose ? A._reach(t).P || A._reach(t) : null; if (!P) break;
       if (A.tr.on.at(t) < 0.5) { prev.L = prev.R = 0; continue; }
-      for (const s of ['L', 'R']) { const y = P['foot' + s][1]; if (prev[s] > 0.012 && y <= 0.012) steps.push({ t: +t.toFixed(3), who: aid, side: s, x: +P.x.toFixed(2), z: +P.z.toFixed(2), k: +(prev.peak ?? 1).toFixed(2) }); prev[s] = y; }
+      for (const s of ['L', 'R']) { const y = P['foot' + s][1]; if (prev[s] > 0.012 && y <= 0.012 && !tiptoe(t)) steps.push({ t: +t.toFixed(3), who: aid, side: s, x: +P.x.toFixed(2), z: +P.z.toFixed(2), k: +(prev.peak ?? 1).toFixed(2) }); prev[s] = y; }
     }
   }
   steps.sort((a, b) => a.t - b.t);

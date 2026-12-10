@@ -139,3 +139,13 @@ test('道具状态：花可以是蔫的，也可以在演出中渐变；写错�
   assert.equal(r.props.f.at(0.5).state.wilt, 1); assert.ok(Math.abs(r.props.f.at(5).state.wilt - 0.2) < 1e-6); const mid = r.props.f.at(2.3).state.wilt; assert.ok(mid < 1 && mid > 0.2, `渐变中 ${mid}`);
   assert.match(checkScript(mk({ bloom: 1 }), env).errors.join('\n'), /没有状态 "bloom"/);
 });
+
+// —— 声音 ——
+// 脚步声是从姿态里采样出来的：改了站姿、个性、步态之后，画面上的落地时刻会变，旧的配音就对不上了。
+// 这一项只检查“audio/out 里的声音是不是按当前时间轴生成的”，不重新生成。
+test('配音与当前时间轴同步（过期时先跑 node audio/build.mjs <id>）', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const r = spawnSync(process.execPath, ['audio/build.mjs', '--check', '--all'], { encoding: 'utf8' });
+  const stale = (r.stderr + r.stdout).split('\n').filter((l) => /^(STALE|MISS)/.test(l) || /过期|缺失/.test(l));
+  assert.equal(r.status, 0, '声音过期或缺失：\n' + stale.join('\n'));
+});

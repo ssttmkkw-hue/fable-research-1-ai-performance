@@ -4,8 +4,8 @@
  "dur": 86.584,
  "set": "study_night",
  "sample_rate": 48000,
- "generated_at": "2026-12-05 15:30:34",
- "events_hash": "4732fb0ec58729cc",
+ "generated_at": "2026-12-10 18:15:39",
+ "events_hash": "c36fae3e47202373",
  "stems": {
   "ambience": {
    "lufs": -40.55,
@@ -14,10 +14,10 @@
    "dc": 0.0
   },
   "sfx": {
-   "lufs": -34.84,
+   "lufs": -34.89,
    "peak_db": -10.44,
-   "rms_db": -38.49,
-   "dc": 0.000126
+   "rms_db": -38.5,
+   "dc": 0.000127
   },
   "cues": {
    "silent": true
@@ -161,7 +161,7 @@
    "creak": 1
   },
   "skipped": {},
-  "steps": 42,
+  "steps": 43,
   "surface": "wood",
   "from_cues": [
    {
@@ -637,8 +637,8 @@
     "line_pcer": 0.5
    }
   ],
-  "tts_calls": 10,
-  "cache_hits": 34,
+  "tts_calls": 0,
+  "cache_hits": 44,
   "asr_models": [
    "sensevoice",
    "paraformer"
@@ -677,7 +677,7 @@
   }
  },
  "loudness": {
-  "premaster_lufs": -21.28,
+  "premaster_lufs": -21.29,
   "target_lufs": -16.0,
   "master_gain_db": 1.5,
   "limiter_max_reduction_db": 0.0,
@@ -689,7 +689,7 @@
   "wav": {
    "integrated_lufs": -19.8,
    "true_peak_dbfs": -2.1,
-   "python_lufs": -19.78
+   "python_lufs": -19.79
   },
   "dialogue_lufs": -15.74,
   "clipped_samples": 0,
@@ -721,14 +721,14 @@
  },
  "file": {
   "path": "audio/out/casket.m4a",
-  "bytes": 1759499,
+  "bytes": 1759385,
   "duration": 86.584,
-  "bit_rate": 162570,
+  "bit_rate": 162559,
   "codec": "aac",
   "sample_rate": 48000,
   "channels": 2
  },
  "spectrograms": "$AUDIO_CACHE/work/casket",
  "warnings": [],
- "build_seconds": 57.0
+ "build_seconds": 68.9
 }

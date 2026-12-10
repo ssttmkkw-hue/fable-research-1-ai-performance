@@ -4,8 +4,8 @@
  "dur": 86.279,
  "set": "bus_stop_rain",
  "sample_rate": 48000,
- "generated_at": "2026-12-05 15:29:02",
- "events_hash": "6ae671b46578af7e",
+ "generated_at": "2026-12-10 18:18:03",
+ "events_hash": "a3fd6088423810bb",
  "stems": {
   "ambience": {
    "lufs": -24.0,
@@ -14,7 +14,7 @@
    "dc": 6e-06
   },
   "sfx": {
-   "lufs": -36.38,
+   "lufs": -36.39,
    "peak_db": -15.78,
    "rms_db": -44.14,
    "dc": 8.1e-05
@@ -360,20 +360,20 @@
       "speedup_total": 0.92,
       "heard": {
        "sensevoice": "我不怕零",
-       "paraformer": "我不怕林"
+       "paraformer": "我不怕零"
       },
       "cer": 0.25,
-      "pcer": 0.0,
+      "pcer": 0.25,
       "fit": "ok",
       "onset_err": 0.005
      }
     ],
     "line_heard": {
      "sensevoice": "我不怕零",
-     "paraformer": "我不怕林"
+     "paraformer": "我不怕零"
     },
     "line_cer": 0.25,
-    "line_pcer": 0.0
+    "line_pcer": 0.25
    },
    {
     "who": "xiaohe",
@@ -600,8 +600,8 @@
     "line_pcer": 0.0
    }
   ],
-  "tts_calls": 1,
-  "cache_hits": 49,
+  "tts_calls": 0,
+  "cache_hits": 50,
   "asr_models": [
    "sensevoice",
    "paraformer"
@@ -620,10 +620,13 @@
    "lines": 10,
    "phrases": 12,
    "line_cer_mean": 0.125,
-   "line_pcer_mean": 0.0,
-   "lines_failed": [],
+   "line_pcer_mean": 0.025,
+   "lines_failed": [
+    "我不怕淋——"
+   ],
    "lines_unverified": [],
    "phrases_failed": [
+    "我不怕淋",
     "我家"
    ],
    "phrases_at_speed_limit": [
@@ -646,7 +649,7 @@
   }
  },
  "loudness": {
-  "premaster_lufs": -21.33,
+  "premaster_lufs": -21.32,
   "target_lufs": -16.0,
   "master_gain_db": 1.5,
   "limiter_max_reduction_db": 0.0,
@@ -658,7 +661,7 @@
   "wav": {
    "integrated_lufs": -19.8,
    "true_peak_dbfs": -2.1,
-   "python_lufs": -19.83
+   "python_lufs": -19.82
   },
   "dialogue_lufs": -15.87,
   "clipped_samples": 0,
@@ -690,14 +693,14 @@
  },
  "file": {
   "path": "audio/out/umbrella.m4a",
-  "bytes": 1746188,
+  "bytes": 1746191,
   "duration": 86.279,
-  "bit_rate": 161910,
+  "bit_rate": 161911,
   "codec": "aac",
   "sample_rate": 48000,
   "channels": 2
  },
  "spectrograms": "$AUDIO_CACHE/work/umbrella",
  "warnings": [],
- "build_seconds": 53.7
+ "build_seconds": 62.3
 }
